@@ -1,0 +1,13 @@
+{
+  "name": "Geurts.GameForge.ObjectPooling",
+  "rootNamespace": "Geurts.GameForge.ObjectPooling",
+  "references": [
+    "Geurts.GameForge.God",
+    "QFSW.QC"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll"
+  ]
+}

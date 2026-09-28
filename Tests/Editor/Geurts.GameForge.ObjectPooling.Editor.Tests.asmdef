@@ -1,0 +1,17 @@
+{
+  "name": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.ObjectPooling.Tests",
+  "references": [
+    "Geurts.GameForge.ObjectPooling",
+    "Geurts.GameForge.ObjectPooling.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

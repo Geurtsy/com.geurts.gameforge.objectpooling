@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.ObjectPooling">
+    <type fullname="Geurts.GameForge.ObjectPooling.ObjectPoolingBrick" preserve="all" />
+  </assembly>
+</linker>
