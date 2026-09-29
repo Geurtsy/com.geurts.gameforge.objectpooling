@@ -1,0 +1,40 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.ObjectPooling
+{
+    /// <summary>Compatibility for existing Unity AudioSource content. Owns playback and pause; new Forge game audio uses FMOD.</summary>
+    public sealed class ObjectPoolAudioSourceCompatibility : ObjectPoolBehaviour, IPoolCompletionSource
+    {
+        [SerializeField, Required, Tooltip("Existing local source whose playback this participant exclusively owns while leased.")]
+        private AudioSource _source;
+        [SerializeField, Tooltip("Start the authored clip after the pool commits activation.")]
+        private bool _playOnSpawn = true;
+        private POOL_COMPLETION_STATE _state;
+        private int _startFrame;
+        /// <summary>Clears prior playback and captures this generation.</summary>
+        public override void PoolPrepare(ForgePoolLease lease) { base.PoolPrepare(lease); if (_source) _source.Stop(); _state = _source ? POOL_COMPLETION_STATE.WAITING_TO_START : POOL_COMPLETION_STATE.FAILED; }
+        /// <summary>Starts owned playback when configured.</summary>
+        public override void PoolSpawned(ForgePoolLease lease) { if (_playOnSpawn) Play(lease); }
+        /// <summary>Starts the current generation's authored clip, reporting missing content as failure.</summary>
+        public bool Play(ForgePoolLease lease)
+        { if (!lease.Equals(Lease)) return false; if (!_source || !_source.clip) { _state = POOL_COMPLETION_STATE.FAILED; return false; } _source.Play(); _startFrame = Time.frameCount; _state = POOL_COMPLETION_STATE.RUNNING; return true; }
+        /// <summary>Pauses owned playback without reporting natural completion.</summary>
+        public bool Pause(ForgePoolLease lease) { if (!lease.Equals(Lease) || !_source || _state != POOL_COMPLETION_STATE.RUNNING) return false; _source.Pause(); _state = POOL_COMPLETION_STATE.PAUSED; return true; }
+        /// <summary>Resumes only playback paused through this participant.</summary>
+        public bool Resume(ForgePoolLease lease) { if (!lease.Equals(Lease) || !_source || _state != POOL_COMPLETION_STATE.PAUSED) return false; _source.UnPause(); _state = POOL_COMPLETION_STATE.RUNNING; return true; }
+        /// <summary>Reads observed owned playback; arbitrary external AudioSource control is unsupported.</summary>
+        public POOL_COMPLETION_STATE GetCompletion(ForgePoolLease lease)
+        {
+            if (!lease.Equals(Lease) || !_source) return POOL_COMPLETION_STATE.FAILED;
+            if (_state == POOL_COMPLETION_STATE.RUNNING && Time.frameCount > _startFrame && !AudioListener.pause && !_source.isPlaying) _state = POOL_COMPLETION_STATE.COMPLETED;
+            return _state;
+        }
+        /// <summary>Stops only this participant's source and clears its previous generation.</summary>
+        public override void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) { if (_source) _source.Stop(); _state = POOL_COMPLETION_STATE.WAITING_TO_START; }
+        /// <summary>Stops playback before clone retirement.</summary>
+        public override void PoolDispose() { if (_source) _source.Stop(); }
+    }
+}

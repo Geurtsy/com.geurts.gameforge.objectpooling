@@ -1,0 +1,13 @@
+{
+  "name": "ObjectPooling.Validation.Runtime",
+  "references": [
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.ObjectPooling",
+    "Geurts.GameForge.SceneLoading"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll"
+  ]
+}

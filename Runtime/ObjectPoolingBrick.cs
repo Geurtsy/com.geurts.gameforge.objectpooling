@@ -1,17 +1,20 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God;
 using UnityEngine.Scripting;
+using UnityEngine;
 
 namespace Geurts.GameForge.ObjectPooling
 {
-    /// <summary>Registers the informational starter package without creating gameplay services or changing project content.</summary>
+    /// <summary>Publishes the runtime pooling provider through God; Editor registration leaves gameplay content unchanged.</summary>
     [Brick, Preserve]
     public sealed class ObjectPoolingBrick : IBrick
     {
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.1.0";
+        public const string PackageVersion = "0.2.0";
+        private ObjectPoolingService _service;
+        private ObjectPoolingRunner _runner;
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Object Pooling";
 
@@ -19,16 +22,50 @@ namespace Geurts.GameForge.ObjectPooling
         public string Id => PackageId;
         /// <summary>The package's full display name.</summary>
         public string DisplayName => PackageName;
-        /// <summary>The installed starter release version.</summary>
+        /// <summary>The installed implementation version.</summary>
         public string Version => PackageVersion;
-        /// <summary>God is the sole mandatory Geurts brick; planned peer integrations remain optional.</summary>
+        /// <summary>God is the sole mandatory Geurts brick; peer integrations remain optional.</summary>
         public string[] Dependencies => new[] { BrickHost.GodId };
 
-        /// <summary>Participates in God's lifecycle without starting the planned functionality or acquiring resources.</summary>
-        /// <param name="context">The God-owned lifecycle context; this informational release does not retain or use it.</param>
-        public void Start(BrickContext context) { }
+        /// <summary>Starts runtime pooling, authored catalogue registration and owned diagnostic registrations during Play.</summary>
+        /// <param name="context">God-owned capability, settings and resource lifetime.</param>
+        public void Start(BrickContext context)
+        {
+            if (!Application.isPlaying) return;
+            Stop();
+            try
+            {
+                var settings = context.Settings.Load<ObjectPoolingSettings>(PackageId);
+                _service = new ObjectPoolingService(settings);
+                var owner = new GameObject("Geurts Object Pooling Scheduler");
+                Object.DontDestroyOnLoad(owner); _runner = owner.AddComponent<ObjectPoolingRunner>(); _runner.Service = _service;
+                var catalogue = Resources.Load<ObjectPoolCatalogue>(settings.CatalogueResource);
+                if (catalogue)
+                {
+                    foreach (var definition in catalogue.Definitions) Require(_service.Register(definition));
+                    foreach (var definition in catalogue.PersistentStartup)
+                    {
+                        Require(_service.Register(definition));
+                        if (definition.Lifetime != POOL_LIFETIME.PERSISTENT) throw new System.InvalidOperationException("Startup pool definitions must be persistent.");
+                        if (definition.Preparation == POOL_PREPARATION.OWNER_ACTIVATION) _ = _service.PrepareAsync(definition.Identifier, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                    }
+                }
+                context.Provide<IForgeObjectPooling>(_service);
+                context.Own(ForgeDiagnostics.Register(new ForgeInspection { Owner = PackageId, Id = "ObjectPooling.State", Label = "Object Pooling", Audience = FORGE_AUDIENCE.DEVELOPER, Read = ObjectPoolingRuntime.Describe }));
+                context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = PackageId, Id = "ObjectPooling.Ownership", Description = "Checks local ownership counts without spawning.", Run = () => new ForgeCheckResult("ObjectPooling.Ownership", ObjectPoolingRuntime.Validate().StartsWith("Pass:") ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.WARNING, ObjectPoolingRuntime.Validate()) }));
+                ObjectPoolSceneConfiguration.RebindExisting();
+            }
+            catch { Stop(); throw; }
+        }
 
-        /// <summary>Completes shutdown safely, including repeated calls and shutdown before startup; no resources are owned.</summary>
-        public void Stop() { }
+        private static void Require(ForgePoolResult result) { if (!result.Success) throw new System.InvalidOperationException(result.Code + ": " + result.Message); }
+
+        /// <summary>Immediately invalidates runtime work and safely releases owned resources, including partial startup.</summary>
+        public void Stop()
+        {
+            _service?.Dispose(); _service = null;
+            if (_runner) { _runner.Service = null; _runner.gameObject.SetActive(false); Object.Destroy(_runner.gameObject); }
+            _runner = null;
+        }
     }
 }

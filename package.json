@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.objectpooling",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Geurts Game Forge Object Pooling",
-  "description": "Starter package for planned object pooling functionality. Includes an informational Editor menu and God lifecycle registration; the planned runtime system is not implemented. Requires separately licensed Odin Inspector and Quantum Console.",
+  "description": "Prefab pooling with bounded growth, generation-bound leases, prewarming, shrinking, automatic returns and project-owned authoring. Requires God, licensed Odin Inspector and Quantum Console.",
   "unity": "6000.3",
   "author": {
     "name": "Geurts Game Forge",
@@ -15,7 +15,18 @@
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/CHANGELOG.md",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.14.2",
-    "com.unity.modules.uielements": "1.0.0"
-  }
+    "com.geurts.gameforge.god": "0.16.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  },
+  "samples": [
+    {
+      "description": "Explicit projectile, enemy and effect lifecycle/reset examples.",
+      "displayName": "Basic Pooling",
+      "path": "Samples~/Basic Pooling"
+    }
+  ]
 }

@@ -1,0 +1,72 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.ObjectPooling
+{
+    /// <summary>Explicit scene-owned definitions; missing required pooling fails readiness instead of silently revealing gameplay.</summary>
+    public sealed class ObjectPoolSceneConfiguration : MonoBehaviour, IForgePoolScenePreparation
+    {
+        [SerializeField, BoxGroup("Scene Pools"), Tooltip("Definitions used by this loaded scene. Repeated references share one scope and preparation producer.")]
+        private ObjectPoolObject[] _definitions = Array.Empty<ObjectPoolObject>();
+        private Action _unsubscribe;
+        private CancellationTokenSource _lifetime;
+        private ObjectPoolingService _bound;
+        public ObjectPoolObject[] Definitions => _definitions;
+        public bool RequiresBlockingPreparation
+        { get { foreach (var definition in _definitions) if (definition && definition.BlockReadiness) return true; return false; } }
+
+        private void OnEnable() { if (Application.isPlaying) Bind(); }
+        private void OnDisable() { _unsubscribe?.Invoke(); _unsubscribe = null; _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null; _bound = null; }
+        internal static void RebindExisting()
+        {
+            foreach (var configuration in UnityEngine.Object.FindObjectsByType<ObjectPoolSceneConfiguration>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) configuration.Bind();
+        }
+        private void Bind()
+        {
+            _unsubscribe?.Invoke(); _unsubscribe = null;
+            if (BrickHost.Current != null) _unsubscribe = BrickHost.Current.Subscribe<CapabilityChanged>(OnCapabilityChanged);
+            BindProvider();
+        }
+        private void OnCapabilityChanged(CapabilityChanged change) { if (change.Contract == typeof(IForgeObjectPooling)) BindProvider(); }
+        private void BindProvider()
+        {
+            var provider = ObjectPoolingRuntime.Service as ObjectPoolingService;
+            if (ReferenceEquals(provider, _bound)) return;
+            _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = new CancellationTokenSource(); _bound = provider;
+            if (_bound == null || !isActiveAndEnabled) return;
+            foreach (var definition in _definitions)
+            {
+                var result = _bound.Register(definition);
+                if (!result.Success) { Report(result); continue; }
+                if (definition.Preparation == POOL_PREPARATION.OWNER_ACTIVATION) Observe(_bound.PrepareAsync(definition.Identifier, gameObject.scene, _lifetime.Token));
+            }
+        }
+        private static async void Observe(Task<ForgePoolResult> task)
+        { try { var result = await task; if (!result.Success && result.Code != FORGE_POOL_RESULT.CANCELLED) Report(result); } catch (Exception error) { ForgeLog.Exception(error, null, "Object Pooling"); } }
+        private static void Report(ForgePoolResult result) => ForgeLog.Warning(result.Code + ": " + result.Message, FORGE_AUDIENCE.DEVELOPER, null, "Object Pooling");
+
+        /// <summary>Awaits the same deduplicated operations as owner activation, respecting this component's lifetime.</summary>
+        public async Task<ForgePoolResult> PreparePoolsAsync(CancellationToken cancellationToken)
+        {
+            if (!isActiveAndEnabled) return new ForgePoolResult(FORGE_POOL_RESULT.CANCELLED);
+            BindProvider();
+            if (_bound == null) return new ForgePoolResult(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE, "This scene requires Object Pooling. Enable the brick before retrying readiness.");
+            var provider = _bound;
+            using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token))
+            {
+                foreach (var definition in _definitions)
+                {
+                    if (!definition || !definition.BlockReadiness) continue;
+                    var result = provider.Register(definition); if (!result.Success) return result;
+                    result = await provider.PrepareAsync(definition.Identifier, gameObject.scene, linked.Token); if (!result.Success) return result;
+                }
+                return linked.IsCancellationRequested ? new ForgePoolResult(FORGE_POOL_RESULT.CANCELLED) : default;
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ObjectPooling.Validation.Editor",
+  "references": [
+    "ObjectPooling.Validation.Runtime",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.ObjectPooling",
+    "Geurts.GameForge.ObjectPooling.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}
