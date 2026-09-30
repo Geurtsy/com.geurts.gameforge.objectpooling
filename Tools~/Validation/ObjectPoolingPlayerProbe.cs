@@ -27,7 +27,7 @@ public sealed class ObjectPoolingPlayerProbe : MonoBehaviour
     private string _report;
     public static bool Complete { get; private set; }
     public static string Failure { get; private set; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetState() { Complete = false; Failure = null; }
     private IEnumerator Start()
     {
         _report = FindArgument("-poolReport") ?? Path.Combine(Application.persistentDataPath, "ObjectPoolingProbe.txt");

@@ -1,27 +1,14 @@
-# Implementation progress — Object Pooling 0.2.0
+# Object Pooling 0.2.1 delivery
 
-This is a local implementation, compiled and tested on the recorded surfaces, **not a published or fully release-certified package**. See [Validation](Validation.md) for exact evidence and remaining acceptance variants.
+The functional implementation is a pre-1.0 preview. The preserved 0.2.0 work is retained in Git history; this continuation uses God 0.20.0 and Git-only installation.
 
-- [x] Milestone 0: read the user-selected documentation entry/manifest and relevant techniques; inspect the installed brick inventory and actual baseline source; isolate work from live scenes/settings.
-- [x] Milestone 1: `ObjectPoolObject`, catalogue/settings, God contracts and bounded spawn/return vertical slice.
-- [x] Milestone 2: generation/epoch leases, inactive preparation, reset hooks, callback failure containment, stale/external object handling and safe next-frame reuse.
-- [x] Milestone 3: shared count/time preparation budgets, independent preparation modes, healthy-total idle shrink floor and snapshot configuration.
-- [x] Milestone 4 source: selected clocks, particles, completion aggregation, owned AudioSource compatibility, 2D/3D contacts and optional FMOD adapter. Exact FMOD validation state is in Validation; full physical/audio variant coverage is still incomplete.
-- [x] Milestone 5 source: scene-local/persistent pools, Keep Active, owner transfer, coordinated unload and optional God-only Scene Loading readiness cooperation.
-- [x] Milestone 6 source: existing Forge window authoring, explicit create/duplicate/presets/validation/scene setup, owned preview, Odin inspectors and read-only diagnostics/commands. Native normal/narrow floating review completed; remaining presentation and command-console variants are listed.
-- [ ] Milestone 7 release acceptance: final player evidence is recorded in Validation; remaining FMOD/event-bank and acceptance variants, full profiling, authoritative documentation/catalogue publication and fresh install/update validation are not certified complete.
+- Prefab definitions, Editor creation/catalogues/presets, public spawn/return API and reset examples are implemented.
+- Hard-cap reservations, epoch/generation leases, delayed reuse, failure containment and optional lifetime adapters are implemented.
+- Shared preparation budgets, prewarm policy, idle shrinking, explicit owner scenes and immutable pool snapshots are implemented.
+- Lifetime, particle and owned audio completion, 2D/3D contact filtering, reset hooks and scene cleanup are implemented.
+- Scene Loading 0.2.1 supplies optional readiness and pre-unload cooperation using God contracts.
+- FMOD integration 0.1.1 owns only its event. Install its Git subpackage separately with FMOD Unity 2.03.14.
+- Returned/disposed audio generations cannot restart; stale cleanup cannot stop a reused event. Native destruction cancels an external lifetime controller exactly once.
+- Background Git resolution, Editor/Play and Windows player results are recorded in [Validation](Validation.md).
 
-## Source owners
-
-| Checkout | Changed version | Main changes |
-|---|---|---|
-| God | 0.15.0 → 0.16.0 | `Runtime/ForgeObjectPoolingContracts.cs`, public scoped registry subscription, metadata and contract guide. |
-| Object Pooling | 0.1.0 → 0.2.0 | Runtime service/data/reset/rules, Editor authoring/preview, tests, gameplay samples, isolated validation tools and complete API/reference documentation. |
-| Scene Loading | 0.1.4 → 0.2.0 | God-contract required preparation and pre-unload cooperation; no mandatory pooling peer. |
-| Optional FMOD source | New 0.1.0 | Separate `Integrations~/FMOD` package. No FMOD dependency in core. |
-
-All development uses the `codex/object-pooling` source branches. No remote publication, tags, catalogue pins or live consumer install was performed. No GDD or licensed binary is part of the changed source.
-
-## Remaining delivery gates
-
-Finish the unverified acceptance variants in Validation, provide compatible FMOD event banks for real playback, and run the complete presentation/Diagnostics/install matrix before declaring the full first release accepted. Publication must then follow God → core → optional cooperation/integration → authoritative documentation/catalogue with verified immutable commits. Re-read current remote versions before publishing because other work may advance them.
+The user selected background-only validation. Historical normal/narrow dark-host native review remains historical evidence; docked/light/high-DPI and complete native input review remain unverified. No live consumer package, scene or setting is modified by release validation. Publish the Git release/catalogue first, then choose Update through Game Forge God.

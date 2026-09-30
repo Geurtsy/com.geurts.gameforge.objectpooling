@@ -27,8 +27,9 @@ public static class FmodPoolingSetup
         if (existing) { EditorUtility.CopySerialized(definition, existing); UnityEngine.Object.DestroyImmediate(definition); definition = existing; EditorUtility.SetDirty(definition); }
         else AssetDatabase.CreateAsset(definition, definitionPath);
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        var probe = new GameObject("FMOD Pooling Probe").AddComponent<FmodPoolingProbe>();
-        var serialized = new SerializedObject(probe); serialized.FindProperty("_definition").objectReferenceValue = definition; serialized.ApplyModifiedPropertiesWithoutUndo();
+        var owner = new GameObject("FMOD Pooling Probe"); owner.AddComponent<AudioListener>(); owner.AddComponent<FMODUnity.StudioListener>();
+        var probe = owner.AddComponent<FmodPoolingProbe>();
+        var serialized = new SerializedObject(probe); serialized.FindProperty("_definition").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(definitionPath); serialized.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.SaveScene(scene, "Assets/_Project/Scenes/Boot/SCN_BigBang.unity"); AssetDatabase.SaveAssets();
     }
 }

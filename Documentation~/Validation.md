@@ -1,3 +1,21 @@
+# Validation — Object Pooling 0.2.1
+
+## Current release continuation
+
+Tested candidate: `a9bf3c3733b6e81529ca32cb1048a45727378eba`; God 0.20.0 `ac5136fcf617fc69e43972a64132a537452ace9a`; Scene Loading 0.2.1 `51f69d26f3b3682546a5dd22f28e95e0e6d568c1`. Every Geurts dependency resolves from Git; source checkouts are never installed as local folders.
+
+Unity 6000.3.24f1, Windows x64, Odin Inspector 4.0.2.4, Quantum Console 2.6.7, Input System 1.20.0, Test Framework 1.6.0. The core fixture has no Audio, Diagnostics or FMOD. The optional fixture uses locally licensed FMOD Unity 2.03.14 and synthetic banks; no commercial asset is published.
+
+- Editor regression: **179 passed, 0 failed, 1 skipped** out of 180. The existing Scene Loading symlink case needs an unavailable Windows privilege. All four reload combinations passed the real runtime probe with **61 checks** per Editor execution.
+- New cases cover returned/disposed audio permissions, stale cleanup, external lifetime cancellation, real 2D/3D impact thresholds, motion/reset/property preservation, selected child pose/activity, trails, raw unload and Unity Undo.
+- Windows player and FMOD results are added after complete runs. Compilation alone is not playback evidence.
+
+For current reproduction, run `Tools~/Validation/New-ValidationProject.ps1` with a locally licensed template, a nonexistent Destination, and immutable HTTPS Git URLs ending in exact 40-character commits for GodSource, PoolingSource and SceneLoadingSource. Local sources and moving refs are rejected. Run the Unity commands below against that isolated project. Exact package locks, XML, logs and reports remain under the integration workspace's `.local/PoolingReleaseValidation` and `.local/PoolingFmodReleaseValidation` directories.
+
+No desktop interaction was performed in this continuation. Historical normal/narrow dark-host review does not establish docked/light/high-DPI or all native input states. Broad content combinations, game-specific reset hooks and full subsystem memory profiling require consumer fixtures. This pre-1.0 preview makes no universal allocation or complete visual-certification claim.
+
+## Historical 0.2.0 evidence
+
 # Validation — Object Pooling 0.2.0
 
 ## Scope and environment
@@ -45,10 +63,10 @@ The handoff's T01–T84 identifiers are requirements, not an automatically passi
 
 These limits prevent marking the entire release acceptance matrix complete. They do not mean the listed implementation surfaces are absent.
 
-## Reproduce safely
+## Historical 0.2.0 reproduction (superseded)
 
 1. Use Unity 6000.3.24f1 with Windows Mono and IL2CPP modules. Keep the live project closed to this workflow; use a new destination directory.
-2. Run `Tools~/Validation/New-ValidationProject.ps1` with `-LicensedProject` pointing to a local project containing licensed Odin/QC, `-Destination` pointing to a nonexistent isolated directory, and `-GodSource` / `-SceneLoadingSource` pointing to matching local package roots. The script only reads the licensed source, copies local plugins, adds supported local UPM references and creates the marker. It refuses an existing destination. It never publishes plugins.
+2. Historical workflow only; local references below are unsupported today. Run `Tools~/Validation/New-ValidationProject.ps1` with `-LicensedProject` pointing to a local project containing licensed Odin/QC, `-Destination` pointing to a nonexistent isolated directory, and `-GodSource` / `-SceneLoadingSource` pointing to matching local package roots. The script only reads the licensed source, copies local plugins, adds supported local UPM references and creates the marker. It refuses an existing destination. It never publishes plugins.
 3. For the core-only FMOD absence run, use a licensed template without FMOD; the final tested core fixture predates its live installation. Optional FMOD checks use a separate fixture with its real integration.
 4. Run Unity with `-batchmode -projectPath <fixture> -executeMethod ObjectPoolingValidationSetup.Setup -quit -logFile <setup.log>`. Do not use `-nographics` for native-window tests. Setup creates scenes/prefabs through Editor APIs and explicitly selects Input System in this fixture.
 5. Run `-batchmode -projectPath <fixture> -runTests -testPlatform EditMode -testResults <results.xml> -logFile <tests.log>`. Omit `-quit` with the test runner. This includes four real Enter/Exit Play tests. Their fixture timeout is 120 seconds each.

@@ -1,6 +1,6 @@
-# Scene and adapter integration — 0.2.0
+# Scene and adapter integration — 0.2.1
 
-Core Object Pooling requires only God as a Geurts brick. Scene Loading 0.2.0 adds optional God-contract hooks; neither package references the other's implementation assembly. Diagnostics remains an optional renderer/policy owner. No concrete networking framework is installed or inferred.
+Core Object Pooling requires only God as a Geurts brick. Scene Loading 0.2.1 adds optional God-contract hooks; neither package references the other's implementation assembly. Diagnostics remains an optional renderer/policy owner. No concrete networking framework is installed or inferred.
 
 Scene-local keys distinguish definition, runtime scene handle and service epoch. Persistent stock is shared, while each lease separately tracks its logical owner and physical Unity scene/parent. Runtime ownership never uses scene names or paths as instance keys. Existing Scene Loading logical/runtime Play-copy mapping remains untouched.
 
@@ -14,6 +14,6 @@ After pre-unload, a failed native operation may reopen a still-loaded scope only
 
 An external lifetime adapter can reserve with `AcquireInactive`, configure its framework, then `CommitActivation` or `AbortReservation`. Reservations count toward capacity and carry cancellation. `IForgePoolLifetimeController.RequestReturn` can ALLOW, DEFER or DENY; `CompleteDeferredReturn` acknowledges an exact deferred lease. Scope close/stop forcibly cancels unresolved ownership. This is local lifetime coordination, not a replicated network identity or multiplayer implementation.
 
-The optional source package is `Integrations~/FMOD/package.json` (0.1.0). Install it explicitly from disk after installing the actual FMOD Unity integration; see its own guide and validation limitation. No invented remote release URL is provided.
+The optional source package is `Integrations~/FMOD/package.json` (0.1.1). Install its Git subpackage explicitly after installing FMOD Unity 2.03.14; use `https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git?path=/Integrations~/FMOD#v0.2.1`. See its own guide and validation record.
 
 Read-only commands: `GeurtsGameForge.ObjectPooling.Help`, `.List`, `.Describe identifier`, `.Validate`. They carry real QC declarations and Developer classification. God's restrictive fallback command gate is preserved: without an active Diagnostics command-policy owner, use the public API or Editor inspection. No unrestricted spawn/kill console command was added.

@@ -14,3 +14,9 @@
 - No published package source, live project manifest, scene, Build Profile, AI route, documentation snapshot, GDD or commercial asset was changed. Source release numbers are provisional until all publication gates and catalogue updates have completed.
 
 - Allocation evidence uses a positive control. Unity's managed-byte counter failed that control; its initial zero readings were superseded by a calibrated main-thread GC.Alloc recorder. No release-player allocation claim is made where instrumentation is unavailable.
+
+## 0.2.1 release continuation
+
+The release continuation follows the exact installed documentation 0.29.0 and uses published God 0.20.0 contracts. The original 0.2.0 and plan records above remain historical evidence. Current installation and reproduction use immutable Git sources only. Audio is now available as an optional peer, but this adapter owns one completion event and does not duplicate Audio bank preparation or category mixing. The application may load banks through Audio; core pooling continues to compile without Audio, FMOD or Diagnostics.
+
+Returned/disposed AudioSource and FMOD participants now invalidate playback permission; stale cleanup cannot stop a reused generation. Unexpected Unity destruction also cancels its external lifetime controller once. New regression checks cover those defects and real collision thresholds, selected resets, raw unload, Undo and FMOD event resource lifetime.

@@ -46,7 +46,7 @@ public static class ObjectPoolingValidationSetup
         foreach (var definition in new[] { general, effect, physics2D, physics3D }) EditorUtility.SetDirty(definition);
         var catalogue = ScriptableObject.CreateInstance<ObjectPoolCatalogue>(); catalogue.Definitions = new[] { general, effect, physics2D, physics3D }; Save(catalogue, "Assets/_Project/Settings/Resources/GeurtsGameForge/ObjectPoolCatalogue.asset");
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        var owner = new GameObject("Object Pooling Player Probe"); var probe = owner.AddComponent<ObjectPoolingPlayerProbe>();
+        var owner = new GameObject("Object Pooling Player Probe"); owner.AddComponent<AudioListener>(); var probe = owner.AddComponent<ObjectPoolingPlayerProbe>();
         var serialized = new SerializedObject(probe); serialized.FindProperty("_general").objectReferenceValue = general; serialized.FindProperty("_effect").objectReferenceValue = effect; serialized.FindProperty("_physics2D").objectReferenceValue = physics2D; serialized.FindProperty("_physics3D").objectReferenceValue = physics3D; serialized.ApplyModifiedPropertiesWithoutUndo();
         serialized.FindProperty("_collision2D").objectReferenceValue = collision2D; serialized.FindProperty("_collision3D").objectReferenceValue = collision3D; serialized.FindProperty("_reset").objectReferenceValue = reset; serialized.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.SaveScene(scene, "Assets/_Project/Scenes/Boot/SCN_BigBang.unity");

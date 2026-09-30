@@ -20,7 +20,7 @@ public sealed class FmodPoolingProbe : MonoBehaviour
     private readonly List<Bank> _banks = new List<Bank>();
     public static bool Complete { get; private set; }
     public static string Failure { get; private set; }
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset() { Complete = false; Failure = null; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void ResetState() { Complete = false; Failure = null; }
     private IEnumerator Start()
     {
         var run = Run();

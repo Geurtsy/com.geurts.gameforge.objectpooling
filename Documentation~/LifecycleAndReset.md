@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.2.0
+# Lifecycle and reset — 0.2.1
 
 God owns startup/stop. Editor registration does not create gameplay objects. One runner owns the runtime scheduler. Stop immediately rejects operations, cancels preparations, disposes subscriptions/registrations and deactivates owned clones before Unity's deferred destruction settles. Re-enable uses a new epoch.
 

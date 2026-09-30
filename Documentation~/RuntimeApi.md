@@ -1,4 +1,4 @@
-# Runtime API — Object Pooling 0.2.0 / God 0.16.0
+# Runtime API — Object Pooling 0.2.1 / God 0.20.0
 
 Resolve `IForgeObjectPooling` through `BrickContext.TryGet`, `BrickHost.Current.TryGet`, or `ObjectPoolingRuntime.Service`. The facade resolves the current God capability on every call. It does not cache providers or create a second registry.
 
