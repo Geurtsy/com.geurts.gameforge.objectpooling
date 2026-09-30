@@ -6,7 +6,7 @@ Reusable prefab pools with hard capacity limits, generation-bound leases, inacti
 
 ## Requirements and installation
 
-Use **God 0.23.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
+Use **God 0.24.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
 
 Install God first from its immutable Git release, then install this package through Game Forge God or its released Git tag. Source checkouts are authoring workspaces only. Isolated validation also resolves Git candidates; never replace a live package with a local folder. Scene Loading 0.2.1 provides optional readiness and unload cooperation.
 
