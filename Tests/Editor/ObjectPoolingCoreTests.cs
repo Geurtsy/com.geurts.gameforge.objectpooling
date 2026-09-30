@@ -136,6 +136,15 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         /// <summary>T16: external active destruction frees exactly one reservation.</summary>
         [Test] public void ExternalDestructionIsAccountedExactlyOnce()
         { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); Object.DestroyImmediate(instance); Tick(); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().UnexpectedDestructions, Is.EqualTo(1)); Spawn(); }
+        /// <summary>Native destruction cancels the exact external lifetime owner when normal return is bypassed.</summary>
+        [Test] public void ExternalDestructionCancelsLifetimeOwnerOnce()
+        {
+            var controller = new CountingController(); var request = Request(); request.LifetimeController = controller;
+            Assert.That(_service.TrySpawn(_definition, request, out var lease).Success, Is.True);
+            _service.TryGetInstance(lease, out var instance); Object.DestroyImmediate(instance); Tick();
+            Assert.That(Counts().Total, Is.Zero); _service.Dispose();
+            Assert.That(controller.Cancellations, Is.EqualTo(1)); Assert.That(controller.Cancelled.Equals(lease), Is.True);
+        }
         /// <summary>T17: external disable does not silently return the object.</summary>
         [Test] public void ExternalDisableRetainsOwnedLease()
         { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); instance.SetActive(false); Tick(); Assert.That(Counts().Active, Is.EqualTo(1)); Assert.That(Counts().ExternallyDisabled, Is.EqualTo(1)); Assert.That(_service.TryGetInstance(lease, out _).Success, Is.True); }
@@ -245,6 +254,26 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             var draft = ObjectPoolAuthoring.Draft(first); try { var second = ObjectPoolAuthoring.Create(draft, _folder + "/Pool.asset", catalogue); Assert.That(second.Identifier, Is.Not.EqualTo(first.Identifier)); Assert.That(AssetDatabase.GetAssetPath(second), Is.Not.EqualTo(AssetDatabase.GetAssetPath(first))); Assert.That(catalogue.Definitions.Length, Is.EqualTo(2)); } finally { Object.DestroyImmediate(draft); }
             Assert.That(System.IO.File.ReadAllBytes(prefabPath), Is.EqualTo(before));
         }
+        /// <summary>Preset authoring and identity repair participate in the actual Unity Undo history.</summary>
+        [Test] public void PresetAndIdentityRepairCanBeUndone()
+        {
+            var catalogue = ObjectPoolAuthoring.CreateCatalogue(_folder + "/UndoCatalogue.asset");
+            var asset = ObjectPoolAuthoring.Create(_definition, _folder + "/UndoPool.asset", catalogue);
+            string original = asset.Identifier;
+            Undo.IncrementCurrentGroup(); ObjectPoolAuthoring.RepairIdentifier(asset); Undo.FlushUndoRecordObjects();
+            Assert.That(asset.Identifier, Is.Not.EqualTo(original)); Undo.PerformUndo(); Assert.That(asset.Identifier, Is.EqualTo(original));
+            Undo.IncrementCurrentGroup(); ObjectPoolAuthoring.ApplyPreset(asset, POOL_PRESET.PROJECTILE_2D); Undo.FlushUndoRecordObjects();
+            Assert.That(asset.ReturnAfterLifetime, Is.True); Undo.PerformUndo(); Assert.That(asset.ReturnAfterLifetime, Is.False);
+            Assert.That(asset.Prefab, Is.SameAs(_definition.Prefab));
+        }
+        /// <summary>Triggers reject unsupported fabricated impact filters and invalid tags stay an authoring failure.</summary>
+        [Test] public void ContactValidationRejectsUnsupportedFilters()
+        {
+            _definition.Trigger2D = true; _definition.MinimumImpact = 1;
+            Assert.That(_definition.Validate(), Does.Contain("Triggers do not supply impact speed"));
+            _definition.Trigger2D = false; _definition.MinimumImpact = 0; _definition.RequiredTag = "GeurtsMissingValidationTag";
+            Assert.That(ObjectPoolAuthoring.Validate(_definition), Does.Contain("tag does not exist"));
+        }
         /// <summary>T20: simulated exhaustion retires a slot instead of wrapping its generation.</summary>
         [Test] public void ExhaustedGenerationCannotAliasAnOldLease()
         {
@@ -276,6 +305,13 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             using (var preview = new ObjectPoolingPreview(_definition)) { Assert.That(preview.Repeat(3).Success, Is.True); Assert.That(preview.Capacity().Success, Is.True); }
             Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
             _definition.Identifier = null; Assert.Throws<InvalidOperationException>(() => new ObjectPoolingPreview(_definition)); Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
+        }
+        private sealed class CountingController : IForgePoolLifetimeController
+        {
+            public int Cancellations;
+            public ForgePoolLease Cancelled;
+            public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
+            public void Cancel(ForgePoolLease lease) { Cancellations++; Cancelled = lease; }
         }
         private sealed class DeferringController : IForgePoolLifetimeController
         {

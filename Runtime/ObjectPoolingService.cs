@@ -486,7 +486,12 @@ namespace Geurts.GameForge.ObjectPooling
             slot.DestructionReported = true;
             slot.State = POOL_STATE.DESTROY_PENDING; slot.Boundary = _frame + 1;
             if (_preview || !Application.isPlaying) { slot.State = POOL_STATE.DESTROYED; slot.Pool.Owned--; }
-            if (unexpected) { slot.Pool.Unexpected++; slot.Pool.LastFailure = "An owned clone was destroyed outside pooling."; }
+            if (unexpected)
+            {
+                slot.Pool.Unexpected++; slot.Pool.LastFailure = "An owned clone was destroyed outside pooling.";
+                // Invalidate before notifying the external lifetime owner, preventing recursive cancellation.
+                try { slot.Request.LifetimeController?.Cancel(slot.Lease); } catch (Exception error) { Fail(slot.Pool, error); }
+            }
             DisposeHooks(slot); slot.Instance = null; slot.Request = default;
         }
 
