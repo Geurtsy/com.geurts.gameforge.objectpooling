@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-10-01
+
+- Clarify independent AudioSource compatibility and optional Audio cooperation with Unity-default playback and optional FMOD. Runtime pooling contracts remain unchanged.
+
 ## 0.4.0
 
 - Accept God-owned optional lifecycle and completion participants alongside existing pool interfaces.

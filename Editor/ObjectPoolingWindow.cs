@@ -73,7 +73,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             settings.Add(Action("Save settings", () => { string error = _settings.Validate(); if (error.Length > 0) throw new InvalidOperationException(error); Store().Save(ObjectPoolingBrick.PackageId, _settings); Message("Complete: settings saved; God's enabled state retained. Changes apply next service lifetime."); }));
             var help = Card(scroll, "Help and Examples");
             help.Add(Text("Create a catalogue in Assets/_Project/Settings/Resources/GeurtsGameForge and definitions in Assets/_Project/Data/ObjectPooling. Assign a prefab, choose a preset, create the asset, and add its scene configuration. Call ObjectPoolingRuntime.TrySpawn(definition, request, out lease) and TryReturn(lease). Read Documentation~ for exact examples and validation limits."));
-            help.Add(Text("FMOD is a separate optional integration. AudioSource support is for existing content. Without Diagnostics command policy, pooling console commands remain unavailable; code and Editor inspection still work."));
+            help.Add(Text("Audio provides Unity clips by default and an optional FMOD integration. AudioSource compatibility supports existing authored content. Without Diagnostics command policy, pooling console commands remain unavailable; code and Editor inspection still work."));
             _refresh = root.schedule.Execute(() => { if (_live != null) _live.text = ObjectPoolingRuntime.Describe(); }).Every(250);
         }
         private void RequireSelection() { if (!_selected) throw new InvalidOperationException("Select a definition first."); }

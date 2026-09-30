@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.ObjectPooling
 {
-    /// <summary>Compatibility for existing Unity AudioSource content. Owns playback and pause; new Forge game audio uses FMOD.</summary>
+    /// <summary>Compatibility for existing Unity AudioSource content. Owns playback and pause; the optional Audio brick owns new shared game audio.</summary>
     public sealed class ObjectPoolAudioSourceCompatibility : ObjectPoolBehaviour, IPoolCompletionSource
     {
         [SerializeField, Required, Tooltip("Existing local source whose playback this participant exclusively owns while leased.")]
