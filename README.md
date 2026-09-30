@@ -1,6 +1,6 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.2.1 · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6.3 LTS (6000.3)
+**Version:** 0.2.1 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6.3 LTS (6000.3)
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
