@@ -33,9 +33,9 @@ namespace Geurts.GameForge.ObjectPooling
         private readonly int _thread = Thread.CurrentThread.ManagedThreadId;
         private readonly Dictionary<string, ObjectPoolObject> _definitions = new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal);
         private readonly Dictionary<long, PoolRecord> _byId = new Dictionary<long, PoolRecord>();
-        private readonly Dictionary<(string, int), PoolRecord> _byScope = new Dictionary<(string, int), PoolRecord>();
+        private readonly Dictionary<(string, SceneHandle), PoolRecord> _byScope = new Dictionary<(string, SceneHandle), PoolRecord>();
         private readonly List<PoolRecord> _pools = new List<PoolRecord>();
-        private readonly HashSet<int> _closedScenes = new HashSet<int>();
+        private readonly HashSet<SceneHandle> _closedScenes = new HashSet<SceneHandle>();
         private readonly ObjectPoolingSettings _settings;
         private readonly GameObject _root;
         private readonly Transform _staging;
@@ -367,15 +367,15 @@ namespace Geurts.GameForge.ObjectPooling
             if (_closedScenes.Contains(scene.handle)) return Result(FORGE_POOL_RESULT.SCENE_UNLOADING);
             if (string.IsNullOrWhiteSpace(id) || !_definitions.TryGetValue(id, out var definition)) return Result(FORGE_POOL_RESULT.DEFINITION_NOT_REGISTERED);
             // Existing pool snapshots win over live asset edits until their lifetime ends.
-            if (_byScope.TryGetValue((id, scene.handle), out pool) || _byScope.TryGetValue((id, 0), out pool)) return pool.Closed ? Result(FORGE_POOL_RESULT.SCENE_UNLOADING) : default;
-            int scope = definition.Lifetime == POOL_LIFETIME.PERSISTENT ? 0 : scene.handle;
+            if (_byScope.TryGetValue((id, scene.handle), out pool) || _byScope.TryGetValue((id, SceneHandle.None), out pool)) return pool.Closed ? Result(FORGE_POOL_RESULT.SCENE_UNLOADING) : default;
+            SceneHandle scope = definition.Lifetime == POOL_LIFETIME.PERSISTENT ? SceneHandle.None : scene.handle;
             if (_byScope.TryGetValue((id, scope), out pool)) return pool.Closed ? Result(FORGE_POOL_RESULT.SCENE_UNLOADING) : default;
             string error = definition.Validate(); if (error.Length != 0) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, error);
             if (_nextPool == long.MaxValue) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Pool identity space exhausted; restart service.");
             var snapshot = Object.Instantiate(definition); snapshot.hideFlags = HideFlags.HideAndDontSave;
             var root = new GameObject("Inactive pool: " + definition.DisplayName); root.SetActive(false);
-            if (scope == 0) root.transform.SetParent(_root.transform, false); else SceneManager.MoveGameObjectToScene(root, scene);
-            pool = new PoolRecord { Id = ++_nextPool, Scene = scope == 0 ? default : scene, Definition = snapshot, Root = root.transform };
+            if (scope == SceneHandle.None) root.transform.SetParent(_root.transform, false); else SceneManager.MoveGameObjectToScene(root, scene);
+            pool = new PoolRecord { Id = ++_nextPool, Scene = scope == SceneHandle.None ? default : scene, Definition = snapshot, Root = root.transform };
             _pools.Add(pool); _byId.Add(pool.Id, pool); _byScope.Add((id, scope), pool); return default;
         }
 
