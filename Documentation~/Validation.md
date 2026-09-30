@@ -1,4 +1,16 @@
-# Validation — Object Pooling 0.2.1
+# Validation — Object Pooling 0.4.0
+
+## Audio-owned FMOD migration
+
+Unity 6000.6.3f1 Git candidates: Object Pooling `7114c0725e6361ef7e8c6dc0519167dc8f512bfc`, God 0.24.0 `c379785cc90797eb52c638d45f9cc8041644ef5b` and Audio 0.5.0 `a67c0caae9ea4c69655a7a64611c8ac10c3f1bcd`. Subsequent release edits are documentation only.
+
+The combined background suite passed 98 tests with zero failures/skips. Pooling now accepts God-only lifecycle/completion participants alongside existing local interfaces; six completion-state cases cover waiting, running, pause, completed, failure and unknown values. The old prefab component resolves in Audio with its original GUID and serialized fields. Explicit Audio setup preserves foreign settings and enable state, adds a component once and supports Undo.
+
+The real child-component FMOD probe passed 121 checks in Editor Play and a Windows x64 IL2CPP High-stripping player. It covers combined particle/event completion, pause/resume, generation-safe reuse, 100 cycles, forced return, Audio-owned cleanup and unrelated native-instance preservation. The build succeeded with zero errors and 601 warnings; the muted player succeeded. An atomic UPM package migration passed exact Git/version readback and unchanged scene/settings checks. The separate FMOD package and its catalogue entry are retired; the adapter and reproduction harness now belong to Audio.
+
+Evidence is retained at `.local/AudioPooling/Evidence` in the integration workspace. Core package metadata and assemblies retain God as the sole mandatory Geurts peer. No desktop control, new native Audio layout acceptance, listening or device-loss validation is claimed.
+
+## Historical Object Pooling 0.2.1 validation
 
 ## Current release continuation
 
