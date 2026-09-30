@@ -44,7 +44,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             var brick = new ObjectPoolingBrick();
             brick.Stop();
             brick.Stop();
@@ -70,7 +70,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             ObjectPoolingWindow existing = Resources.FindObjectsOfTypeAll<ObjectPoolingWindow>().FirstOrDefault();
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             string settingsPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "GeurtsGameForge", ObjectPoolingBrick.PackageId + ".json"));
             byte[] beforeSettings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
             ObjectPoolingWindow window = null;
