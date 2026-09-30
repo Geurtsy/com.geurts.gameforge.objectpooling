@@ -1,8 +1,8 @@
-# Object Pooling 0.2.0
+# Object Pooling 0.2.1
 
-Source implementation requiring God **0.16.0**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. The inspected installed tools were Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. This source does not upgrade any live project or catalogue pin.
+Source implementation requiring God **0.20.0**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. The inspected installed tools were Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. This source does not upgrade any live project or catalogue pin.
 
-1. Install the local God and Object Pooling package.json files through Unity Package Manager's development workflow in an isolated project. Import licensed tools through their supported distributions.
+1. Install God 0.20.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
 2. Open **Tools > Geurts Game Forge > Object Pooling**. Opening the window is read-only. Create a project folder under `Assets/_Project/Settings/Resources/GeurtsGameForge`, select **Create catalogue**, and name the asset `ObjectPoolCatalogue`.
 3. Select **Create New**, assign a prefab asset, and inspect the draft. The General preset has no automatic expiry or contacts. Projectile presets still require explicit contact layers. Detection is a suggestion, not an automatic source-prefab edit.
 4. Create the definition under `Assets/_Project/Data/ObjectPooling`. Creation writes a unique asset and registers it in the selected catalogue. Cancel writes nothing. The stable identifier is assigned explicitly; duplicate identifiers require explicit repair.

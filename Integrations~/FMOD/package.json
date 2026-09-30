@@ -1,11 +1,11 @@
 {
   "name": "com.geurts.gameforge.objectpooling.fmod",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "Geurts Game Forge Object Pooling FMOD Integration",
-  "description": "Optional lease-owned FMOD completion participant. Compiled with FMOD Unity 2.02.35; successful bank playback validation pending. Requires separately licensed FMOD Unity integration, Odin Inspector and Quantum Console.",
+  "description": "Optional lease-owned FMOD completion participant for FMOD Unity 2.03.14. Requires separately licensed FMOD Unity integration, Odin Inspector and Quantum Console.",
   "unity": "6000.3",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.16.0",
-    "com.geurts.gameforge.objectpooling": "0.2.0"
+    "com.geurts.gameforge.god": "0.20.0",
+    "com.geurts.gameforge.objectpooling": "0.2.1"
   }
 }

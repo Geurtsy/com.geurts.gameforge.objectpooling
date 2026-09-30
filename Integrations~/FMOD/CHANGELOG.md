@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Invalidate returned and disposed playback generations; reject stale cleanup callbacks.
+- Require Git-distributed Pooling 0.2.1 and God 0.20.0; validate against FMOD Unity 2.03.14.
+
 ## 0.1.0 — unreleased
 
 - Add lease-owned FMOD playback/pause/completion and owned stop/release cleanup as a separate optional package.

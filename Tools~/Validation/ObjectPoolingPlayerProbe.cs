@@ -17,6 +17,9 @@ public sealed class ObjectPoolingPlayerProbe : MonoBehaviour
     [SerializeField, Tooltip("Particle/audio compatibility fixture.")] private ObjectPoolObject _effect;
     [SerializeField, Tooltip("2D contact fixture.")] private ObjectPoolObject _physics2D;
     [SerializeField, Tooltip("3D contact fixture.")] private ObjectPoolObject _physics3D;
+    [SerializeField, Tooltip("2D impact threshold fixture.")] private ObjectPoolObject _collision2D;
+    [SerializeField, Tooltip("3D impact threshold fixture.")] private ObjectPoolObject _collision3D;
+    [SerializeField, Tooltip("Physics, child transform and trail reset fixture.")] private ObjectPoolObject _reset;
     private readonly List<ForgePoolSnapshot> _snapshots = new List<ForgePoolSnapshot>();
     private readonly List<string> _results = new List<string>();
     private ObjectPoolingService _service;
@@ -121,6 +124,8 @@ public sealed class ObjectPoolingPlayerProbe : MonoBehaviour
         float effectDeadline = Time.realtimeSinceStartup + 5;
         while (_service.TryGetInstance(effect, out _).Success && Time.realtimeSinceStartup < effectDeadline) yield return null;
         Check(!_service.TryGetInstance(effect, out _).Success, "Real observed effect completion returns lease");
+        yield return null; yield return null;
+        Check(!audio.Play(effect), "Returned audio lease cannot restart inactive playback");
 
         // Real physics triggers, one per supported family, after disallowed layer filtering.
         foreach (var definition in new[] { _physics2D, _physics3D })
@@ -136,6 +141,52 @@ public sealed class ObjectPoolingPlayerProbe : MonoBehaviour
             yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate(); yield return null;
             Check(!_service.TryGetInstance(lease, out _).Success, "Allowed real trigger returned lease"); Destroy(target);
         }
+
+        // Physical collision callbacks exercise real relative speed instead of fabricated trigger impact values.
+        foreach (var definition in new[] { _collision2D, _collision3D })
+        {
+            request.Position = new Vector3(-2, 0, 0);
+            Check(_service.TrySpawn(definition, request, out var lease).Success, "Collision fixture spawned: " + definition.DisplayName);
+            _service.TryGetInstance(lease, out var instance);
+            var target = new GameObject("Impact target"); target.layer = 8;
+            if (definition.Collision2D) { target.AddComponent<BoxCollider2D>(); instance.GetComponent<Rigidbody2D>().linearVelocity = Vector2.right; }
+            else { target.AddComponent<BoxCollider>(); instance.GetComponent<Rigidbody>().linearVelocity = Vector3.right; }
+            yield return new WaitForSeconds(1.6f);
+            Check(_service.TryGetInstance(lease, out _).Success, "Low impact preserves lease: " + definition.DisplayName);
+            if (definition.Collision2D) { var body = instance.GetComponent<Rigidbody2D>(); body.position = new Vector2(-3, 0); body.linearVelocity = Vector2.zero; }
+            else { var body = instance.GetComponent<Rigidbody>(); body.position = new Vector3(-3, 0, 0); body.linearVelocity = Vector3.zero; }
+            yield return new WaitForFixedUpdate(); yield return new WaitForFixedUpdate();
+            if (definition.Collision2D) instance.GetComponent<Rigidbody2D>().linearVelocity = Vector2.right * 10;
+            else instance.GetComponent<Rigidbody>().linearVelocity = Vector3.right * 10;
+            float contactDeadline = Time.realtimeSinceStartup + 3;
+            while (_service.TryGetInstance(lease, out _).Success && Time.realtimeSinceStartup < contactDeadline) yield return null;
+            Check(!_service.TryGetInstance(lease, out _).Success, "Above-threshold physical impact returns: " + definition.DisplayName);
+            Destroy(target); yield return null; yield return null;
+        }
+
+        request.Position = new Vector3(50, 0, 0);
+        Check(_service.TrySpawn(_reset, request, out var resetLease).Success, "Reset fixture spawned");
+        _service.TryGetInstance(resetLease, out var resetClone); var resetBody = resetClone.GetComponent<Rigidbody>(); var child = resetClone.transform.GetChild(0); var resetBody2 = child.GetComponent<Rigidbody2D>();
+        resetBody.linearVelocity = new Vector3(4, 5, 6); resetBody.angularVelocity = Vector3.one;
+        resetBody2.linearVelocity = new Vector2(3, 2); resetBody2.angularVelocity = 25;
+        child.localPosition = Vector3.one * 5; child.localScale = Vector3.one * 2; child.gameObject.SetActive(false);
+        _service.TryReturn(resetLease); yield return null; yield return null;
+        Check(_service.TrySpawn(_reset, request, out var resetAgain).Success, "Reset clone reacquired");
+        _service.TryGetInstance(resetAgain, out var resetReuse);
+        Check(resetReuse == resetClone && child.localPosition == Vector3.up && child.localScale == Vector3.one && child.gameObject.activeSelf, "Selected child pose and activity restored on the same clone");
+        Check(resetBody.linearVelocity == Vector3.zero && resetBody.angularVelocity == Vector3.zero && resetBody2.linearVelocity == Vector2.zero && resetBody2.angularVelocity == 0, "3D and kinematic 2D motion reset before activation");
+        Check(!resetBody.isKinematic && resetBody.constraints == RigidbodyConstraints.FreezeRotationX && Mathf.Approximately(resetBody.linearDamping, .3f) && Mathf.Approximately(resetBody.angularDamping, .7f) && resetBody2.bodyType == RigidbodyType2D.Kinematic, "Reset preserves authored body modes, damping and constraints");
+        Check(child.GetComponent<TrailRenderer>().positionCount == 0, "Trail geometry cleared on reuse");
+        _service.TryReturn(resetAgain); yield return null; yield return null;
+
+        // Uncoordinated teardown invalidates stale leases; persistent stock is reconstructed safely.
+        var rawDefinition = Instantiate(_general); rawDefinition.Identifier = Guid.NewGuid().ToString("N"); rawDefinition.Lifetime = POOL_LIFETIME.PERSISTENT;
+        var rawScene = SceneManager.CreateScene("Raw unload"); request.Owner = rawScene;
+        Check(_service.TrySpawn(rawDefinition, request, out var rawLease).Success, "Raw unload fixture spawned");
+        yield return SceneManager.UnloadSceneAsync(rawScene); yield return null; yield return null;
+        Check(!_service.TryGetInstance(rawLease, out _).Success, "Raw native unload invalidates destroyed active lease");
+        request.Owner = gameObject.scene; Check(_service.TrySpawn(rawDefinition, request, out var rebuilt).Success, "Persistent pool safely reconstructs after raw unload");
+        _service.TryReturn(rebuilt); Destroy(rawDefinition); yield return null; yield return null;
 
         // Independent scene scopes and persistent keep-active behavior use real native scene unloading.
         const string readinessPath = "Assets/_Project/Scenes/Test/SCN_DevPlayground.unity";

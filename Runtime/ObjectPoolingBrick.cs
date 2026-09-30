@@ -12,7 +12,7 @@ namespace Geurts.GameForge.ObjectPooling
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.2.0";
+        public const string PackageVersion = "0.2.1";
         private ObjectPoolingService _service;
         private ObjectPoolingRunner _runner;
         /// <summary>The full name displayed in Game Forge God.</summary>

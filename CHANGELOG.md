@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Close returned/disposed audio generations; expand actual physics and reset validation; publish using Git-only package sources and God 0.20.0.
+
 ## 0.2.0 — unreleased
 
 - Replace the registration-only starter with bounded prefab pooling, immutable policy snapshots, exact-use leases, safe deferred reuse and fault-contained reset hooks.

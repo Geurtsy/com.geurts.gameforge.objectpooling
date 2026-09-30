@@ -11,6 +11,25 @@ namespace Geurts.GameForge.ObjectPooling.FMOD.Tests
     /// <summary>Real integration compile and local failure boundaries; these tests do not claim event-bank playback.</summary>
     public sealed class ObjectPoolFmodTests
     {
+        /// <summary>Returned and disposed generations cannot restart the adapter while it waits in the pool.</summary>
+        [TestCase(false)] [TestCase(true)] public void FinishedGenerationRejectsEveryPlaybackEntry(bool dispose)
+        {
+            var owner = new GameObject("FMOD completed ownership fixture");
+            try
+            {
+                var adapter = owner.AddComponent<ObjectPoolFmodCompletion>(); var epoch = Guid.NewGuid();
+                var lease = new ForgePoolLease(epoch, 1, 0, 1); var current = new ForgePoolLease(epoch, 1, 0, 2);
+                Assert.That(adapter.Play(default), Is.False);
+                adapter.PoolPrepare(lease);
+                if (dispose) adapter.PoolDispose(); else adapter.PoolReturning(lease, FORGE_POOL_RETURN_REASON.EXPLICIT);
+                Assert.That(adapter.Play(lease), Is.False); Assert.That(adapter.SetPaused(lease, true), Is.False);
+                Assert.That(adapter.GetCompletion(lease), Is.EqualTo(POOL_COMPLETION_STATE.FAILED));
+                adapter.PoolPrepare(current); adapter.PoolReturning(lease, FORGE_POOL_RETURN_REASON.EXPLICIT);
+                Assert.That(adapter.GetCompletion(current), Is.EqualTo(POOL_COMPLETION_STATE.WAITING_TO_START));
+                adapter.PoolDispose();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(owner); }
+        }
         [Test] public void UnconfiguredEventFailsWithoutNaturalCompletion()
         {
             var owner = new GameObject("FMOD adapter fixture");

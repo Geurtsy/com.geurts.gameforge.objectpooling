@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory=$true)][string]$LicensedProject,
     [Parameter(Mandatory=$true)][string]$Destination,
     [Parameter(Mandatory=$true)][string]$GodSource,
+    [Parameter(Mandatory=$true)][string]$PoolingSource,
     [Parameter(Mandatory=$true)][string]$SceneLoadingSource
 )
 $ErrorActionPreference = 'Stop'
@@ -9,12 +10,17 @@ $ErrorActionPreference = 'Stop'
 $poolSource = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $fixture = [IO.Path]::GetFullPath($Destination)
 if (Test-Path -LiteralPath $fixture) { throw 'Choose a new, nonexistent destination directory.' }
-foreach ($source in @($LicensedProject,$GodSource,$SceneLoadingSource)) { if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing source: $source" } }
+if (-not (Test-Path -LiteralPath $LicensedProject -PathType Container)) { throw 'The licensed template project is missing.' }
+foreach ($source in @($GodSource,$PoolingSource,$SceneLoadingSource)) {
+    if ($source -notmatch '^https://github\.com/[^/]+/[^/#]+\.git(?:\?path=/[^#]+)?#[0-9a-fA-F]{40}$') {
+        throw 'Validation requires immutable HTTPS Git commit sources. Local folders and moving branches are unsupported.'
+    }
+}
 $manifest = Get-Content -LiteralPath (Join-Path $LicensedProject 'Packages/manifest.json') -Raw | ConvertFrom-Json
 foreach ($property in @($manifest.dependencies.PSObject.Properties)) { if ($property.Name.StartsWith('com.geurts.')) { $manifest.dependencies.PSObject.Properties.Remove($property.Name) } }
-$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.god' -NotePropertyValue ('file:' + [IO.Path]::GetFullPath($GodSource).Replace('\','/'))
-$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.objectpooling' -NotePropertyValue ('file:' + $poolSource.Replace('\','/'))
-$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.sceneloading' -NotePropertyValue ('file:' + [IO.Path]::GetFullPath($SceneLoadingSource).Replace('\','/'))
+$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.god' -NotePropertyValue $GodSource
+$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.objectpooling' -NotePropertyValue $PoolingSource
+$manifest.dependencies | Add-Member -NotePropertyName 'com.geurts.gameforge.sceneloading' -NotePropertyValue $SceneLoadingSource
 $manifest | Add-Member -NotePropertyName testables -NotePropertyValue @('com.geurts.gameforge.objectpooling','com.geurts.gameforge.sceneloading') -Force
 foreach ($dir in @('Assets','Packages','ProjectSettings','Assets/_Project/Testing/ObjectPooling/Editor/Tests','Assets/_Project/Testing/ObjectPooling/Samples')) { New-Item -ItemType Directory -Path (Join-Path $fixture $dir) -Force | Out-Null }
 Copy-Item -LiteralPath (Join-Path $LicensedProject 'Assets/Plugins') -Destination (Join-Path $fixture 'Assets/Plugins') -Recurse
