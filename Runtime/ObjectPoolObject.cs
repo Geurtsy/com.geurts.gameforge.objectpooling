@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
