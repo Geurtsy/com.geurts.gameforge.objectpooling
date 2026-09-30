@@ -53,7 +53,7 @@ namespace Geurts.GameForge.ObjectPooling
         public bool FirstCompletion;
         [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Prefab particle roots; overlapping selected subtrees are rejected.")]
         public ParticleSystem[] Particles = Array.Empty<ParticleSystem>();
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Prefab behaviours implementing IPoolCompletionSource; their order is retained.")]
+        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Prefab behaviours implementing IPoolCompletionSource or God IForgePoolCompletionSource; their order is retained.")]
         public MonoBehaviour[] CompletionSources = Array.Empty<MonoBehaviour>();
         [BoxGroup("Automatic Return/Completion"), LabelWidth(210), MinValue(0), Tooltip("Warn once per lease after this unscaled waiting-to-start interval; never infer completion.")]
         public float CompletionGraceSeconds = 10;

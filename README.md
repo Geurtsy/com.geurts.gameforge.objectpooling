@@ -25,6 +25,6 @@ Enable Object Pooling in God and enter Play Mode. Call `ObjectPoolingRuntime.Try
 - [Implementation progress and remaining gates](Documentation~/ImplementationProgress.md)
 - [Decision log](Documentation~/DecisionLog.md)
 
-`Samples~/Basic Pooling` contains separate projectile, enemy and effect behaviours. `Tools~/Validation` contains the isolated fixture's source; it is not imported into consumer projects. `Audio 0.5.0` is a separately versioned optional adapter source package, targeting FMOD Unity 2.03.14. Its real bank-backed validation source lives alongside the adapter; see the exact recorded evidence in its guide. Core AudioSource compatibility is limited to explicitly owned existing content.
+`Samples~/Basic Pooling` contains separate projectile, enemy and effect behaviours. `Tools~/Validation` contains the isolated fixture's source; it is not imported into consumer projects. Audio 0.5.0 owns the optional FMOD completion component, targeting FMOD Unity 2.03.14. Its real bank-backed validation source lives alongside the adapter; see the exact recorded evidence in its guide. Core AudioSource compatibility is limited to explicitly owned existing content.
 
 Read the consuming project's exact Geurts documentation entry and selected techniques before extending this package. Publication requires matching metadata, dependency-ordered releases, authoritative catalogue updates and isolated fresh-install/update checks.
