@@ -313,6 +313,32 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
             public void Cancel(ForgePoolLease lease) { Cancellations++; Cancelled = lease; }
         }
+        /// <summary>Neutral participants receive ordered lifecycle calls and only genuine completion or failure causes return.</summary>
+        [TestCase(FORGE_POOL_COMPLETION_STATE.WAITING_TO_START, false)]
+        [TestCase(FORGE_POOL_COMPLETION_STATE.RUNNING, false)]
+        [TestCase(FORGE_POOL_COMPLETION_STATE.PAUSED, false)]
+        [TestCase(FORGE_POOL_COMPLETION_STATE.COMPLETED, true)]
+        [TestCase(FORGE_POOL_COMPLETION_STATE.FAILED, true)]
+        [TestCase((FORGE_POOL_COMPLETION_STATE)999, true)]
+        public void NeutralCompletionHonoursLifecycleAndState(FORGE_POOL_COMPLETION_STATE state, bool returns)
+        {
+            string path = AssetDatabase.GetAssetPath(_definition.Prefab);
+            var contents = PrefabUtility.LoadPrefabContents(path);
+            try { contents.AddComponent<NeutralPoolTestHook>(); PrefabUtility.SaveAsPrefabAsset(contents, path); }
+            finally { PrefabUtility.UnloadPrefabContents(contents); }
+            _definition.Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var authored = _definition.Prefab.GetComponent<NeutralPoolTestHook>();
+            _definition.ReturnOnCompletion = true;
+            _definition.CompletionSources = new MonoBehaviour[] { authored };
+            _definition.OrderedHooks = new MonoBehaviour[] { authored };
+            Assert.That(_definition.Validate(), Is.Empty);
+            var lease = Spawn(); _service.TryGetInstance(lease, out var instance);
+            var hook = instance.GetComponent<NeutralPoolTestHook>();
+            Assert.That(hook.Prepared, Is.EqualTo(1)); Assert.That(hook.Spawned, Is.EqualTo(1));
+            hook.State = state; Tick(); Tick();
+            Assert.That(_service.TryGetInstance(lease, out _).Success, Is.EqualTo(!returns));
+            Assert.That(hook.Returned, Is.EqualTo(returns ? 1 : 0));
+        }
         private sealed class DeferringController : IForgePoolLifetimeController
         {
             public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;

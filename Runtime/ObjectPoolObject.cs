@@ -105,8 +105,8 @@ namespace Geurts.GameForge.ObjectPooling
                 foreach (var other in Particles) if (other && other != particle && particle.transform.IsChildOf(other.transform)) return "Particle selections overlap; select only the outer particle root.";
             }
             selected.Clear();
-            foreach (var source in CompletionSources) if (!Belongs(source) || !(source is IPoolCompletionSource) || !selected.Add(source)) return "Completion sources must be unique prefab behaviours implementing IPoolCompletionSource.";
-            foreach (var hook in OrderedHooks) if (!Belongs(hook) || !(hook is IPoolLifecycle)) return "Ordered hooks must implement IPoolLifecycle on the selected prefab.";
+            foreach (var source in CompletionSources) if (!Belongs(source) || !(source is IPoolCompletionSource || source is IForgePoolCompletionSource) || !selected.Add(source)) return "Completion sources must be unique prefab behaviours implementing IPoolCompletionSource or IForgePoolCompletionSource.";
+            foreach (var hook in OrderedHooks) if (!Belongs(hook) || !(hook is IForgePoolLifecycle)) return "Ordered hooks must implement IForgePoolLifecycle on the selected prefab.";
             foreach (var child in ResetTransforms) if (!Belongs(child) || child == Prefab.transform) return "Select child transforms, excluding the prefab root.";
             foreach (var child in ResetActiveStates) if (!child || !Belongs(child.transform) || child == Prefab) return "Select child active states, excluding the prefab root.";
             if ((Collision2D || Trigger2D) && Prefab.GetComponentsInChildren<Collider2D>(true).Length == 0) return "2D contact rules require an authored Collider2D.";

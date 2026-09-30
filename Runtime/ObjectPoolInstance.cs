@@ -35,9 +35,9 @@ namespace Geurts.GameForge.ObjectPooling
     // Binding resolution uses structural indices and component order, never names or runtime reflection.
     internal sealed class ObjectPoolBindings
     {
-        internal readonly IPoolLifecycle[] Hooks;
+        internal readonly IForgePoolLifecycle[] Hooks;
         internal readonly IPoolOwnerChanged[] OwnerHooks;
-        internal readonly IPoolCompletionSource[] Completion;
+        internal readonly MonoBehaviour[] Completion;
         internal readonly ParticleSystem[] Particles;
         private readonly ParticleSystem[] _allSelectedParticles;
         private readonly bool[] _particleStarted;
@@ -68,18 +68,18 @@ namespace Geurts.GameForge.ObjectPooling
                     mapping.Add(source[j], target[j]);
                 }
             }
-            var hooks = new List<IPoolLifecycle>();
+            var hooks = new List<IForgePoolLifecycle>();
             foreach (var authored in definition.OrderedHooks)
-            { var hook = (IPoolLifecycle)mapping[authored]; if (!hooks.Contains(hook)) hooks.Add(hook); }
+            { var hook = (IForgePoolLifecycle)mapping[authored]; if (!hooks.Contains(hook)) hooks.Add(hook); }
             var ownerHooks = new List<IPoolOwnerChanged>();
             foreach (var component in clone.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (component is IPoolLifecycle hook && !hooks.Contains(hook)) hooks.Add(hook);
+                if (component is IForgePoolLifecycle hook && !hooks.Contains(hook)) hooks.Add(hook);
                 if (component is IPoolOwnerChanged owner) ownerHooks.Add(owner);
             }
             Hooks = hooks.ToArray(); OwnerHooks = ownerHooks.ToArray();
-            Completion = new IPoolCompletionSource[definition.CompletionSources.Length];
-            for (int i = 0; i < Completion.Length; i++) Completion[i] = (IPoolCompletionSource)mapping[definition.CompletionSources[i]];
+            Completion = new MonoBehaviour[definition.CompletionSources.Length];
+            for (int i = 0; i < Completion.Length; i++) Completion[i] = (MonoBehaviour)mapping[definition.CompletionSources[i]];
             Particles = new ParticleSystem[definition.Particles.Length];
             _particleStarted = new bool[Particles.Length];
             var selectedParticles = new List<ParticleSystem>();
@@ -138,8 +138,10 @@ namespace Geurts.GameForge.ObjectPooling
             }
             foreach (var source in Completion)
             {
-                if (source is UnityEngine.Object obj) Require(obj);
-                var state = source.GetCompletion(lease);
+                Require(source);
+                var state = source is IForgePoolCompletionSource neutral
+                    ? ConvertCompletion(neutral.GetCompletion(lease))
+                    : ((IPoolCompletionSource)source).GetCompletion(lease);
                 if (state == POOL_COMPLETION_STATE.FAILED) return state;
                 if (state == POOL_COMPLETION_STATE.WAITING_TO_START) waiting = true;
                 if (state == POOL_COMPLETION_STATE.COMPLETED) completed++;
@@ -149,5 +151,16 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         private static void Require(UnityEngine.Object value) { if (!value) throw new InvalidOperationException("A bound pool component was destroyed; this instance cannot safely be reused."); }
+        private static POOL_COMPLETION_STATE ConvertCompletion(FORGE_POOL_COMPLETION_STATE state)
+        {
+            switch (state)
+            {
+                case FORGE_POOL_COMPLETION_STATE.WAITING_TO_START: return POOL_COMPLETION_STATE.WAITING_TO_START;
+                case FORGE_POOL_COMPLETION_STATE.RUNNING: return POOL_COMPLETION_STATE.RUNNING;
+                case FORGE_POOL_COMPLETION_STATE.PAUSED: return POOL_COMPLETION_STATE.PAUSED;
+                case FORGE_POOL_COMPLETION_STATE.COMPLETED: return POOL_COMPLETION_STATE.COMPLETED;
+                default: return POOL_COMPLETION_STATE.FAILED;
+            }
+        }
     }
 }

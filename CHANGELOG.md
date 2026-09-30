@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Accept God-owned optional lifecycle and completion participants alongside existing pool interfaces.
+- Remove the standalone FMOD integration subpackage. Its component, setup and validation tools now belong to Audio 0.5.0.
+- Require God 0.23.0. Core pooling retains no Audio or FMOD dependency.
+
 ## 0.3.0
 
 - Target Unity 6000.6.3f1 and replace the deprecated sorted object search with its supported overload.

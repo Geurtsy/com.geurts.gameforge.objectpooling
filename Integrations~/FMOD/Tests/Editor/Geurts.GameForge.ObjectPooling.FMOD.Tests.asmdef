@@ -1,7 +1,0 @@
-{
-  "name": "Geurts.GameForge.ObjectPooling.FMOD.Tests",
-  "references": ["Geurts.GameForge.God", "Geurts.GameForge.ObjectPooling", "Geurts.GameForge.ObjectPooling.FMOD", "FMODUnity"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
-  "autoReferenced": false
-}

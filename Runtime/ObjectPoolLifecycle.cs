@@ -7,19 +7,7 @@ namespace Geurts.GameForge.ObjectPooling
 {
     public enum POOL_COMPLETION_STATE { WAITING_TO_START, RUNNING, PAUSED, COMPLETED, FAILED }
     /// <summary>Cached pool-aware hooks. Initialise must not depend on Unity Awake having run.</summary>
-    public interface IPoolLifecycle
-    {
-        /// <summary>Initialises once while the clone is inactive.</summary>
-        void PoolInitialize();
-        /// <summary>Resets game state before activation for this captured lease.</summary>
-        void PoolPrepare(ForgePoolLease lease);
-        /// <summary>Notifies a successfully activated lease.</summary>
-        void PoolSpawned(ForgePoolLease lease);
-        /// <summary>Cleans up even partially prepared state, in reverse hook order.</summary>
-        void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason);
-        /// <summary>Releases instance resources once before final destruction.</summary>
-        void PoolDispose();
-    }
+    public interface IPoolLifecycle : IForgePoolLifecycle { }
     /// <summary>Audio or custom completion is explicit and generation-aware; paused/unstarted is never complete.</summary>
     public interface IPoolCompletionSource
     {

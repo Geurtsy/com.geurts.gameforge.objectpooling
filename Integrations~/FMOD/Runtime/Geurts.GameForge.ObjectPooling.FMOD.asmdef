@@ -1,7 +1,0 @@
-{
-  "name": "Geurts.GameForge.ObjectPooling.FMOD",
-  "references": ["Geurts.GameForge.God", "Geurts.GameForge.ObjectPooling", "FMODUnity", "QFSW.QC"],
-  "overrideReferences": true,
-  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll"],
-  "autoReferenced": true
-}

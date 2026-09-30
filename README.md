@@ -1,12 +1,12 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.3.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.4.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
 ## Requirements and installation
 
-Use **God 0.22.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
+Use **God 0.23.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
 
 Install God first from its immutable Git release, then install this package through Game Forge God or its released Git tag. Source checkouts are authoring workspaces only. Isolated validation also resolves Git candidates; never replace a live package with a local folder. Scene Loading 0.2.1 provides optional readiness and unload cooperation.
 
@@ -25,6 +25,6 @@ Enable Object Pooling in God and enter Play Mode. Call `ObjectPoolingRuntime.Try
 - [Implementation progress and remaining gates](Documentation~/ImplementationProgress.md)
 - [Decision log](Documentation~/DecisionLog.md)
 
-`Samples~/Basic Pooling` contains separate projectile, enemy and effect behaviours. `Tools~/Validation` contains the isolated fixture's source; it is not imported into consumer projects. `Integrations~/FMOD` is a separately versioned optional adapter source package, targeting FMOD Unity 2.03.14. Its real bank-backed validation source lives alongside the adapter; see the exact recorded evidence in its guide. Core AudioSource compatibility is limited to explicitly owned existing content.
+`Samples~/Basic Pooling` contains separate projectile, enemy and effect behaviours. `Tools~/Validation` contains the isolated fixture's source; it is not imported into consumer projects. `Audio 0.5.0` is a separately versioned optional adapter source package, targeting FMOD Unity 2.03.14. Its real bank-backed validation source lives alongside the adapter; see the exact recorded evidence in its guide. Core AudioSource compatibility is limited to explicitly owned existing content.
 
 Read the consuming project's exact Geurts documentation entry and selected techniques before extending this package. Publication requires matching metadata, dependency-ordered releases, authoritative catalogue updates and isolated fresh-install/update checks.
