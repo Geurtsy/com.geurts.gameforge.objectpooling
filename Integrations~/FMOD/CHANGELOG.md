@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Target Unity 6000.6.3f1 and require Object Pooling 0.3.0.
+
 ## 0.1.1
 
 - Invalidate returned and disposed playback generations; reject stale cleanup callbacks.

@@ -1,11 +1,12 @@
 {
   "name": "com.geurts.gameforge.objectpooling.fmod",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "displayName": "Geurts Game Forge Object Pooling FMOD Integration",
   "description": "Optional lease-owned FMOD completion participant for FMOD Unity 2.03.14. Requires separately licensed FMOD Unity integration, Odin Inspector and Quantum Console.",
-  "unity": "6000.3",
+  "unity": "6000.6",
+  "unityRelease": "3f1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.20.0",
-    "com.geurts.gameforge.objectpooling": "0.2.1"
+    "com.geurts.gameforge.objectpooling": "0.3.0"
   }
 }

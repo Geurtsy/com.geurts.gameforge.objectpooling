@@ -24,7 +24,7 @@ namespace Geurts.GameForge.ObjectPooling
         private void OnDisable() { _unsubscribe?.Invoke(); _unsubscribe = null; _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null; _bound = null; }
         internal static void RebindExisting()
         {
-            foreach (var configuration in UnityEngine.Object.FindObjectsByType<ObjectPoolSceneConfiguration>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) configuration.Bind();
+            foreach (var configuration in UnityEngine.Object.FindObjectsByType<ObjectPoolSceneConfiguration>(FindObjectsInactive.Exclude)) configuration.Bind();
         }
         private void Bind()
         {

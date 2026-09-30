@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Target Unity 6000.6.3f1 and replace the deprecated sorted object search with its supported overload.
+- Update package metadata, runtime version and isolated Editor test object identities for EntityId.
+
 ## 0.2.1
 
 - Close returned/disposed audio generations; expand actual physics and reset validation; publish using Git-only package sources and God 0.20.0.

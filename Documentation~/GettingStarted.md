@@ -1,6 +1,6 @@
-# Object Pooling 0.2.1
+# Object Pooling 0.3.0
 
-Source implementation requiring God **0.20.0**, Unity **6000.3**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. The inspected installed tools were Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7. This source does not upgrade any live project or catalogue pin.
+Source implementation requiring God **0.20.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7; that record does not establish 6000.6.3f1 acceptance. This source does not upgrade any live project or catalogue pin.
 
 1. Install God 0.20.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
 2. Open **Tools > Geurts Game Forge > Object Pooling**. Opening the window is read-only. Create a project folder under `Assets/_Project/Settings/Resources/GeurtsGameForge`, select **Create catalogue**, and name the asset `ObjectPoolCatalogue`.

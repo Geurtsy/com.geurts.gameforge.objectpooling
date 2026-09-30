@@ -1,12 +1,8 @@
-# Optional FMOD integration 0.1.1
+# Optional FMOD integration 0.2.0
 
-Requires Object Pooling 0.2.1, God 0.20.0, licensed Odin Inspector/Quantum Console and separately installed **FMOD Unity 2.03.14**. Core pooling has no FMOD dependency.
+Requires Object Pooling 0.3.0, God 0.20.0, Unity 6000.6.3f1, licensed Odin Inspector/Quantum Console and separately installed **FMOD Unity 2.03.14**. Core pooling has no FMOD dependency.
 
-Install this optional Git subpackage explicitly after its prerequisites:
-
-```text
-https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git?path=/Integrations~/FMOD#v0.2.1
-```
+Install this optional Git subpackage explicitly after its prerequisites using the exact published source from the brick catalogue. The package is stored at `Integrations~/FMOD` in the Object Pooling repository.
 
 Use the game's existing audio setup, including the optional Geurts Audio bank-preparation API when installed, to load compatible banks before spawning. Add ObjectPoolFmodCompletion to a project prefab, select an EventReference, put that behaviour in the definition's Completion Sources and enable Return On Completion. The adapter owns only its created event; it does not load banks or control global buses.
 
