@@ -1,0 +1,566 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.ObjectPooling
+{
+    internal sealed class PoolRecord
+    {
+        internal long Id;
+        internal Scene Scene;
+        internal ObjectPoolObject Definition;
+        internal Transform Root;
+        internal readonly List<PoolSlot> Slots = new List<PoolSlot>();
+        internal readonly Stack<int> Free = new Stack<int>();
+        internal TaskCompletionSource<ForgePoolResult> Preparation;
+        internal bool Closed, InitialTriggered;
+        internal int Owned, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
+        internal string LastFailure = "";
+        internal FORGE_POOL_RETURN_REASON LastReason;
+    }
+
+    /// <summary>Main-thread prefab provider. One ledger owns reservations, reuse, deferred return and destruction.</summary>
+    public sealed class ObjectPoolingService : IForgeObjectPooling, IDisposable
+    {
+        private readonly Guid _epoch = Guid.NewGuid();
+        private readonly int _thread = Thread.CurrentThread.ManagedThreadId;
+        private readonly Dictionary<string, ObjectPoolObject> _definitions = new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal);
+        private readonly Dictionary<long, PoolRecord> _byId = new Dictionary<long, PoolRecord>();
+        private readonly Dictionary<(string, int), PoolRecord> _byScope = new Dictionary<(string, int), PoolRecord>();
+        private readonly List<PoolRecord> _pools = new List<PoolRecord>();
+        private readonly HashSet<int> _closedScenes = new HashSet<int>();
+        private readonly ObjectPoolingSettings _settings;
+        private readonly GameObject _root;
+        private readonly Transform _staging;
+        private readonly bool _preview;
+        private readonly Scene _previewScene;
+        private long _nextPool;
+        private int _cursor, _frame;
+        private double _scaled, _unscaled, _nextShrink;
+        private bool _stopped, _shrinking;
+        public bool IsRunning => !_stopped;
+
+        /// <summary>Creates an owned root in Play Mode, or an explicitly supplied isolated preview scene.</summary>
+        /// <param name="settings">Validated scalar settings, copied for this lifetime.</param>
+        /// <param name="previewScene">Only Editor preview owners supply a valid isolated scene.</param>
+        public ObjectPoolingService(ObjectPoolingSettings settings, Scene previewScene = default)
+        {
+            if (settings == null || settings.Validate().Length != 0) throw new ArgumentException(settings?.Validate() ?? "Settings are required.");
+            _settings = JsonUtility.FromJson<ObjectPoolingSettings>(JsonUtility.ToJson(settings));
+            _preview = previewScene.IsValid(); _previewScene = previewScene;
+            if (!_preview) { _frame = Time.frameCount; _scaled = Time.timeAsDouble; _unscaled = Time.unscaledTimeAsDouble; }
+            if (!Application.isPlaying && !_preview) throw new InvalidOperationException("A runtime pool requires Play Mode or an explicit isolated preview scene.");
+            ForgeLog.RegisterTopics("Object Pooling");
+            _root = new GameObject("Geurts Object Pooling");
+            if (_preview) SceneManager.MoveGameObjectToScene(_root, previewScene); else Object.DontDestroyOnLoad(_root);
+            var staging = new GameObject("Inactive staging"); staging.SetActive(false); staging.transform.SetParent(_root.transform, false); _staging = staging.transform;
+            SceneManager.sceneUnloaded += SceneUnloaded;
+        }
+
+        /// <summary>Registers an explicitly referenced asset, rejecting duplicate identities without rewriting either asset.</summary>
+        public ForgePoolResult Register(ObjectPoolObject definition)
+        {
+            var guard = Guard(); if (!guard.Success) return guard;
+            if (!definition) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, "Definition is missing.");
+            if (string.IsNullOrWhiteSpace(definition.Identifier)) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, "Assign a stable identifier using Create or Repair Identifier.");
+            if (_definitions.TryGetValue(definition.Identifier, out var existing)) return ReferenceEquals(existing, definition) ? default : Result(FORGE_POOL_RESULT.INVALID_DEFINITION, "Duplicate definition identifier; use explicit Repair Identifier.");
+            string error = definition.Validate(); if (error.Length != 0) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, error);
+            _definitions.Add(definition.Identifier, definition); return default;
+        }
+
+        /// <summary>Registers a directly referenced definition and spawns through the shared capability contract.</summary>
+        public ForgePoolResult TrySpawn(ObjectPoolObject definition, in ForgePoolSpawnRequest request, out ForgePoolLease lease)
+        {
+            lease = default; var result = Register(definition); return result.Success ? TrySpawn(definition.Identifier, request, out lease) : result;
+        }
+
+        /// <summary>Acquires, prepares and activates a single generation. Failure never falls back to unrestricted Instantiate.</summary>
+        public ForgePoolResult TrySpawn(string definitionId, in ForgePoolSpawnRequest request, out ForgePoolLease lease)
+        {
+            var result = AcquireInactive(definitionId, request, out lease, out _);
+            if (!result.Success) return result;
+            result = CommitActivation(lease); if (!result.Success) lease = default; return result;
+        }
+
+        /// <summary>Reserves inactive stock before calling any user code; cancellation remains bound to the reservation.</summary>
+        public ForgePoolResult AcquireInactive(string definitionId, in ForgePoolSpawnRequest request, out ForgePoolLease lease, out GameObject instance)
+        {
+            lease = default; instance = null;
+            var result = GetPool(definitionId, request.Owner, out var pool); if (!result.Success) return result;
+            result = ValidateRequest(pool, request); if (!result.Success) return result;
+            PoolSlot slot = null;
+            while (pool.Free.Count > 0)
+            {
+                var candidate = pool.Slots[pool.Free.Pop()];
+                if (candidate.State != POOL_STATE.INACTIVE) continue;
+                if (!candidate.Instance) { NotifyDestroyed(candidate); continue; }
+                if (candidate.Generation == ulong.MaxValue) { Retire(candidate); continue; }
+                slot = candidate; slot.WasReuse = true; break;
+            }
+            if (slot == null) { result = Create(pool, out slot); if (!result.Success) return result; }
+            slot.State = POOL_STATE.PREPARING; slot.Generation++;
+            slot.Lease = new ForgePoolLease(_epoch, pool.Id, slot.Index, slot.Generation);
+            slot.Request = request; slot.WarningSent = false; slot.Cleaned = false;
+            try
+            {
+                Place(slot);
+                slot.Bindings.Reset(pool.Definition, true);
+                foreach (var hook in slot.Bindings.Hooks)
+                {
+                    hook.PoolPrepare(slot.Lease);
+                    if (!Preparing(slot)) return SpawnInterrupted(slot);
+                }
+                request.Initialize?.Invoke(slot.Instance, slot.Lease);
+                if (!Preparing(slot)) return SpawnInterrupted(slot);
+                lease = slot.Lease; instance = slot.Instance;
+                if (pool.Definition.Preparation == POOL_PREPARATION.FIRST_USE && !pool.InitialTriggered) Schedule(pool);
+                return default;
+            }
+            catch (Exception error) { Fail(pool, error); Retire(slot); return Result(FORGE_POOL_RESULT.INITIALISATION_FAILED, error.Message); }
+        }
+
+        /// <summary>Commits a current reservation and only reports success if hooks leave its lease usable.</summary>
+        public ForgePoolResult CommitActivation(ForgePoolLease lease)
+        {
+            var result = Resolve(lease, out var slot); if (!result.Success) return result;
+            if (slot.State != POOL_STATE.PREPARING) return Result(FORGE_POOL_RESULT.INVALID_LEASE);
+            if (slot.Request.ReservationCancellation.IsCancellationRequested) { Retire(slot); return Result(FORGE_POOL_RESULT.CANCELLED); }
+            result = ValidateRequest(slot.Pool, slot.Request); if (!result.Success) { Retire(slot); return result; }
+            try
+            {
+                slot.State = POOL_STATE.ACTIVE; slot.ActivationFrame = _frame; slot.ActivatedAt = _unscaled;
+                slot.Deadline = (slot.Pool.Definition.UnscaledLifetime ? _unscaled : _scaled) + slot.Pool.Definition.LifetimeSeconds;
+                slot.Instance.SetActive(true);
+                if (!Active(slot)) return SpawnInterrupted(slot);
+                slot.Bindings.StartParticles();
+                foreach (var hook in slot.Bindings.Hooks) { hook.PoolSpawned(lease); if (!Active(slot)) return SpawnInterrupted(slot); }
+                int count = CountActive(slot.Pool); if (count > slot.Pool.Peak) slot.Pool.Peak = count;
+                if (slot.WasReuse) { slot.Pool.Reuses++; slot.WasReuse = false; }
+                if (_settings.DetailedLogging) ForgeLog.Info("Activated pool lease: " + slot.Pool.Definition.DisplayName, FORGE_AUDIENCE.DEVELOPER, slot.Instance, "Object Pooling");
+                return default;
+            }
+            catch (Exception error) { Fail(slot.Pool, error); Retire(slot); return Result(FORGE_POOL_RESULT.INITIALISATION_FAILED, error.Message); }
+        }
+
+        /// <summary>Retires a reservation and invalidates delayed commits.</summary>
+        public ForgePoolResult AbortReservation(ForgePoolLease lease)
+        { var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.PREPARING) return Result(FORGE_POOL_RESULT.INVALID_LEASE); slot.Reason = FORGE_POOL_RETURN_REASON.ADAPTER_ABORT; Retire(slot); return default; }
+
+        /// <summary>Accepts the first return, invalidating gameplay access immediately and deferring physical reuse.</summary>
+        public ForgePoolResult TryReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason = FORGE_POOL_RETURN_REASON.EXPLICIT)
+        {
+            var result = Resolve(lease, out var slot); if (!result.Success) return result;
+            if (slot.State == POOL_STATE.RETURN_PENDING || slot.State == POOL_STATE.RETURNING || slot.State == POOL_STATE.DEFERRED) return Result(FORGE_POOL_RESULT.ALREADY_RETURNING);
+            if (slot.State != POOL_STATE.ACTIVE && slot.State != POOL_STATE.PREPARING) return Result(FORGE_POOL_RESULT.STALE_LEASE);
+            if (slot.Request.LifetimeController != null)
+            {
+                // Invalidate before callbacks so a controller cannot recursively enter itself.
+                var previous = slot.State; slot.State = POOL_STATE.DEFERRED; slot.Reason = reason;
+                try
+                {
+                    var decision = slot.Request.LifetimeController.RequestReturn(lease, reason);
+                    if (_stopped || slot.State != POOL_STATE.DEFERRED) return Result(FORGE_POOL_RESULT.STALE_LEASE);
+                    if (decision == FORGE_POOL_RETURN_DECISION.DENY) { slot.State = previous; return Result(FORGE_POOL_RESULT.RETURN_DENIED); }
+                    if (decision == FORGE_POOL_RETURN_DECISION.DEFER) return Result(FORGE_POOL_RESULT.RETURN_DEFERRED);
+                }
+                catch (Exception error) { Fail(slot.Pool, error); Retire(slot); return Result(FORGE_POOL_RESULT.PREPARATION_FAILED, error.Message); }
+            }
+            QueueReturn(slot, reason); return default;
+        }
+
+        /// <summary>Completes an external owner's deferred return without consulting it again.</summary>
+        public ForgePoolResult CompleteDeferredReturn(ForgePoolLease lease)
+        { var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.DEFERRED) return Result(FORGE_POOL_RESULT.INVALID_LEASE); QueueReturn(slot, slot.Reason); return default; }
+
+        /// <summary>Resolves active generation-bound access only.</summary>
+        public ForgePoolResult TryGetInstance(ForgePoolLease lease, out GameObject instance)
+        { instance = null; var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.ACTIVE) return Result(FORGE_POOL_RESULT.STALE_LEASE); instance = slot.Instance; return default; }
+
+        /// <summary>Shares one preparation producer per scope; cancelling one waiter leaves the producer intact.</summary>
+        public Task<ForgePoolResult> PrepareAsync(string definitionId, Scene owner, CancellationToken cancellationToken = default)
+        {
+            var result = GetPool(definitionId, owner, out var pool); if (!result.Success) return Task.FromResult(result);
+            if (cancellationToken.IsCancellationRequested) return Task.FromResult(Result(FORGE_POOL_RESULT.CANCELLED));
+            var task = Schedule(pool);
+            return cancellationToken.CanBeCanceled ? Wait(task, cancellationToken) : task;
+        }
+
+        /// <summary>Invokes active scene-owned declarations, including their explicit missing-service failure.</summary>
+        public async Task<ForgePoolResult> PrepareSceneAsync(Scene scene, CancellationToken cancellationToken = default)
+        {
+            var guard = Guard(); if (!guard.Success) return guard;
+            if (!ValidScene(scene)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE);
+            foreach (var root in scene.GetRootGameObjects()) foreach (var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
+                if (behaviour is IForgePoolScenePreparation declaration && behaviour.isActiveAndEnabled && declaration.RequiresBlockingPreparation)
+                { var result = await declaration.PreparePoolsAsync(cancellationToken); if (!result.Success) return result; }
+            return default;
+        }
+
+        private static async Task<ForgePoolResult> Wait(Task<ForgePoolResult> producer, CancellationToken token)
+        {
+            var cancel = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (token.Register(() => cancel.TrySetResult(true)))
+            { var winner = await Task.WhenAny(producer, cancel.Task); return winner == producer ? await producer : Result(FORGE_POOL_RESULT.CANCELLED); }
+        }
+
+        private Task<ForgePoolResult> Schedule(PoolRecord pool)
+        {
+            pool.InitialTriggered = true;
+            if (pool.Preparation != null) return pool.Preparation.Task;
+            pool.Preparation = new TaskCompletionSource<ForgePoolResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
+            else if (!pool.Definition.SpreadPreparation)
+            {
+                while (!_stopped && !pool.Closed && !pool.Preparation.Task.IsCompleted && Healthy(pool) < pool.Definition.Initial)
+                { var result = Create(pool, out var slot); if (!result.Success) { FinishPreparation(pool, result); break; } MakeFree(slot); }
+                if (!_stopped && !pool.Closed) FinishPreparation(pool, default);
+            }
+            return pool.Preparation.Task;
+        }
+
+        /// <summary>Advances the owned scheduler once per engine frame. Preview/tests supply deterministic clocks.</summary>
+        public void Tick(int frame, double scaledTime, double unscaledTime)
+        {
+            if (!Guard().Success || frame <= _frame) return;
+            _frame = frame; _scaled = scaledTime; _unscaled = unscaledTime;
+            int poolCount = _pools.Count;
+            for (int p = 0; p < poolCount && !_stopped; p++)
+            {
+                var pool = _pools[p];
+                if (!pool.Closed && !pool.Root) { pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED, "Pool root was destroyed.")); }
+                int slotCount = pool.Slots.Count;
+                for (int i = 0; i < slotCount && !_stopped; i++)
+                {
+                    var slot = pool.Slots[i];
+                    if (slot.State == POOL_STATE.DESTROYED) continue;
+                    if (!slot.Instance) { NotifyDestroyed(slot); if (slot.DestructionReported && frame >= slot.Boundary && slot.State != POOL_STATE.DESTROYED) { slot.State = POOL_STATE.DESTROYED; slot.Pool.Owned--; } continue; }
+                    if (slot.State == POOL_STATE.DESTROY_PENDING) continue;
+                    if (pool.Closed) { Retire(slot); continue; }
+                    if (slot.State == POOL_STATE.PREPARING && slot.Request.ReservationCancellation.IsCancellationRequested) { Retire(slot); continue; }
+                    if (slot.State == POOL_STATE.RETURN_PENDING && frame >= slot.Boundary) { if (slot.Cleaned) MakeFree(slot); else ReturnNow(slot); continue; }
+                    if (slot.State != POOL_STATE.ACTIVE || frame <= slot.ActivationFrame) continue;
+                    if (!PhysicalPlacementValid(slot)) { pool.LastFailure = "Instance moved outside its supported scene/parent boundary."; Retire(slot); continue; }
+                    var definition = pool.Definition;
+                    if (definition.ReturnAfterLifetime && (definition.UnscaledLifetime ? _unscaled : _scaled) >= slot.Deadline) { TryReturn(slot.Lease, FORGE_POOL_RETURN_REASON.LIFETIME); continue; }
+                    if (!definition.ReturnOnCompletion) continue;
+                    try
+                    {
+                        var state = slot.Bindings.CompletionState(slot.Lease, definition.FirstCompletion);
+                        if (state == POOL_COMPLETION_STATE.FAILED) { pool.LastFailure = "A required completion participant failed."; Warn(pool.LastFailure, slot.Instance); TryReturn(slot.Lease, FORGE_POOL_RETURN_REASON.COMPLETION_FAILED); }
+                        else if (state == POOL_COMPLETION_STATE.COMPLETED) TryReturn(slot.Lease, FORGE_POOL_RETURN_REASON.COMPLETION);
+                        else if (state == POOL_COMPLETION_STATE.WAITING_TO_START && !slot.WarningSent && _unscaled - slot.ActivatedAt >= definition.CompletionGraceSeconds)
+                        { slot.WarningSent = true; Warn("Completion is waiting to start; explicit return or a configured lifetime remains available.", slot.Instance); }
+                    }
+                    catch (Exception error) { Fail(pool, error); Retire(slot); }
+                }
+            }
+            if (_stopped) return;
+            long start = Stopwatch.GetTimestamp(); int created = 0, examined = 0;
+            while (_pools.Count > 0 && created < _settings.CreationsPerFrame && examined < _pools.Count + _settings.CreationsPerFrame)
+            {
+                if ((Stopwatch.GetTimestamp() - start) * 1000d / Stopwatch.Frequency >= _settings.PreparationMilliseconds) break;
+                var pool = _pools[_cursor++ % _pools.Count]; if (_cursor == int.MaxValue) _cursor = 0; examined++;
+                if (pool.Closed || pool.Preparation == null || pool.Preparation.Task.IsCompleted) continue;
+                if (Healthy(pool) >= pool.Definition.Initial) { FinishPreparation(pool, default); continue; }
+                var result = Create(pool, out var slot);
+                if (!result.Success) { if (result.Code != FORGE_POOL_RESULT.CAPACITY_REACHED) FinishPreparation(pool, result); continue; }
+                created++; MakeFree(slot);
+                if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
+                if (_stopped) return;
+            }
+            if (_unscaled >= _nextShrink) { _nextShrink = _unscaled + _settings.ShrinkInterval; _shrinking = true; }
+            if (_shrinking) Shrink();
+            for (int i = _pools.Count - 1; i >= 0; i--)
+            {
+                var pool = _pools[i]; if (!pool.Closed || pool.Owned != 0) continue;
+                _byId.Remove(pool.Id); _pools.RemoveAt(i);
+                if (pool.Root) DestroyOwned(pool.Root.gameObject);
+                if (pool.Definition) DestroyOwned(pool.Definition);
+            }
+        }
+
+        private void Shrink()
+        {
+            for (int remaining = _settings.DestructionsPerFrame; remaining > 0; remaining--)
+            {
+                PoolSlot oldest = null;
+                foreach (var pool in _pools)
+                {
+                    if (pool.Closed || !pool.Definition.Shrink || (pool.Preparation != null && !pool.Preparation.Task.IsCompleted) || Healthy(pool) <= pool.Definition.Minimum) continue;
+                    foreach (var slot in pool.Slots)
+                        if (slot.State == POOL_STATE.INACTIVE && _unscaled - slot.IdleSince >= pool.Definition.IdleSeconds && (oldest == null || slot.IdleSince < oldest.IdleSince)) oldest = slot;
+                }
+                if (oldest == null) { _shrinking = false; break; }
+                oldest.Pool.Shrunk++; Retire(oldest);
+            }
+        }
+
+        /// <summary>Closes admission before native unload and preserves reusable persistent stock while invalidating outgoing leases.</summary>
+        public ForgePoolResult PrepareForSceneUnload(Scene scene)
+        {
+            var guard = Guard(); if (!guard.Success) return guard;
+            if (!ValidScene(scene)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE);
+            if (!_closedScenes.Add(scene.handle)) return default;
+            int poolCount = _pools.Count;
+            for (int p = 0; p < poolCount; p++)
+            {
+                var pool = _pools[p];
+                bool local = pool.Definition.Lifetime == POOL_LIFETIME.SCENE_LOCAL && pool.Scene == scene;
+                if (local) { pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED)); _byScope.Remove((pool.Definition.Identifier, scene.handle)); }
+                int slotCount = pool.Slots.Count;
+                for (int i = 0; i < slotCount; i++)
+                {
+                    var slot = pool.Slots[i];
+                    if (local) { slot.Reason = FORGE_POOL_RETURN_REASON.SCENE_UNLOAD; Retire(slot); continue; }
+                    if (slot.Request.Owner != scene || slot.State == POOL_STATE.INACTIVE || slot.State >= POOL_STATE.DESTROY_PENDING) continue;
+                    if (pool.Definition.KeepActiveAcrossScenes && slot.State == POOL_STATE.ACTIVE)
+                    { slot.Request.Owner = default; NotifyOwner(slot, default); }
+                    else { slot.Reason = FORGE_POOL_RETURN_REASON.SCENE_UNLOAD; try { slot.Request.LifetimeController?.Cancel(slot.Lease); } catch (Exception error) { Fail(pool, error); } slot.Request.LifetimeController = null; QueueReturn(slot, slot.Reason); ReturnNow(slot, true); }
+                }
+            }
+            return default;
+        }
+
+        /// <summary>Starts fresh scene-local scope identities after a settled failed or cancelled unload.</summary>
+        public ForgePoolResult ReopenSceneScope(Scene scene)
+        { var guard = Guard(); if (!guard.Success) return guard; if (!ValidScene(scene)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE); _closedScenes.Remove(scene.handle); return default; }
+
+        /// <summary>Changes a persistent lease's logical owner and physical scene when its policy requires it.</summary>
+        public ForgePoolResult TryTransferOwner(ForgePoolLease lease, Scene owner)
+        {
+            var result = Resolve(lease, out var slot); if (!result.Success) return result;
+            if (slot.State != POOL_STATE.ACTIVE || slot.Pool.Definition.Lifetime != POOL_LIFETIME.PERSISTENT) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION);
+            var request = slot.Request; request.Owner = owner; result = ValidateRequest(slot.Pool, request); if (!result.Success) return result;
+            slot.Request = request;
+            if (!slot.Pool.Definition.KeepActiveAcrossScenes && !slot.Instance.transform.parent) SceneManager.MoveGameObjectToScene(slot.Instance, owner);
+            NotifyOwner(slot, owner); return Active(slot) ? default : Result(FORGE_POOL_RESULT.INSTANCE_DESTROYED);
+        }
+
+        /// <summary>Copies current counters without mutating pools or allocating a result collection.</summary>
+        public ForgePoolResult CopySnapshots(List<ForgePoolSnapshot> destination)
+        {
+            var guard = Guard(); if (!guard.Success) return guard; if (destination == null) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION);
+            destination.Clear();
+            foreach (var pool in _pools)
+            {
+                var value = new ForgePoolSnapshot { DefinitionId = pool.Definition.Identifier, Name = pool.Definition.DisplayName, Pool = pool.Id, SceneHandle = pool.Scene.handle, Total = pool.Owned, Initial = pool.Definition.Initial, Minimum = pool.Definition.Minimum, Maximum = pool.Definition.Maximum, PeakActive = pool.Peak, Creations = pool.Creations, Reuses = pool.Reuses, ShrinkDestructions = pool.Shrunk, UnexpectedDestructions = pool.Unexpected, CapacityFailures = pool.CapacityFailures, LastFailure = pool.LastFailure, LastReturnReason = pool.LastReason, Preparing = pool.Preparation != null && !pool.Preparation.Task.IsCompleted };
+                foreach (var slot in pool.Slots)
+                    if (slot.State == POOL_STATE.ACTIVE) { value.Active++; if (slot.Instance && !slot.Instance.activeInHierarchy) value.ExternallyDisabled++; }
+                    else if (slot.State == POOL_STATE.INACTIVE) value.Inactive++;
+                    else if (slot.State != POOL_STATE.DESTROYED) value.Pending++;
+                destination.Add(value);
+            }
+            return default;
+        }
+
+        private ForgePoolResult GetPool(string id, Scene scene, out PoolRecord pool)
+        {
+            pool = null; var guard = Guard(); if (!guard.Success) return guard;
+            if (!ValidScene(scene)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE);
+            if (_closedScenes.Contains(scene.handle)) return Result(FORGE_POOL_RESULT.SCENE_UNLOADING);
+            if (string.IsNullOrWhiteSpace(id) || !_definitions.TryGetValue(id, out var definition)) return Result(FORGE_POOL_RESULT.DEFINITION_NOT_REGISTERED);
+            // Existing pool snapshots win over live asset edits until their lifetime ends.
+            if (_byScope.TryGetValue((id, scene.handle), out pool) || _byScope.TryGetValue((id, 0), out pool)) return pool.Closed ? Result(FORGE_POOL_RESULT.SCENE_UNLOADING) : default;
+            int scope = definition.Lifetime == POOL_LIFETIME.PERSISTENT ? 0 : scene.handle;
+            if (_byScope.TryGetValue((id, scope), out pool)) return pool.Closed ? Result(FORGE_POOL_RESULT.SCENE_UNLOADING) : default;
+            string error = definition.Validate(); if (error.Length != 0) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, error);
+            if (_nextPool == long.MaxValue) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Pool identity space exhausted; restart service.");
+            var snapshot = Object.Instantiate(definition); snapshot.hideFlags = HideFlags.HideAndDontSave;
+            var root = new GameObject("Inactive pool: " + definition.DisplayName); root.SetActive(false);
+            if (scope == 0) root.transform.SetParent(_root.transform, false); else SceneManager.MoveGameObjectToScene(root, scene);
+            pool = new PoolRecord { Id = ++_nextPool, Scene = scope == 0 ? default : scene, Definition = snapshot, Root = root.transform };
+            _pools.Add(pool); _byId.Add(pool.Id, pool); _byScope.Add((id, scope), pool); return default;
+        }
+
+        private ForgePoolResult Create(PoolRecord pool, out PoolSlot slot)
+        {
+            slot = null;
+            if (_stopped || pool.Closed) return Result(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE);
+            if (pool.Owned >= pool.Definition.Maximum) { pool.CapacityFailures++; pool.LastFailure = "Maximum total capacity reached; pending returns are not reusable yet."; return Result(FORGE_POOL_RESULT.CAPACITY_REACHED, pool.LastFailure); }
+            // Reserve before Instantiate or user callbacks. Destroy-pending slots remain counted until native destruction.
+            for (int i = 0; i < pool.Slots.Count; i++) if (pool.Slots[i].State == POOL_STATE.DESTROYED && pool.Slots[i].Generation != ulong.MaxValue) { slot = pool.Slots[i]; break; }
+            if (slot == null) { slot = new PoolSlot { Pool = pool, Index = pool.Slots.Count }; pool.Slots.Add(slot); }
+            slot.State = POOL_STATE.CREATING; slot.Disposed = false; slot.Cleaning = false; slot.DestructionReported = false; slot.WasReuse = false; slot.Bindings = null; pool.Owned++;
+            try
+            {
+                slot.Instance = Object.Instantiate(pool.Definition.Prefab, _staging, false);
+                slot.Instance.SetActive(false);
+                slot.Bindings = new ObjectPoolBindings(pool.Definition, slot.Instance);
+                var tracker = slot.Instance.AddComponent<ObjectPoolTracker>(); tracker.Service = this; tracker.Slot = slot;
+                ObjectPoolContacts.Bind(this, slot);
+                foreach (var hook in slot.Bindings.Hooks) { hook.PoolInitialize(); if (_stopped || pool.Closed || !slot.Instance || slot.State != POOL_STATE.CREATING) throw new InvalidOperationException("Pool creation was interrupted by a lifecycle callback."); }
+                slot.Instance.transform.SetParent(pool.Root, false); slot.State = POOL_STATE.INACTIVE; slot.IdleSince = _unscaled; pool.Creations++; return default;
+            }
+            catch (Exception error) { Fail(pool, error); Retire(slot); if (!slot.Instance) NotifyDestroyed(slot); return Result(FORGE_POOL_RESULT.CREATION_FAILED, error.Message); }
+        }
+
+        private ForgePoolResult ValidateRequest(PoolRecord pool, in ForgePoolSpawnRequest request)
+        {
+            if (!ValidScene(request.Owner)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE);
+            if (_closedScenes.Contains(request.Owner.handle) || pool.Closed) return Result(FORGE_POOL_RESULT.SCENE_UNLOADING);
+            if (!_preview && (request.Owner.GetPhysicsScene() != Physics.defaultPhysicsScene || request.Owner.GetPhysicsScene2D() != Physics2D.defaultPhysicsScene)) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Independent local physics scenes are not supported.");
+            if (pool.Definition.ExternalLifetime && request.LifetimeController == null) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "This definition requires a lifetime controller.");
+            if (request.ReservationCancellation.IsCancellationRequested) return Result(FORGE_POOL_RESULT.CANCELLED);
+            if (!Finite(request.Position) || !Finite(request.Scale) || !Finite(request.Rotation)) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Spawn pose must be finite with a nonzero rotation.");
+            if (request.Parent)
+            {
+                Scene expected = pool.Definition.KeepActiveAcrossScenes ? _root.scene : request.Owner;
+                if (request.Parent.gameObject.scene != expected || request.Parent.IsChildOf(_staging) || request.Parent == _staging || request.Parent.IsChildOf(pool.Root) || request.Parent == pool.Root) return Result(FORGE_POOL_RESULT.INVALID_PARENT);
+            }
+            return default;
+        }
+
+        private void Place(PoolSlot slot)
+        {
+            var transform = slot.Instance.transform; transform.SetParent(null, false);
+            SceneManager.MoveGameObjectToScene(slot.Instance, slot.Pool.Definition.KeepActiveAcrossScenes ? _root.scene : slot.Request.Owner);
+            transform.SetParent(slot.Request.Parent, false);
+            transform.SetPositionAndRotation(slot.Request.Position, slot.Request.Rotation);
+            transform.localScale = slot.Request.OverrideScale ? slot.Request.Scale : slot.Pool.Definition.Prefab.transform.localScale;
+        }
+
+        private bool PhysicalPlacementValid(PoolSlot slot) => slot.Instance.gameObject.scene == (slot.Pool.Definition.KeepActiveAcrossScenes ? _root.scene : slot.Request.Owner) && slot.Instance.transform.parent == slot.Request.Parent;
+        private void QueueReturn(PoolSlot slot, FORGE_POOL_RETURN_REASON reason) { slot.State = POOL_STATE.RETURN_PENDING; slot.Reason = reason; slot.Pool.LastReason = reason; slot.Boundary = _frame + 1; }
+
+        private void ReturnNow(PoolSlot slot, bool beforeUnload = false)
+        {
+            if (slot.Cleaning || slot.State >= POOL_STATE.DESTROY_PENDING) return;
+            slot.Cleaning = true; slot.State = POOL_STATE.RETURNING; bool failed = Cleanup(slot);
+            slot.Cleaning = false;
+            if (failed || _stopped || slot.Pool.Closed || !slot.Instance) { Retire(slot); return; }
+            slot.Instance.SetActive(false);
+            if (!slot.Instance || _stopped || slot.State >= POOL_STATE.DESTROY_PENDING) { Retire(slot); return; }
+            slot.Instance.transform.SetParent(slot.Pool.Root, false);
+            slot.Request = default;
+            if (beforeUnload) { slot.State = POOL_STATE.RETURN_PENDING; slot.Boundary = _frame + 1; slot.Cleaned = true; }
+            else MakeFree(slot);
+        }
+
+        private bool Cleanup(PoolSlot slot)
+        {
+            if (slot.Cleaned) return false;
+            slot.Cleaned = true;
+            bool failed = false;
+            if (slot.Bindings == null) return false;
+            for (int i = slot.Bindings.Hooks.Length - 1; i >= 0; i--) try { slot.Bindings.Hooks[i].PoolReturning(slot.Lease, slot.Reason); } catch (Exception error) { failed = true; Fail(slot.Pool, error); }
+            if (!_stopped && slot.Instance) try { slot.Bindings.Reset(slot.Pool.Definition, false); } catch (Exception error) { failed = true; Fail(slot.Pool, error); }
+            return failed;
+        }
+
+        private void MakeFree(PoolSlot slot)
+        {
+            if (_stopped || slot.Pool.Closed || !slot.Instance || slot.State >= POOL_STATE.DESTROY_PENDING) { Retire(slot); return; }
+            slot.State = POOL_STATE.INACTIVE; slot.Cleaning = false; slot.IdleSince = _unscaled; slot.Request = default; slot.Pool.Free.Push(slot.Index);
+        }
+
+        private void Retire(PoolSlot slot)
+        {
+            if (slot == null || slot.State >= POOL_STATE.DESTROY_PENDING) return;
+            bool cleanup = slot.State != POOL_STATE.INACTIVE && !slot.Cleaning && !slot.Cleaned;
+            slot.State = POOL_STATE.DESTROY_PENDING;
+            if (cleanup) { slot.Cleaning = true; Cleanup(slot); slot.Cleaning = false; }
+            try { slot.Request.LifetimeController?.Cancel(slot.Lease); } catch (Exception error) { Fail(slot.Pool, error); }
+            slot.Request = default;
+            DisposeHooks(slot);
+            if (slot.Instance) { slot.Instance.SetActive(false); DestroyOwned(slot.Instance); if (!slot.Instance) NotifyDestroyed(slot); }
+            else NotifyDestroyed(slot);
+        }
+
+        private void DisposeHooks(PoolSlot slot)
+        {
+            if (slot.Disposed) return; slot.Disposed = true;
+            if (slot.Bindings != null) for (int i = slot.Bindings.Hooks.Length - 1; i >= 0; i--) try { slot.Bindings.Hooks[i].PoolDispose(); } catch (Exception error) { Fail(slot.Pool, error); }
+        }
+
+        internal void NotifyDestroyed(PoolSlot slot)
+        {
+            if (slot == null || slot.State == POOL_STATE.DESTROYED || slot.DestructionReported) return;
+            bool unexpected = slot.State != POOL_STATE.DESTROY_PENDING;
+            slot.DestructionReported = true;
+            slot.State = POOL_STATE.DESTROY_PENDING; slot.Boundary = _frame + 1;
+            if (_preview || !Application.isPlaying) { slot.State = POOL_STATE.DESTROYED; slot.Pool.Owned--; }
+            if (unexpected)
+            {
+                slot.Pool.Unexpected++; slot.Pool.LastFailure = "An owned clone was destroyed outside pooling.";
+                // Invalidate before notifying the external lifetime owner, preventing recursive cancellation.
+                try { slot.Request.LifetimeController?.Cancel(slot.Lease); } catch (Exception error) { Fail(slot.Pool, error); }
+            }
+            DisposeHooks(slot); slot.Instance = null; slot.Request = default;
+        }
+
+        private void NotifyOwner(PoolSlot slot, Scene owner)
+        { foreach (var hook in slot.Bindings.OwnerHooks) { if (!Active(slot)) break; try { hook.PoolOwnerChanged(slot.Lease, owner); } catch (Exception error) { Fail(slot.Pool, error); Retire(slot); } } }
+
+        private void SceneUnloaded(Scene scene)
+        {
+            if (_stopped) return;
+            bool coordinated = _closedScenes.Remove(scene.handle);
+            bool affected = false;
+            int poolCount = _pools.Count;
+            for (int p = 0; p < poolCount; p++)
+            {
+                var pool = _pools[p];
+                bool local = pool.Definition.Lifetime == POOL_LIFETIME.SCENE_LOCAL && pool.Scene == scene;
+                if (local) { affected = true; pool.Closed = true; _byScope.Remove((pool.Definition.Identifier, scene.handle)); FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED)); }
+                int slotCount = pool.Slots.Count;
+                for (int i = 0; i < slotCount; i++)
+                {
+                    var slot = pool.Slots[i];
+                    if (local) { Retire(slot); continue; }
+                    if (slot.Request.Owner != scene) continue;
+                    affected = true;
+                    if (slot.Pool.Definition.KeepActiveAcrossScenes && slot.State == POOL_STATE.ACTIVE) { slot.Request.Owner = default; NotifyOwner(slot, default); }
+                    else Retire(slot);
+                }
+            }
+            if (!coordinated && affected) Warn("Scene unloaded without pooling pre-unload cooperation; destroyed clones cannot be preserved for reuse.", null);
+        }
+
+        /// <summary>Rejects new work immediately, cancels preparation and cleans up every owned instance despite individual hook failures.</summary>
+        public void Dispose()
+        {
+            if (Thread.CurrentThread.ManagedThreadId != _thread) throw new InvalidOperationException("Dispose pooling on its owning main thread.");
+            if (_stopped) return; _stopped = true; SceneManager.sceneUnloaded -= SceneUnloaded;
+            foreach (var pool in _pools)
+            {
+                pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED));
+                foreach (var slot in pool.Slots) { slot.Reason = FORGE_POOL_RETURN_REASON.SERVICE_STOP; Retire(slot); }
+                if (pool.Root) DestroyOwned(pool.Root.gameObject);
+                DestroyOwned(pool.Definition);
+            }
+            if (_root) { _root.SetActive(false); DestroyOwned(_root); }
+        }
+
+        private ForgePoolResult Resolve(ForgePoolLease lease, out PoolSlot slot)
+        {
+            slot = null; var guard = Guard(); if (!guard.Success) return guard;
+            if (lease.Epoch != _epoch || !_byId.TryGetValue(lease.Pool, out var pool) || lease.Slot < 0 || lease.Slot >= pool.Slots.Count) return Result(FORGE_POOL_RESULT.INVALID_LEASE);
+            slot = pool.Slots[lease.Slot]; if (!slot.Lease.Equals(lease) || slot.State == POOL_STATE.DESTROYED || slot.State == POOL_STATE.INACTIVE) return Result(FORGE_POOL_RESULT.STALE_LEASE);
+            if (!slot.Instance || slot.State == POOL_STATE.DESTROY_PENDING) return Result(FORGE_POOL_RESULT.INSTANCE_DESTROYED);
+            return default;
+        }
+
+        private ForgePoolResult Guard() => Thread.CurrentThread.ManagedThreadId != _thread ? Result(FORGE_POOL_RESULT.WRONG_THREAD) : _stopped ? Result(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE) : default;
+        private bool ValidScene(Scene scene) => scene.IsValid() && scene.isLoaded && (!_preview || scene == _previewScene);
+        private bool Preparing(PoolSlot slot) => !_stopped && !slot.Pool.Closed && slot.Instance && slot.State == POOL_STATE.PREPARING;
+        private bool Active(PoolSlot slot) => !_stopped && !slot.Pool.Closed && slot.Instance && slot.State == POOL_STATE.ACTIVE;
+        private ForgePoolResult SpawnInterrupted(PoolSlot slot) { bool missing = !slot.Instance; if (slot.State == POOL_STATE.PREPARING || slot.State == POOL_STATE.ACTIVE) Retire(slot); return Result(missing ? FORGE_POOL_RESULT.INSTANCE_DESTROYED : FORGE_POOL_RESULT.RETURNED_DURING_SPAWN); }
+        private static int Healthy(PoolRecord pool) { int count = 0; foreach (var slot in pool.Slots) if (slot.State < POOL_STATE.DESTROY_PENDING) count++; return count; }
+        private static int CountActive(PoolRecord pool) { int count = 0; foreach (var slot in pool.Slots) if (slot.State == POOL_STATE.ACTIVE) count++; return count; }
+        private static void FinishPreparation(PoolRecord pool, ForgePoolResult result) { pool.Preparation?.TrySetResult(new ForgePoolResult(result.Code, result.Message, pool.Creations)); }
+        private void DestroyOwned(Object value) { if (_preview || !Application.isPlaying) Object.DestroyImmediate(value); else Object.Destroy(value); }
+        private static bool Finite(Vector3 value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        private static bool Finite(Quaternion value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z) && IsFinite(value.w) && value.x * value.x + value.y * value.y + value.z * value.z + value.w * value.w > 0.000001f;
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        internal static ForgePoolResult Result(FORGE_POOL_RESULT code, string message = "") => new ForgePoolResult(code, message);
+        private static void Fail(PoolRecord pool, Exception error) { pool.LastFailure = error.Message; ForgeLog.Exception(error, null, "Object Pooling"); }
+        private static void Warn(string message, Object context) => ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, context, "Object Pooling");
+    }
+}

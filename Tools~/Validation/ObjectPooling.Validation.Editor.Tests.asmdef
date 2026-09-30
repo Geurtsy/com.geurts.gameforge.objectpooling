@@ -1,0 +1,1 @@
+{"name":"ObjectPooling.Validation.Editor.Tests","references":["ObjectPooling.Validation.Runtime","ObjectPooling.Validation.Editor","Geurts.GameForge.God","Geurts.GameForge.ObjectPooling"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"],"autoReferenced":false}

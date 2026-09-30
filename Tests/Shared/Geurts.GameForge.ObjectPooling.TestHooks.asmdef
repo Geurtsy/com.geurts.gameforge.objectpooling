@@ -1,0 +1,6 @@
+{
+  "name": "Geurts.GameForge.ObjectPooling.TestHooks",
+  "references": ["Geurts.GameForge.ObjectPooling", "Geurts.GameForge.God"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

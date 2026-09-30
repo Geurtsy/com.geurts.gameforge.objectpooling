@@ -29,7 +29,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.14.2"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.20.0"));
             Assert.That(typeof(ObjectPoolingBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(ObjectPoolingBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(ObjectPoolingBrick).FullName));
@@ -82,11 +82,11 @@ namespace Geurts.GameForge.ObjectPooling.Tests
                 VisualElement root = window.rootVisualElement;
                 Assert.That(root.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
-                Assert.That(root.Q<ScrollView>("starter-content"), Is.Not.Null);
-                Assert.That(root.Q<Label>("starter-status").text, Does.Contain("Starter package"));
-                Assert.That(root.Q<Label>("planned-purpose").text, Does.StartWith("This brick will"));
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
-                Assert.That(root.Query<Button>().ToList().Select(button => button.name), Is.EquivalentTo(new[] { "open-game-forge-god", "open-repository" }));
+                Assert.That(root.Q<ScrollView>("pooling-content"), Is.Not.Null);
+                Assert.That(root.Q<Label>("pooling-status").text, Does.Contain("Authoring ready"));
+
+
+
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
                 Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
                 Assert.That(File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null, Is.EqualTo(beforeSettings));
@@ -118,7 +118,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             public string Id => BrickHost.GodId;
             public string DisplayName => "Test God";
-            public string Version => "0.14.2";
+            public string Version => "0.20.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the isolated dependency stub without project integration.</summary>
             public void Start(BrickContext context) { }

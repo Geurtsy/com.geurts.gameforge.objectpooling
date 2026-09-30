@@ -2,6 +2,7 @@
   "name": "Geurts.GameForge.ObjectPooling.Editor.Tests",
   "rootNamespace": "Geurts.GameForge.ObjectPooling.Tests",
   "references": [
+    "Geurts.GameForge.ObjectPooling.TestHooks",
     "Geurts.GameForge.ObjectPooling",
     "Geurts.GameForge.ObjectPooling.Editor",
     "Geurts.GameForge.God",

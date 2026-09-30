@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1
+
+- Close returned/disposed audio generations; expand actual physics and reset validation; publish using Git-only package sources and God 0.20.0.
+
+## 0.2.0 — unreleased
+
+- Replace the registration-only starter with bounded prefab pooling, immutable policy snapshots, exact-use leases, safe deferred reuse and fault-contained reset hooks.
+- Add shared preparation budgets, owner/first-use/explicit prewarming, idle shrinking, selected clocks, particle/completion and filtered 2D/3D contact returns.
+- Add scene-local/persistent ownership, coordinated unload, owner transfer and local external-lifetime reservation hooks.
+- Add project-owned definitions/catalogues, Odin authoring, explicit presets and scene configuration, shared Forge theme, isolated preview and read-only inspection/diagnostics.
+- Require God 0.16.0 contracts. Supply compiled gameplay examples and repeatable isolated Editor/Play/Windows validation sources.
+- Supply optional FMOD adapter source separately; its real integration/bank validation is still blocked. No publication, catalogue change or live project upgrade is included.
 ## 0.1.0 — 2026-09-29
 
 - Establish the standalone Object Pooling starter package.

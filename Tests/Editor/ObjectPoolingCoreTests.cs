@@ -1,0 +1,322 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using Geurts.GameForge.ObjectPooling.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.ObjectPooling.Tests
+{
+    /// <summary>Deterministic ownership tests in an explicitly isolated preview scene; real engine behavior has separate Play tests.</summary>
+    public sealed class ObjectPoolingCoreTests
+    {
+        private Scene _scene;
+        private ObjectPoolingService _service;
+        private ObjectPoolObject _definition;
+        private string _folder;
+        private readonly List<ForgePoolSnapshot> _counts = new List<ForgePoolSnapshot>();
+        private int _frame;
+
+        /// <summary>Creates only test-owned assets and preview objects.</summary>
+        [SetUp] public void SetUp()
+        {
+            ObjectPoolingTestHook.Clear();
+            _folder = "Assets/PoolingTest_" + Guid.NewGuid().ToString("N"); AssetDatabase.CreateFolder("Assets", _folder.Substring(7));
+            var source = new GameObject("Source"); source.SetActive(false);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(source, _folder + "/Source.prefab"); Object.DestroyImmediate(source);
+            _definition = ObjectPoolAuthoring.Draft(); _definition.Prefab = prefab; _definition.Initial = 0; _definition.Minimum = 0; _definition.Maximum = 1;
+            _scene = EditorSceneManager.NewPreviewScene();
+            _service = new ObjectPoolingService(new ObjectPoolingSettings { CreationsPerFrame = 4, PreparationMilliseconds = 1000, DestructionsPerFrame = 2 }, _scene);
+            _frame = 0;
+        }
+        /// <summary>Disposes the exact isolated scope and its test assets.</summary>
+        [TearDown] public void TearDown() { ObjectPoolingTestHook.Clear(); _service.Dispose(); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); Object.DestroyImmediate(_definition); AssetDatabase.DeleteAsset(_folder); }
+        private ForgePoolSpawnRequest Request() => new ForgePoolSpawnRequest(_scene, new Vector3(3, 4, 5), Quaternion.identity);
+        private ForgePoolLease Spawn() { Assert.That(_service.TrySpawn(_definition, Request(), out var lease).Success, Is.True); return lease; }
+        private ForgePoolSnapshot Counts() { _service.CopySnapshots(_counts); return _counts[0]; }
+        private void Tick(double scaled = 1, double unscaled = 1) => _service.Tick(++_frame, scaled, unscaled);
+        private void AddHooks(int count = 1)
+        {
+            string path = AssetDatabase.GetAssetPath(_definition.Prefab); var contents = PrefabUtility.LoadPrefabContents(path);
+            try { for (int i = 0; i < count; i++) contents.AddComponent<ObjectPoolingTestHook>(); PrefabUtility.SaveAsPrefabAsset(contents, path); }
+            finally { PrefabUtility.UnloadPrefabContents(contents); }
+            _definition.Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>T19: explicit initialization runs once and preparation repeats on reuse. Native Awake ordering is tested in players.</summary>
+        [TestCase(null)] [TestCase("")] [TestCase(" ")]
+        public void MissingIdentityReturnsStructuredFailure(string identity) { _definition.Identifier = identity; Assert.That(_service.Register(_definition).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_DEFINITION)); }
+        [Test] public void FirstActivationAndReuseHonorExplicitHookOrder()
+        {
+            AddHooks(); int initialized = 0, prepared = 0, spawned = 0;
+            ObjectPoolingTestHook.Initializing = hook => initialized++;
+            ObjectPoolingTestHook.Preparing = hook => { Assert.That(hook.gameObject.activeSelf, Is.False); prepared++; };
+            ObjectPoolingTestHook.Spawning = hook => { Assert.That(hook.Initialized, Is.True); spawned++; };
+            _definition.Initial = 1; _service.Register(_definition); _service.PrepareAsync(_definition.Identifier, _scene); Tick();
+            Assert.That(initialized, Is.EqualTo(1)); Assert.That(prepared, Is.Zero);
+            var first = Spawn(); Assert.That(spawned, Is.EqualTo(1)); _service.TryReturn(first); Tick(); Spawn(); Assert.That(initialized, Is.EqualTo(1)); Assert.That(prepared, Is.EqualTo(2));
+        }
+        /// <summary>T13: post-spawn return cannot publish a usable lease; native OnEnable is tested in players.</summary>
+        [Test] public void PostSpawnReturnIsNotSpawnSuccess()
+        { AddHooks(); ObjectPoolingTestHook.Spawning = hook => _service.TryReturn(hook.Captured); Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURNED_DURING_SPAWN)); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1)); }
+        /// <summary>T56: a throwing return hook does not skip other cleanup and the clone is retired.</summary>
+        [Test] public void CleanupFailureRetiresCloneAndContinuesOtherHooks()
+        {
+            AddHooks(2); var lease = Spawn(); int calls = 0;
+            ObjectPoolingTestHook.Returning = hook => { calls++; if (calls == 1) throw new InvalidOperationException("Injected cleanup failure"); };
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("Injected cleanup failure"));
+            _service.TryReturn(lease); Tick(); Assert.That(calls, Is.EqualTo(2)); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().Inactive, Is.Zero);
+        }
+        /// <summary>T14: stop during return does not recurse into the same cleanup participant.</summary>
+        [Test] public void StopInsideReturnHookDoesNotReenterCleanup()
+        { AddHooks(); var lease = Spawn(); int calls = 0; ObjectPoolingTestHook.Returning = hook => { calls++; _service.Dispose(); }; _service.TryReturn(lease); Tick(); Assert.That(calls, Is.EqualTo(1)); Assert.That(_service.IsRunning, Is.False); }
+        /// <summary>T41/T42/T43: completion selection waits for all by default, with an explicit first override.</summary>
+        [TestCase(false, 1)] [TestCase(true, 0)]
+        public void CompletionAggregationHonorsAllOrFirst(bool first, int active)
+        {
+            AddHooks(2); _definition.ReturnOnCompletion = true; _definition.FirstCompletion = first; _definition.CompletionSources = _definition.Prefab.GetComponents<ObjectPoolingTestHook>();
+            var lease = Spawn(); _service.TryGetInstance(lease, out var instance); var hooks = instance.GetComponents<ObjectPoolingTestHook>(); hooks[0].State = POOL_COMPLETION_STATE.COMPLETED; hooks[1].State = POOL_COMPLETION_STATE.PAUSED;
+            Tick(); Assert.That(Counts().Active, Is.EqualTo(active));
+        }
+        /// <summary>T43: failure never counts as successful natural completion.</summary>
+        [Test] public void FailedCompletionReturnsWithDistinctReason()
+        {
+            AddHooks(); _definition.ReturnOnCompletion = true; _definition.CompletionSources = _definition.Prefab.GetComponents<ObjectPoolingTestHook>();
+            var lease = Spawn(); _service.TryGetInstance(lease, out var instance); instance.GetComponent<ObjectPoolingTestHook>().State = POOL_COMPLETION_STATE.FAILED;
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("required completion participant failed")); Tick(); Assert.That(Counts().LastReturnReason, Is.EqualTo(FORGE_POOL_RETURN_REASON.COMPLETION_FAILED));
+        }
+
+        /// <summary>T06/T09/T10: admission, pending counts and generation-bound reuse.</summary>
+        [Test] public void CapAndNextFrameReuseRejectDuplicateAndStaleReturns()
+        {
+            var first = Spawn(); _service.TryGetInstance(first, out var original);
+            Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.CAPACITY_REACHED));
+            Assert.That(_service.TryReturn(first).Success, Is.True);
+            Assert.That(_service.TryGetInstance(first, out _).Success, Is.False);
+            Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.ALREADY_RETURNING));
+            Assert.That(Counts().Pending, Is.EqualTo(1));
+            Assert.That(_service.TrySpawn(_definition, Request(), out _).Success, Is.False);
+            Tick(); var second = Spawn(); _service.TryGetInstance(second, out var reused);
+            Assert.That(reused, Is.SameAs(original)); Assert.That(second.Generation, Is.GreaterThan(first.Generation));
+            Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.STALE_LEASE)); Assert.That(_service.TryGetInstance(second, out _).Success, Is.True);
+        }
+        /// <summary>T07: callback reentry cannot exceed the reservation cap.</summary>
+        [Test] public void NestedInitialiserSpawnRespectsReservedCapacity()
+        {
+            var request = Request(); FORGE_POOL_RESULT nested = FORGE_POOL_RESULT.OK;
+            request.Initialize = (instance, lease) => nested = _service.TrySpawn(_definition, Request(), out _).Code;
+            Assert.That(_service.TrySpawn(_definition, request, out _).Success, Is.True); Assert.That(nested, Is.EqualTo(FORGE_POOL_RESULT.CAPACITY_REACHED)); Assert.That(Counts().Total, Is.EqualTo(1));
+        }
+        /// <summary>T13: a return during preparation cannot escape as successful activation.</summary>
+        [Test] public void ReturnInsideInitialiserDoesNotPublishUsableLease()
+        {
+            var request = Request(); request.Initialize = (instance, lease) => _service.TryReturn(lease);
+            Assert.That(_service.TrySpawn(_definition, request, out _).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURNED_DURING_SPAWN)); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1));
+        }
+        /// <summary>T13/T16: destruction during initialization retires ownership once.</summary>
+        [Test] public void DestroyInsideInitialiserCannotReturnSuccess()
+        {
+            var request = Request(); request.Initialize = (instance, lease) => Object.DestroyImmediate(instance);
+            Assert.That(_service.TrySpawn(_definition, request, out _).Code, Is.EqualTo(FORGE_POOL_RESULT.INSTANCE_DESTROYED)); Assert.That(Counts().Total, Is.Zero); Spawn();
+        }
+        /// <summary>T14: stop inside initialization rejects the attempted publication.</summary>
+        [Test] public void StopDuringInitialiserInvalidatesService()
+        {
+            var request = Request(); request.Initialize = (instance, lease) => _service.Dispose();
+            Assert.That(_service.TrySpawn(_definition, request, out _).Success, Is.False); Assert.That(_service.Register(_definition).Code, Is.EqualTo(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE)); _service.Dispose();
+        }
+        /// <summary>T16: external active destruction frees exactly one reservation.</summary>
+        [Test] public void ExternalDestructionIsAccountedExactlyOnce()
+        { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); Object.DestroyImmediate(instance); Tick(); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().UnexpectedDestructions, Is.EqualTo(1)); Spawn(); }
+        /// <summary>Native destruction cancels the exact external lifetime owner when normal return is bypassed.</summary>
+        [Test] public void ExternalDestructionCancelsLifetimeOwnerOnce()
+        {
+            var controller = new CountingController(); var request = Request(); request.LifetimeController = controller;
+            Assert.That(_service.TrySpawn(_definition, request, out var lease).Success, Is.True);
+            _service.TryGetInstance(lease, out var instance); Object.DestroyImmediate(instance); Tick();
+            Assert.That(Counts().Total, Is.Zero); _service.Dispose();
+            Assert.That(controller.Cancellations, Is.EqualTo(1)); Assert.That(controller.Cancelled.Equals(lease), Is.True);
+        }
+        /// <summary>T17: external disable does not silently return the object.</summary>
+        [Test] public void ExternalDisableRetainsOwnedLease()
+        { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); instance.SetActive(false); Tick(); Assert.That(Counts().Active, Is.EqualTo(1)); Assert.That(Counts().ExternallyDisabled, Is.EqualTo(1)); Assert.That(_service.TryGetInstance(lease, out _).Success, Is.True); }
+        /// <summary>T18: worker entry returns before accessing Unity state.</summary>
+        [Test] public void WrongThreadIsExplicit()
+        { var lease = Spawn(); var result = Task.Run(() => _service.TryReturn(lease)).GetAwaiter().GetResult(); Assert.That(result.Code, Is.EqualTo(FORGE_POOL_RESULT.WRONG_THREAD)); }
+        /// <summary>T11/T12: unrelated service epochs cannot resolve prior identities.</summary>
+        [Test] public void DifferentEpochRejectsLease()
+        { var lease = Spawn(); using (var other = new ObjectPoolingService(new ObjectPoolingSettings(), _scene)) Assert.That(other.TryReturn(lease).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_LEASE)); }
+        /// <summary>T01/T02: defaults and invalid capacity combinations.</summary>
+        [TestCase(-1, 0, 10)] [TestCase(3, 2, 10)] [TestCase(0, 11, 10)] [TestCase(0, 0, 0)]
+        public void InvalidCapacityIsRejected(int minimum, int initial, int maximum)
+        { _definition.Minimum = minimum; _definition.Initial = initial; _definition.Maximum = maximum; Assert.That(_service.Register(_definition).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_DEFINITION)); }
+        /// <summary>T02: nonfinite timers are invalid.</summary>
+        [TestCase(float.NaN)] [TestCase(float.PositiveInfinity)] [TestCase(-1f)]
+        public void InvalidLifetimeIsRejected(float value) { _definition.LifetimeSeconds = value; Assert.That(_service.Register(_definition).Success, Is.False); }
+        /// <summary>T03/T05: source identity is explicit and duplicates do not rewrite assets.</summary>
+        [Test] public void DuplicateIdentityAndSceneTemplatesAreRejected()
+        {
+            Assert.That(_service.Register(_definition).Success, Is.True); var duplicate = Object.Instantiate(_definition);
+            try { Assert.That(_service.Register(duplicate).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_DEFINITION)); } finally { Object.DestroyImmediate(duplicate); }
+            var live = new GameObject("Invalid scene template"); var other = ObjectPoolAuthoring.Draft(); other.Prefab = live;
+            try { Assert.That(_service.Register(other).Success, Is.False); } finally { Object.DestroyImmediate(live); Object.DestroyImmediate(other); }
+        }
+        /// <summary>T04: independent definitions share no capacity.</summary>
+        [Test] public void TwoDefinitionsUsingOnePrefabHaveIndependentCaps()
+        { Spawn(); var other = ObjectPoolAuthoring.Draft(_definition); try { Assert.That(_service.TrySpawn(other, Request(), out _).Success, Is.True); _service.CopySnapshots(_counts); Assert.That(_counts.Count, Is.EqualTo(2)); } finally { Object.DestroyImmediate(other); } }
+        /// <summary>T24/T25: preparation is deduplicated and consumes a shared budget.</summary>
+        [Test] public void SharedPreparationBudgetAndDeduplication()
+        {
+            _definition.Initial = 10; _definition.Maximum = 10; _service.Register(_definition);
+            var one = _service.PrepareAsync(_definition.Identifier, _scene); var two = _service.PrepareAsync(_definition.Identifier, _scene); Assert.That(two, Is.SameAs(one));
+            Tick(); Assert.That(Counts().Total, Is.EqualTo(4)); Assert.That(one.IsCompleted, Is.False);
+            Tick(); Assert.That(Counts().Total, Is.EqualTo(8)); Tick(); Assert.That(one.IsCompletedSuccessfully, Is.True); Assert.That(one.Result.Created, Is.EqualTo(10));
+        }
+        /// <summary>T26: cancelling a waiter does not cancel shared preparation.</summary>
+        [Test] public void CancelOneWaiterLeavesProducerAlive()
+        {
+            _definition.Initial = 8; _definition.Maximum = 8; _service.Register(_definition);
+            using (var cancellation = new CancellationTokenSource())
+            {
+                var cancelled = _service.PrepareAsync(_definition.Identifier, _scene, cancellation.Token); var producer = _service.PrepareAsync(_definition.Identifier, _scene); cancellation.Cancel(); Tick(); Tick();
+                Assert.That(producer.Result.Success, Is.True); Assert.That(Counts().Total, Is.EqualTo(8));
+            }
+        }
+        /// <summary>T22/T23: preparation triggers do not become unconditional maintenance.</summary>
+        [TestCase(POOL_PREPARATION.FIRST_USE, 5)] [TestCase(POOL_PREPARATION.EXPLICIT, 1)]
+        public void FirstUseAndExplicitPreparationRemainDistinct(POOL_PREPARATION preparation, int expected)
+        { _definition.Initial = 5; _definition.Maximum = 5; _definition.Preparation = preparation; Spawn(); Tick(); Assert.That(Counts().Total, Is.EqualTo(expected)); }
+        /// <summary>T27: scope close settles preparation with cancellation.</summary>
+        [Test] public void CloseCancelsPreparationAndRejectsAdmission()
+        {
+            _definition.Initial = 10; _definition.Maximum = 10; _service.Register(_definition); var task = _service.PrepareAsync(_definition.Identifier, _scene);
+            _service.PrepareForSceneUnload(_scene); Assert.That(task.Result.Code, Is.EqualTo(FORGE_POOL_RESULT.CANCELLED)); Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.SCENE_UNLOADING));
+            _service.ReopenSceneScope(_scene); Spawn();
+        }
+        /// <summary>T29/T30/T32: shrinking honors healthy total floor and does not reclaim active objects.</summary>
+        [Test] public void ShrinkRetainsTotalFloorIncludingActiveStock()
+        {
+            _definition.Initial = 4; _definition.Minimum = 2; _definition.Maximum = 4; _definition.IdleSeconds = 0; _service.Register(_definition);
+            _service.PrepareAsync(_definition.Identifier, _scene); Tick(1, 1); var active = Spawn(); Tick(2, 2); Assert.That(Counts().Total, Is.EqualTo(2)); Assert.That(Counts().Active, Is.EqualTo(1)); Assert.That(_service.TryGetInstance(active, out _).Success, Is.True);
+        }
+        /// <summary>T34: completed initial preparation is not restarted after shrink.</summary>
+        [Test] public void ShrinkDoesNotOscillateWithPrewarm()
+        { _definition.Initial = 4; _definition.Maximum = 4; _definition.IdleSeconds = 0; _service.Register(_definition); _service.PrepareAsync(_definition.Identifier, _scene); for (int i = 1; i < 8; i++) Tick(i, i); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().Creations, Is.EqualTo(4)); }
+        /// <summary>T35: current pool behavior uses immutable snapshots.</summary>
+        [Test] public void LiveDefinitionChangesApplyOnlyToFuturePoolLifetimes()
+        { Spawn(); _definition.Maximum = 50; _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 0; Tick(); Assert.That(Counts().Maximum, Is.EqualTo(1)); Assert.That(Counts().Active, Is.EqualTo(1)); }
+        /// <summary>T36/T37: selected clock controls expiry and zero waits for the scheduler boundary.</summary>
+        [TestCase(false, 1)] [TestCase(true, 0)]
+        public void LifetimeClockRespectsPausedGameplay(bool unscaled, int active)
+        { _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 2; _definition.UnscaledLifetime = unscaled; Spawn(); Tick(0, 3); Assert.That(Counts().Active, Is.EqualTo(active)); }
+        /// <summary>T37: lifetime zero still returns a successful initial lease.</summary>
+        [Test] public void ZeroLifetimeQueuesAfterActivation() { _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 0; var lease = Spawn(); Assert.That(_service.TryGetInstance(lease, out _).Success, Is.True); Tick(); Assert.That(Counts().Pending, Is.EqualTo(1)); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1)); }
+        /// <summary>T44: empty participant sets cannot cause vacuous success.</summary>
+        [Test] public void EmptyCompletionIsInvalid() { _definition.ReturnOnCompletion = true; Assert.That(_service.Register(_definition).Success, Is.False); }
+        /// <summary>T52: explicit world pose/local scale wins before caller initialization.</summary>
+        [Test] public void PoseIsPreparedBeforeInitializer()
+        {
+            var request = Request(); request.OverrideScale = true; request.Scale = new Vector3(2, 3, 4);
+            request.Initialize = (instance, lease) => { Assert.That(instance.activeSelf, Is.False); Assert.That(instance.transform.position, Is.EqualTo(request.Position)); Assert.That(instance.transform.localScale, Is.EqualTo(request.Scale)); };
+            Assert.That(_service.TrySpawn(_definition, request, out _).Success, Is.True);
+        }
+        /// <summary>T70: two-phase adapter ownership remains counted and cancellation prevents late commit.</summary>
+        [Test] public void AdapterReservationCancellationRejectsLateCommit()
+        {
+            _service.Register(_definition); using (var cancellation = new CancellationTokenSource())
+            {
+                var request = Request(); request.ReservationCancellation = cancellation.Token;
+                Assert.That(_service.AcquireInactive(_definition.Identifier, request, out var lease, out var instance).Success, Is.True); Assert.That(instance.activeSelf, Is.False); Assert.That(Counts().Pending, Is.EqualTo(1));
+                cancellation.Cancel(); Assert.That(_service.CommitActivation(lease).Code, Is.EqualTo(FORGE_POOL_RESULT.CANCELLED)); Assert.That(_service.CommitActivation(lease).Success, Is.False);
+            }
+        }
+        /// <summary>T70: external return is deferred until exact acknowledgement.</summary>
+        [Test] public void AdapterCanDeferReturnWithoutReleasingCapacity()
+        {
+            var request = Request(); request.LifetimeController = new DeferringController(); _definition.ExternalLifetime = true;
+            Assert.That(_service.TrySpawn(_definition, request, out var lease).Success, Is.True);
+            Assert.That(_service.TryReturn(lease).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURN_DEFERRED)); Tick(); Assert.That(Counts().Pending, Is.EqualTo(1));
+            Assert.That(_service.CompleteDeferredReturn(lease).Success, Is.True); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1));
+        }
+        /// <summary>T72/T73: explicit asset creation uses unique paths and fresh identities.</summary>
+        [Test] public void AuthoringCreatesUniqueAssetsAndKeepsSourcePrefab()
+        {
+            string prefabPath = AssetDatabase.GetAssetPath(_definition.Prefab); byte[] before = System.IO.File.ReadAllBytes(prefabPath);
+            var catalogue = ObjectPoolAuthoring.CreateCatalogue(_folder + "/Catalogue.asset"); var first = ObjectPoolAuthoring.Create(_definition, _folder + "/Pool.asset", catalogue);
+            var draft = ObjectPoolAuthoring.Draft(first); try { var second = ObjectPoolAuthoring.Create(draft, _folder + "/Pool.asset", catalogue); Assert.That(second.Identifier, Is.Not.EqualTo(first.Identifier)); Assert.That(AssetDatabase.GetAssetPath(second), Is.Not.EqualTo(AssetDatabase.GetAssetPath(first))); Assert.That(catalogue.Definitions.Length, Is.EqualTo(2)); } finally { Object.DestroyImmediate(draft); }
+            Assert.That(System.IO.File.ReadAllBytes(prefabPath), Is.EqualTo(before));
+        }
+        /// <summary>Preset authoring and identity repair participate in the actual Unity Undo history.</summary>
+        [Test] public void PresetAndIdentityRepairCanBeUndone()
+        {
+            var catalogue = ObjectPoolAuthoring.CreateCatalogue(_folder + "/UndoCatalogue.asset");
+            var asset = ObjectPoolAuthoring.Create(_definition, _folder + "/UndoPool.asset", catalogue);
+            string original = asset.Identifier;
+            Undo.IncrementCurrentGroup(); ObjectPoolAuthoring.RepairIdentifier(asset); Undo.FlushUndoRecordObjects();
+            Assert.That(asset.Identifier, Is.Not.EqualTo(original)); Undo.PerformUndo(); Assert.That(asset.Identifier, Is.EqualTo(original));
+            Undo.IncrementCurrentGroup(); ObjectPoolAuthoring.ApplyPreset(asset, POOL_PRESET.PROJECTILE_2D); Undo.FlushUndoRecordObjects();
+            Assert.That(asset.ReturnAfterLifetime, Is.True); Undo.PerformUndo(); Assert.That(asset.ReturnAfterLifetime, Is.False);
+            Assert.That(asset.Prefab, Is.SameAs(_definition.Prefab));
+        }
+        /// <summary>Triggers reject unsupported fabricated impact filters and invalid tags stay an authoring failure.</summary>
+        [Test] public void ContactValidationRejectsUnsupportedFilters()
+        {
+            _definition.Trigger2D = true; _definition.MinimumImpact = 1;
+            Assert.That(_definition.Validate(), Does.Contain("Triggers do not supply impact speed"));
+            _definition.Trigger2D = false; _definition.MinimumImpact = 0; _definition.RequiredTag = "GeurtsMissingValidationTag";
+            Assert.That(ObjectPoolAuthoring.Validate(_definition), Does.Contain("tag does not exist"));
+        }
+        /// <summary>T20: simulated exhaustion retires a slot instead of wrapping its generation.</summary>
+        [Test] public void ExhaustedGenerationCannotAliasAnOldLease()
+        {
+            var old = Spawn(); _service.TryReturn(old); Tick();
+            var pools = (System.Collections.IList)typeof(ObjectPoolingService).GetField("_pools", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(_service);
+            var pool = pools[0]; var slots = (System.Collections.IList)pool.GetType().GetField("Slots", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(pool);
+            var slot = slots[0]; slot.GetType().GetField("Generation", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(slot, ulong.MaxValue);
+            var replacement = Spawn(); Assert.That(replacement.Slot, Is.Not.EqualTo(old.Slot)); Assert.That(_service.TryReturn(old).Success, Is.False); Assert.That(Counts().Total, Is.EqualTo(1));
+        }
+        /// <summary>T75: preview ownership cannot escape into a different scene.</summary>
+        [Test] public void PreviewCannotTransferOutsideOwnedScene()
+        {
+            var other = EditorSceneManager.NewPreviewScene();
+            try { _definition.Lifetime = POOL_LIFETIME.PERSISTENT; var lease = Spawn(); Assert.That(_service.TryTransferOwner(lease, other).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_OWNER_SCENE)); Assert.That(_service.TryGetInstance(lease, out _).Success, Is.True); }
+            finally { EditorSceneManager.ClosePreviewScene(other); }
+        }
+        /// <summary>T61: persistence cannot promise survival below a scene-owned parent.</summary>
+        [Test] public void KeepActiveRejectsSceneOwnedParent()
+        {
+            _definition.Lifetime = POOL_LIFETIME.PERSISTENT; _definition.KeepActiveAcrossScenes = true;
+            var parentScene = EditorSceneManager.NewPreviewScene(); var parent = new GameObject("Incompatible parent"); SceneManager.MoveGameObjectToScene(parent, parentScene);
+            try { var request = Request(); request.Parent = parent.transform; Assert.That(_service.TrySpawn(_definition, request, out _).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_PARENT)); }
+            finally { Object.DestroyImmediate(parent); EditorSceneManager.ClosePreviewScene(parentScene); }
+        }
+        /// <summary>T75: preview close removes only the preview it owns.</summary>
+        [Test] public void PreviewFailureAndCloseReleaseOwnedScenes()
+        {
+            int before = EditorSceneManager.previewSceneCount;
+            using (var preview = new ObjectPoolingPreview(_definition)) { Assert.That(preview.Repeat(3).Success, Is.True); Assert.That(preview.Capacity().Success, Is.True); }
+            Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
+            _definition.Identifier = null; Assert.Throws<InvalidOperationException>(() => new ObjectPoolingPreview(_definition)); Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
+        }
+        private sealed class CountingController : IForgePoolLifetimeController
+        {
+            public int Cancellations;
+            public ForgePoolLease Cancelled;
+            public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
+            public void Cancel(ForgePoolLease lease) { Cancellations++; Cancelled = lease; }
+        }
+        private sealed class DeferringController : IForgePoolLifetimeController
+        {
+            public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
+            public void Cancel(ForgePoolLease lease) { }
+        }
+    }
+}
