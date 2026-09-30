@@ -3,6 +3,7 @@
 ## 0.3.0
 
 - Target Unity 6000.6.3f1 and replace the deprecated sorted object search with its supported overload.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 - Update package metadata, runtime version and isolated Editor test object identities for EntityId.
 
 ## 0.2.1

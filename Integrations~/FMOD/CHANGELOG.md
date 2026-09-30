@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - Target Unity 6000.6.3f1 and require Object Pooling 0.3.0.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
 ## 0.1.1
 
