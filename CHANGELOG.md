@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.2] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.4.1 - 2026-10-01
 
 - Clarify independent AudioSource compatibility and optional Audio cooperation with Unity-default playback and optional FMOD. Runtime pooling contracts remain unchanged.

@@ -1199,16 +1199,16 @@ Repository facts above derive from the following reviewed sources. The architect
 
 ### R1. Documentation entry and manifest
 
-Repository: `Geurtsy/GeurtsGameForge_Documentation`<br>
+Repository: `Geurtsy/GeurtsGameForge_Commandments`<br>
 Commit: `918a6768179ca284e3940706378d3e0357b4d612`<br>
 Documentation version: 0.24.2.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/AI_READ_FIRST.md`
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniqueManifest.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/AI_READ_FIRST.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniqueManifest.md`
 
 ### R2. Current release catalogue
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsBrickCatalogue.json`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsBrickCatalogue.json`
 
 The catalogue records advertised immutable release sources; it is not proof of installation in the user's current Editor.
 
@@ -1229,7 +1229,7 @@ The default-branch package manifest was checked again during this handoff and st
 
 Version 1.7.0, from the same R1 documentation commit.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsBrickContract.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsBrickContract.md`
 
 ### R5. God runtime interfaces
 
@@ -1249,13 +1249,13 @@ Scene Loading 0.1.4 at `5da198a2202c0138b2af9d202adbd57468ce7981`.
 
 Version 0.3.10, from the R1 documentation commit.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsDiagnosticsTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsDiagnosticsTechnique.md`
 
 ### R8. AI Agent Setup Technique
 
 Version 2.0.2, from the R1 documentation commit.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsAIAgentSetupTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsAIAgentSetupTechnique.md`
 
 ### R9. Integration-project files
 
@@ -1272,20 +1272,20 @@ Read from the default branch on 29 September 2026. The blob fingerprints disting
 
 Version 1.2.0, from the R1 documentation commit.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsEditorUIThemeTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsEditorUIThemeTechnique.md`
 
 ### R11. Folder Structure Technique
 
 Version 0.13.1, from the R1 documentation commit. Codex must also read the corresponding Folder Structure Definition before implementing a managed-folder operation; this plan does not expand that operation's authority.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsFolderStructureTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsFolderStructureTechnique.md`
 
 ### R12. Technical and Automation Techniques
 
 Technical version 0.12.13; Automation version 0.9.1, from the R1 documentation commit.
 
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsTechnicalTechnique.md`
-- `https://github.com/Geurtsy/GeurtsGameForge_Documentation/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsTechnicalTechnique.md`
+- `https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/918a6768179ca284e3940706378d3e0357b4d612/GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md`
 
 ### Engine and audio reference checks
 
