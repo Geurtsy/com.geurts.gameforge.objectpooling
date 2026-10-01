@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.objectpooling",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "displayName": "Geurts Game Forge Object Pooling",
   "description": "Prefab pooling with bounded growth, generation-bound leases, prewarming, shrinking, automatic returns and project-owned authoring. Requires God, licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
