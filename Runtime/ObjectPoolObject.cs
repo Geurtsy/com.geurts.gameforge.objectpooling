@@ -11,110 +11,152 @@ namespace Geurts.GameForge.ObjectPooling
     public enum POOL_PREPARATION { OWNER_ACTIVATION, FIRST_USE, EXPLICIT }
     public enum POOL_PRESET { GENERAL, PROJECTILE_2D, PROJECTILE_3D, ONE_SHOT_EFFECT }
 
+    /// <summary>Immutable rule failure context. Validate retains its existing message-only contract.</summary>
+    public sealed class ObjectPoolDefinitionIssue
+    {
+        public string Section { get; }
+        public string Field { get; }
+        public string Message { get; }
+        public ObjectPoolDefinitionIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
+    }
     /// <summary>Project-owned prefab policy. The service snapshots it once for each pool lifetime.</summary>
     public sealed class ObjectPoolObject : ScriptableObject
     {
-        [BoxGroup("Identity"), LabelWidth(210), ReadOnly, Tooltip("Stable identity assigned only by explicit creation, duplicate or repair actions.")]
+        [ForgeSection("Identity"), BoxGroup("Identity/Values", false), LabelWidth(210), ReadOnly, Tooltip("Stable identity assigned only by explicit creation, duplicate or repair actions.")]
         public string Identifier;
-        [BoxGroup("Identity"), LabelWidth(210), Tooltip("Readable name used in inspection and authoring.")]
+        [ForgeSection("Identity"), BoxGroup("Identity/Values", false), LabelWidth(210), Tooltip("Readable name used in inspection and authoring.")]
         public string DisplayName = "New Pool";
-        [BoxGroup("Identity"), LabelWidth(210), TextArea, Tooltip("Describe the intended reuse and custom reset responsibilities.")]
+        [ForgeSection("Identity"), BoxGroup("Identity/Values", false), LabelWidth(210), TextArea, Tooltip("Describe the intended reuse and custom reset responsibilities.")]
         public string Description;
-        [BoxGroup("Prefab"), LabelWidth(80), Required, AssetsOnly, Tooltip("Prefab asset hierarchy to clone. Live scene objects are rejected.")]
+        [ForgeSection("Prefab"), BoxGroup("Prefab/Values", false), LabelWidth(80), Required, AssetsOnly, Tooltip("Prefab asset hierarchy to clone. Live scene objects are rejected.")]
         public GameObject Prefab;
-        [BoxGroup("Capacity"), LabelWidth(210), MinValue(0), Tooltip("Healthy total preparation target, including active objects.")]
+        [ForgeSection("Capacity"), BoxGroup("Capacity/Values", false), LabelWidth(210), MinValue(0), Tooltip("Healthy total preparation target, including active objects.")]
         public int Initial = 10;
-        [BoxGroup("Capacity"), LabelWidth(210), MinValue(0), Tooltip("Minimum healthy total retained by shrinking; not a minimum idle count.")]
+        [ForgeSection("Capacity"), BoxGroup("Capacity/Values", false), LabelWidth(210), MinValue(0), Tooltip("Minimum healthy total retained by shrinking; not a minimum idle count.")]
         public int Minimum = 10;
-        [BoxGroup("Capacity"), LabelWidth(210), MinValue(1), Tooltip("Hard cap including pending returns and deferred destruction.")]
+        [ForgeSection("Capacity"), BoxGroup("Capacity/Values", false), LabelWidth(210), MinValue(1), Tooltip("Hard cap including pending returns and deferred destruction.")]
         public int Maximum = 100;
-        [BoxGroup("Preparation"), LabelWidth(110), Tooltip("Select the trigger for initial stock. Lazy spawn remains available in every mode.")]
+        [ForgeSection("Preparation"), BoxGroup("Preparation/Values", false), LabelWidth(110), Tooltip("Select the trigger for initial stock. Lazy spawn remains available in every mode.")]
         public POOL_PREPARATION Preparation = POOL_PREPARATION.OWNER_ACTIVATION;
-        [BoxGroup("Preparation"), LabelWidth(210), Tooltip("Spread initial creation over the shared frame budget.")]
+        [ForgeSection("Preparation"), BoxGroup("Preparation/Values", false), LabelWidth(210), Tooltip("Spread initial creation over the shared frame budget.")]
         public bool SpreadPreparation = true;
-        [BoxGroup("Preparation"), LabelWidth(210), Tooltip("Scene readiness must await this definition; unavailable pooling fails readiness.")]
+        [ForgeSection("Preparation"), BoxGroup("Preparation/Values", false), LabelWidth(210), Tooltip("Scene readiness must await this definition; unavailable pooling fails readiness.")]
         public bool BlockReadiness;
-        [BoxGroup("Scene Lifetime"), LabelWidth(110), Tooltip("Scene-local scopes have separate capacities; persistent stock is shared.")]
+        [ForgeSection("Scene Lifetime"), BoxGroup("Scene Lifetime/Values", false), LabelWidth(110), Tooltip("Scene-local scopes have separate capacities; persistent stock is shared.")]
         public POOL_LIFETIME Lifetime;
-        [BoxGroup("Scene Lifetime"), LabelWidth(210), Tooltip("Persistent pools only: active clones live in the persistent scene from first activation.")]
+        [ForgeSection("Scene Lifetime"), BoxGroup("Scene Lifetime/Values", false), LabelWidth(210), Tooltip("Persistent pools only: active clones live in the persistent scene from first activation.")]
         public bool KeepActiveAcrossScenes;
-        [BoxGroup("Shrinking"), LabelWidth(210), Tooltip("Retire only inactive surplus old enough to satisfy Idle Seconds.")]
+        [ForgeSection("Shrinking"), BoxGroup("Shrinking/Values", false), LabelWidth(210), Tooltip("Retire only inactive surplus old enough to satisfy Idle Seconds.")]
         public bool Shrink = true;
-        [BoxGroup("Shrinking"), LabelWidth(210), MinValue(0), Tooltip("Each instance's minimum idle age in unscaled seconds before shrinking.")]
+        [ForgeSection("Shrinking"), BoxGroup("Shrinking/Values", false), LabelWidth(210), MinValue(0), Tooltip("Each instance's minimum idle age in unscaled seconds before shrinking.")]
         public float IdleSeconds = 30;
-        [BoxGroup("Automatic Return"), LabelWidth(210), BoxGroup("Automatic Return/Lifetime"), Tooltip("Enable automatic return after successful activation.")]
+        [ForgeSection("Automatic Return"), BoxGroup("Automatic Return/Values", false), LabelWidth(210), ForgeSection("Automatic Return/Lifetime"), BoxGroup("Automatic Return/Lifetime/Values", false), Tooltip("Enable automatic return after successful activation.")]
         public bool ReturnAfterLifetime;
-        [BoxGroup("Automatic Return/Lifetime"), LabelWidth(210), MinValue(0), Tooltip("Zero returns at the first safe scheduler boundary.")]
+        [ForgeSection("Automatic Return/Lifetime"), BoxGroup("Automatic Return/Lifetime/Values", false), LabelWidth(210), MinValue(0), Tooltip("Zero returns at the first safe scheduler boundary.")]
         public float LifetimeSeconds = 5;
-        [BoxGroup("Automatic Return/Lifetime"), LabelWidth(210), Tooltip("Use real elapsed time even when gameplay time is paused.")]
+        [ForgeSection("Automatic Return/Lifetime"), BoxGroup("Automatic Return/Lifetime/Values", false), LabelWidth(210), Tooltip("Use real elapsed time even when gameplay time is paused.")]
         public bool UnscaledLifetime;
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Monitor selected particles and completion participants. An empty selection is invalid.")]
+        [ForgeSection("Automatic Return/Completion"), BoxGroup("Automatic Return/Completion/Values", false), LabelWidth(210), Tooltip("Monitor selected particles and completion participants. An empty selection is invalid.")]
         public bool ReturnOnCompletion;
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Return on the first completed participant instead of waiting for all selected participants.")]
+        [ForgeSection("Automatic Return/Completion"), BoxGroup("Automatic Return/Completion/Values", false), LabelWidth(210), Tooltip("Return on the first completed participant instead of waiting for all selected participants.")]
         public bool FirstCompletion;
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Prefab particle roots; overlapping selected subtrees are rejected.")]
+        [ForgeSection("Automatic Return/Completion"), BoxGroup("Automatic Return/Completion/Values", false), LabelWidth(210), Tooltip("Prefab particle roots; overlapping selected subtrees are rejected.")]
         public ParticleSystem[] Particles = Array.Empty<ParticleSystem>();
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), Tooltip("Prefab behaviours implementing IPoolCompletionSource or God IForgePoolCompletionSource; their order is retained.")]
+        [ForgeSection("Automatic Return/Completion"), BoxGroup("Automatic Return/Completion/Values", false), LabelWidth(210), Tooltip("Prefab behaviours implementing IPoolCompletionSource or God IForgePoolCompletionSource; their order is retained.")]
         public MonoBehaviour[] CompletionSources = Array.Empty<MonoBehaviour>();
-        [BoxGroup("Automatic Return/Completion"), LabelWidth(210), MinValue(0), Tooltip("Warn once per lease after this unscaled waiting-to-start interval; never infer completion.")]
+        [ForgeSection("Automatic Return/Completion"), BoxGroup("Automatic Return/Completion/Values", false), LabelWidth(210), MinValue(0), Tooltip("Warn once per lease after this unscaled waiting-to-start interval; never infer completion.")]
         public float CompletionGraceSeconds = 10;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Return for a matching 2D collision enter event.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Return for a matching 2D collision enter event.")]
         public bool Collision2D;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Return for a matching 3D collision enter event.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Return for a matching 3D collision enter event.")]
         public bool Collision3D;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Return for a matching 2D trigger enter event.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Return for a matching 2D trigger enter event.")]
         public bool Trigger2D;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Return for a matching 3D trigger enter event.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Return for a matching 3D trigger enter event.")]
         public bool Trigger3D;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Explicit contact layers; Nothing accepts no contacts.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Explicit contact layers; Nothing accepts no contacts.")]
         public LayerMask AllowedLayers;
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), Tooltip("Optional exact tag. Empty accepts any tag on an allowed layer.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), Tooltip("Optional exact tag. Empty accepts any tag on an allowed layer.")]
         public string RequiredTag = "";
-        [BoxGroup("Automatic Return/Contacts"), LabelWidth(210), MinValue(0), Tooltip("Minimum relative speed for collisions. Must be zero when triggers are selected.")]
+        [ForgeSection("Automatic Return/Contacts"), BoxGroup("Automatic Return/Contacts/Values", false), LabelWidth(210), MinValue(0), Tooltip("Minimum relative speed for collisions. Must be zero when triggers are selected.")]
         public float MinimumImpact;
-        [BoxGroup("Reset Profile"), LabelWidth(210), Tooltip("Clear dynamic 2D/3D motion without changing body type, damping, constraints or gravity.")]
+        [ForgeSection("Reset Profile"), BoxGroup("Reset Profile/Values", false), LabelWidth(210), Tooltip("Clear dynamic 2D/3D motion without changing body type, damping, constraints or gravity.")]
         public bool ResetMotion = true;
-        [BoxGroup("Reset Profile"), LabelWidth(210), Tooltip("Clear trail geometry before reuse.")]
+        [ForgeSection("Reset Profile"), BoxGroup("Reset Profile/Values", false), LabelWidth(210), Tooltip("Clear trail geometry before reuse.")]
         public bool ClearTrails = true;
-        [BoxGroup("Reset Profile"), LabelWidth(210), Tooltip("Stop and clear selected particle roots on return and before reuse.")]
+        [ForgeSection("Reset Profile"), BoxGroup("Reset Profile/Values", false), LabelWidth(210), Tooltip("Stop and clear selected particle roots on return and before reuse.")]
         public bool ClearParticles = true;
-        [BoxGroup("Reset Profile"), LabelWidth(210), Tooltip("Explicitly selected prefab child transforms whose authored local pose is restored.")]
+        [ForgeSection("Reset Profile"), BoxGroup("Reset Profile/Values", false), LabelWidth(210), Tooltip("Explicitly selected prefab child transforms whose authored local pose is restored.")]
         public Transform[] ResetTransforms = Array.Empty<Transform>();
-        [BoxGroup("Reset Profile"), LabelWidth(210), Tooltip("Explicitly selected prefab children whose authored active state is restored.")]
+        [ForgeSection("Reset Profile"), BoxGroup("Reset Profile/Values", false), LabelWidth(210), Tooltip("Explicitly selected prefab children whose authored active state is restored.")]
         public GameObject[] ResetActiveStates = Array.Empty<GameObject>();
-        [BoxGroup("Advanced"), LabelWidth(210), HideDuplicateReferenceBox, Tooltip("Optional hook order prefix; remaining hooks follow stable hierarchy/component order.")]
+        [ForgeSection("Advanced"), BoxGroup("Advanced/Values", false), LabelWidth(210), HideDuplicateReferenceBox, Tooltip("Optional hook order prefix; remaining hooks follow stable hierarchy/component order.")]
         public MonoBehaviour[] OrderedHooks = Array.Empty<MonoBehaviour>();
-        [BoxGroup("Advanced"), LabelWidth(210), Tooltip("Require an external lifetime controller on every reservation; automatic rules request its permission.")]
+        [ForgeSection("Advanced"), BoxGroup("Advanced/Values", false), LabelWidth(210), Tooltip("Require an external lifetime controller on every reservation; automatic rules request its permission.")]
         public bool ExternalLifetime;
 
-        /// <summary>Returns the first actionable validation error without changing authored data.</summary>
-        public string Validate()
+        /// <summary>Returns the first actionable shared rule error, preserving the existing runtime contract and fail-fast cost.</summary>
+        public string Validate() => ValidateRules(null);
+
+        /// <summary>Runs all applicable shared rules for cached authoring, without changing data or logging.</summary>
+        public IReadOnlyList<ObjectPoolDefinitionIssue> ValidateIssues()
         {
-            if (string.IsNullOrWhiteSpace(Identifier)) return "Assign a stable identifier using Create or Repair Identifier.";
-            if (!Prefab || Prefab.scene.IsValid()) return "Select a prefab asset, not a live scene object.";
-            if (Maximum < 1 || Minimum < 0 || Initial < Minimum || Maximum < Initial) return "Capacity must satisfy 0 <= minimum <= initial <= maximum, with maximum >= 1.";
-            if (!Finite(IdleSeconds) || !Finite(LifetimeSeconds) || !Finite(CompletionGraceSeconds) || !Finite(MinimumImpact)) return "Timing and impact values must be finite and nonnegative.";
-            if (!Enum.IsDefined(typeof(POOL_LIFETIME), Lifetime) || !Enum.IsDefined(typeof(POOL_PREPARATION), Preparation)) return "Select a supported lifetime and preparation mode.";
-            if (KeepActiveAcrossScenes && Lifetime != POOL_LIFETIME.PERSISTENT) return "Keep Active Across Scenes requires a persistent pool.";
-            if (MinimumImpact > 0 && (Trigger2D || Trigger3D)) return "Triggers do not supply impact speed; set Minimum Impact to zero or disable triggers.";
-            if (Particles == null || CompletionSources == null || ResetTransforms == null || ResetActiveStates == null || OrderedHooks == null) return "Binding lists must not be null.";
-            if (ReturnOnCompletion && Particles.Length + CompletionSources.Length == 0) return "Completion return requires at least one selected participant.";
+            var issues = new List<ObjectPoolDefinitionIssue>(); ValidateRules(issues); return issues.AsReadOnly();
+        }
+        private static bool Issue(List<ObjectPoolDefinitionIssue> issues, string section, string field, string message)
+        {
+            if (issues == null) return true;
+            issues.Add(new ObjectPoolDefinitionIssue(section, field, message)); return false;
+        }
+        private string ValidateRules(List<ObjectPoolDefinitionIssue> issues)
+        {
+            const string identity = "Assign a stable identifier using Create or Repair Identifier.";
+            if (string.IsNullOrWhiteSpace(Identifier) && Issue(issues, "Identity", "Identifier", identity)) return identity;
+            const string prefab = "Select a prefab asset, not a live scene object.";
+            if ((!Prefab || Prefab.scene.IsValid()) && Issue(issues, "Prefab", "Prefab", prefab)) return prefab;
+            const string capacity = "Capacity must satisfy 0 <= minimum <= initial <= maximum, with maximum >= 1.";
+            if ((Maximum < 1 || Minimum < 0 || Initial < Minimum || Maximum < Initial) && Issue(issues, "Capacity", "Initial / Minimum / Maximum", capacity)) return capacity;
+            const string timing = "Timing and impact values must be finite and nonnegative.";
+            if (!Finite(IdleSeconds) && Issue(issues, "Shrinking", "Idle Seconds", timing)) return timing;
+            if (!Finite(LifetimeSeconds) && Issue(issues, "Automatic Return/Lifetime", "Lifetime Seconds", timing)) return timing;
+            if (!Finite(CompletionGraceSeconds) && Issue(issues, "Automatic Return/Completion", "Completion Grace Seconds", timing)) return timing;
+            if (!Finite(MinimumImpact) && Issue(issues, "Automatic Return/Contacts", "Minimum Impact", timing)) return timing;
+            const string mode = "Select a supported lifetime and preparation mode.";
+            if (!Enum.IsDefined(typeof(POOL_LIFETIME), Lifetime) && Issue(issues, "Scene Lifetime", "Lifetime", mode)) return mode;
+            if (!Enum.IsDefined(typeof(POOL_PREPARATION), Preparation) && Issue(issues, "Preparation", "Preparation", mode)) return mode;
+            const string persistent = "Keep Active Across Scenes requires a persistent pool.";
+            if (KeepActiveAcrossScenes && Lifetime != POOL_LIFETIME.PERSISTENT && Issue(issues, "Scene Lifetime", "Keep Active Across Scenes", persistent)) return persistent;
+            const string impact = "Triggers do not supply impact speed; set Minimum Impact to zero or disable triggers.";
+            if (MinimumImpact > 0 && (Trigger2D || Trigger3D) && Issue(issues, "Automatic Return/Contacts", "Minimum Impact", impact)) return impact;
+            const string bindings = "Binding lists must not be null.";
+            if ((Particles == null || CompletionSources == null) && Issue(issues, "Automatic Return/Completion", "Particles / Completion Sources", bindings)) return bindings;
+            if ((ResetTransforms == null || ResetActiveStates == null) && Issue(issues, "Reset Profile", "Reset Transforms / Reset Active States", bindings)) return bindings;
+            if (OrderedHooks == null && Issue(issues, "Advanced", "Ordered Hooks", bindings)) return bindings;
+            const string completion = "Completion return requires at least one selected participant.";
+            if (ReturnOnCompletion && Particles != null && CompletionSources != null && Particles.Length + CompletionSources.Length == 0 && Issue(issues, "Automatic Return/Completion", "Particles / Completion Sources", completion)) return completion;
             var selected = new HashSet<UnityEngine.Object>();
-            foreach (var particle in Particles)
+            if (Prefab && Particles != null) foreach (var particle in Particles)
             {
-                if (!Belongs(particle) || !selected.Add(particle)) return "Particle bindings must be unique components on the prefab.";
-                foreach (var other in Particles) if (other && other != particle && particle.transform.IsChildOf(other.transform)) return "Particle selections overlap; select only the outer particle root.";
+                const string particleBinding = "Particle bindings must be unique components on the prefab.";
+                if ((!Belongs(particle) || !selected.Add(particle)) && Issue(issues, "Automatic Return/Completion", "Particles", particleBinding)) return particleBinding;
+                const string overlap = "Particle selections overlap; select only the outer particle root.";
+                if (particle) foreach (var other in Particles) if (other && other != particle && particle.transform.IsChildOf(other.transform) && Issue(issues, "Automatic Return/Completion", "Particles", overlap)) return overlap;
             }
             selected.Clear();
-            foreach (var source in CompletionSources) if (!Belongs(source) || !(source is IPoolCompletionSource || source is IForgePoolCompletionSource) || !selected.Add(source)) return "Completion sources must be unique prefab behaviours implementing IPoolCompletionSource or IForgePoolCompletionSource.";
-            foreach (var hook in OrderedHooks) if (!Belongs(hook) || !(hook is IForgePoolLifecycle)) return "Ordered hooks must implement IForgePoolLifecycle on the selected prefab.";
-            foreach (var child in ResetTransforms) if (!Belongs(child) || child == Prefab.transform) return "Select child transforms, excluding the prefab root.";
-            foreach (var child in ResetActiveStates) if (!child || !Belongs(child.transform) || child == Prefab) return "Select child active states, excluding the prefab root.";
-            if ((Collision2D || Trigger2D) && Prefab.GetComponentsInChildren<Collider2D>(true).Length == 0) return "2D contact rules require an authored Collider2D.";
-            if ((Collision3D || Trigger3D) && Prefab.GetComponentsInChildren<Collider>(true).Length == 0) return "3D contact rules require an authored Collider.";
+            const string sourceBinding = "Completion sources must be unique prefab behaviours implementing IPoolCompletionSource or IForgePoolCompletionSource.";
+            if (Prefab && CompletionSources != null) foreach (var source in CompletionSources) if ((!Belongs(source) || !(source is IPoolCompletionSource || source is IForgePoolCompletionSource) || !selected.Add(source)) && Issue(issues, "Automatic Return/Completion", "Completion Sources", sourceBinding)) return sourceBinding;
+            const string hooks = "Ordered hooks must implement IForgePoolLifecycle on the selected prefab.";
+            if (Prefab && OrderedHooks != null) foreach (var hook in OrderedHooks) if ((!Belongs(hook) || !(hook is IForgePoolLifecycle)) && Issue(issues, "Advanced", "Ordered Hooks", hooks)) return hooks;
+            const string transforms = "Select child transforms, excluding the prefab root.";
+            if (Prefab && ResetTransforms != null) foreach (var child in ResetTransforms) if ((!Belongs(child) || child == Prefab.transform) && Issue(issues, "Reset Profile", "Reset Transforms", transforms)) return transforms;
+            const string states = "Select child active states, excluding the prefab root.";
+            if (Prefab && ResetActiveStates != null) foreach (var child in ResetActiveStates) if ((!child || !Belongs(child.transform) || child == Prefab) && Issue(issues, "Reset Profile", "Reset Active States", states)) return states;
+            const string contact2D = "2D contact rules require an authored Collider2D.";
+            if (Prefab && (Collision2D || Trigger2D) && Prefab.GetComponentsInChildren<Collider2D>(true).Length == 0 && Issue(issues, "Automatic Return/Contacts", "Collision 2D / Trigger 2D", contact2D)) return contact2D;
+            const string contact3D = "3D contact rules require an authored Collider.";
+            if (Prefab && (Collision3D || Trigger3D) && Prefab.GetComponentsInChildren<Collider>(true).Length == 0 && Issue(issues, "Automatic Return/Contacts", "Collision 3D / Trigger 3D", contact3D)) return contact3D;
             return "";
         }
-
         private bool Belongs(Component component) => component && (component.transform == Prefab.transform || component.transform.IsChildOf(Prefab.transform));
         internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0;
     }

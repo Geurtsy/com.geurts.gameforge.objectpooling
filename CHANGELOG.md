@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (candidate)
+
+- Share all applicable definition/project authoring rules with cached per-object inspectors, preserving the runtime fail-fast Validate contract.
+- Add boxed collapsible Odin and Toolkit sections with hidden finding summaries, distinct severity text/icons, scoped invalidation and cleanup.
+- Explain routine selection/draft/preview admission issues inline, keep unexpected failures on ForgeLog, and keep cancellation/status reachable outside collapsed sections.
+- Suggest Naming-compliant filenames and new scene-controller names, preserving existing authored content and identities. Requires God 0.32.0; native verification/publication remain pending.
+
 ## 0.5.0
 
 - Own the runtime pool root and scheduler in the ordinary retained bootstrap scene through God 0.31.0, independent of active content. Retain explicit isolated preview ownership and existing pool/lease APIs and authored identities.

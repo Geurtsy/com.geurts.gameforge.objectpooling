@@ -8,9 +8,9 @@ namespace Geurts.GameForge.ObjectPooling
     /// <summary>Compatibility for existing Unity AudioSource content. Owns playback and pause; the optional Audio brick owns new shared game audio.</summary>
     public sealed class ObjectPoolAudioSourceCompatibility : ObjectPoolBehaviour, IPoolCompletionSource
     {
-        [SerializeField, Required, Tooltip("Existing local source whose playback this participant exclusively owns while leased.")]
+        [SerializeField, ForgeSection("Playback"), BoxGroup("Playback/Values", false), Required, Tooltip("Existing local source whose playback this participant exclusively owns while leased.")]
         private AudioSource _source;
-        [SerializeField, Tooltip("Start the authored clip after the pool commits activation.")]
+        [SerializeField, ForgeSection("Playback"), BoxGroup("Playback/Values", false), Tooltip("Start the authored clip after the pool commits activation.")]
         private bool _playOnSpawn = true;
         private POOL_COMPLETION_STATE _state;
         private int _startFrame;

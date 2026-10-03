@@ -1,6 +1,6 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.5.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.6.0 candidate preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
@@ -28,3 +28,7 @@ Enable Object Pooling in God and enter Play from the retained bootstrap scene. T
 `Samples~/Basic Pooling` contains separate projectile, enemy and effect behaviours. `Tools~/Validation` contains the isolated fixture's source; it is not imported into consumer projects. Audio 0.5.0 owns the optional FMOD completion component, targeting FMOD Unity 2.03.14. Its real bank-backed validation source lives alongside the adapter; see the exact recorded evidence in its guide. Core AudioSource compatibility is limited to explicitly owned existing content.
 
 Read the consuming project's exact Geurts documentation entry and selected techniques before extending this package. Publication requires matching metadata, dependency-ordered releases, authoritative catalogue updates and isolated fresh-install/update checks.
+
+## Editor authoring adoption candidate
+
+The 0.6.0 source candidate uses God 0.32.0 shared cached findings and collapsible Odin/Toolkit sections. Runtime and explicit Editor authoring use the same rule functions, retaining the existing first-error Validate API. Native verification and immutable publication are pending; the current published installation remains 0.5.0. Existing assets, identifiers and chosen destinations are preserved. New suggested filenames and scene-controller names follow Naming. Full appearance/physical-input acceptance is not inferred from compilation.

@@ -15,13 +15,13 @@ using UnityEngine.SceneManagement;
 namespace Geurts.GameForge.ObjectPooling.Editor
 {
     [CustomEditor(typeof(ObjectPoolObject)), CanEditMultipleObjects]
-    public sealed class ObjectPoolObjectEditor : ForgeThemedEditor { }
+    public sealed class ObjectPoolObjectEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Definition((ObjectPoolObject)item); } }
     [CustomEditor(typeof(ObjectPoolCatalogue)), CanEditMultipleObjects]
-    public sealed class ObjectPoolCatalogueEditor : ForgeThemedEditor { }
+    public sealed class ObjectPoolCatalogueEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Catalogue((ObjectPoolCatalogue)item); } }
     [CustomEditor(typeof(ObjectPoolSceneConfiguration)), CanEditMultipleObjects]
-    public sealed class ObjectPoolSceneConfigurationEditor : ForgeThemedEditor { }
+    public sealed class ObjectPoolSceneConfigurationEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.SceneConfiguration((ObjectPoolSceneConfiguration)item); } }
     [CustomEditor(typeof(ObjectPoolAudioSourceCompatibility)), CanEditMultipleObjects]
-    public sealed class ObjectPoolAudioSourceEditor : ForgeThemedEditor { }
+    public sealed class ObjectPoolAudioSourceEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.AudioCompatibility((ObjectPoolAudioSourceCompatibility)item); } }
 
     /// <summary>Explicit project authoring operations. Opening the window never invokes these methods.</summary>
     public static class ObjectPoolAuthoring
@@ -30,18 +30,26 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         public static ObjectPoolObject Draft(ObjectPoolObject source = null)
         { var value = source ? UnityEngine.Object.Instantiate(source) : ScriptableObject.CreateInstance<ObjectPoolObject>(); value.Identifier = Guid.NewGuid().ToString("N"); value.hideFlags = HideFlags.HideAndDontSave; return value; }
 
-        /// <summary>Validates a prefab and its authored bindings without changing it.</summary>
+        /// <summary>Returns the first shared authored-content failure without changing data.</summary>
         public static string Validate(ObjectPoolObject value)
         {
-            if (!value) return "Select a definition.";
-            string error = value.Validate(); if (error.Length != 0) return error;
-            if (!PrefabUtility.IsPartOfPrefabAsset(value.Prefab)) return "The template must be a prefab asset.";
-            if (!string.IsNullOrEmpty(value.RequiredTag) && Array.IndexOf(UnityEditorInternal.InternalEditorUtility.tags, value.RequiredTag) < 0) return "The required tag does not exist in this project.";
-            foreach (string guid in AssetDatabase.FindAssets("t:ObjectPoolObject"))
-            { var other = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(AssetDatabase.GUIDToAssetPath(guid)); if (other != value && other.Identifier == value.Identifier) return "Duplicate identifier. Select Repair Identifier explicitly on the copied definition."; }
-            return "";
+            var issues = ValidateIssues(value); return issues.Count == 0 ? "" : issues[0].Message;
         }
-
+        /// <summary>All applicable runtime and project authoring rules used by inspectors and explicit creation/validation.</summary>
+        public static IReadOnlyList<ObjectPoolDefinitionIssue> ValidateIssues(ObjectPoolObject value)
+        {
+            var issues = new List<ObjectPoolDefinitionIssue>();
+            if (!value) { issues.Add(new ObjectPoolDefinitionIssue("Identity", "Definition", "Select a definition.")); return issues.AsReadOnly(); }
+            issues.AddRange(value.ValidateIssues());
+            if (value.Prefab && !PrefabUtility.IsPartOfPrefabAsset(value.Prefab)) issues.Add(new ObjectPoolDefinitionIssue("Prefab", "Prefab", "The template must be a prefab asset."));
+            if (!string.IsNullOrEmpty(value.RequiredTag) && Array.IndexOf(UnityEditorInternal.InternalEditorUtility.tags, value.RequiredTag) < 0) issues.Add(new ObjectPoolDefinitionIssue("Automatic Return/Contacts", "Required Tag", "The required tag does not exist in this project."));
+            foreach (string guid in AssetDatabase.FindAssets("t:ObjectPoolObject"))
+            {
+                var other = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (other != value && other && !string.IsNullOrWhiteSpace(value.Identifier) && other.Identifier == value.Identifier) { issues.Add(new ObjectPoolDefinitionIssue("Identity", "Identifier", "Duplicate identifier. Select Repair Identifier explicitly on the copied definition.")); break; }
+            }
+            return issues.AsReadOnly();
+        }
         /// <summary>Describes selected components and hazards; detection never silently changes return rules.</summary>
         public static string Analyze(ObjectPoolObject value)
         {
@@ -119,7 +127,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             foreach (var root in scene.GetRootGameObjects()) { configuration = root.GetComponentInChildren<ObjectPoolSceneConfiguration>(true); if (configuration) break; }
             if (!configuration)
             {
-                var owner = new GameObject("Object Pool Scene Configuration"); SceneManager.MoveGameObjectToScene(owner, scene); Undo.RegisterCreatedObjectUndo(owner, "Add Scene Pool Configuration"); configuration = Undo.AddComponent<ObjectPoolSceneConfiguration>(owner);
+                var owner = new GameObject("CTRL_ObjectPooling_SceneConfiguration"); SceneManager.MoveGameObjectToScene(owner, scene); Undo.RegisterCreatedObjectUndo(owner, "Add Scene Pool Configuration"); configuration = Undo.AddComponent<ObjectPoolSceneConfiguration>(owner);
             }
             if (definition)
             {

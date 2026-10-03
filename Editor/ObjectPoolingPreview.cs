@@ -17,13 +17,20 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private ForgePoolLease _lease;
         private int _frame;
         private bool _disposed;
+        /// <summary>Shared read-only admission checks, also used before window preview actions.</summary>
+        public static string ValidateDefinition(ObjectPoolObject definition)
+        {
+            if (Application.isPlaying) return "Preview is available outside Play Mode.";
+            string error = ObjectPoolAuthoring.Validate(definition); if (error.Length != 0) return error;
+            foreach (var component in definition.Prefab.GetComponentsInChildren<MonoBehaviour>(true))
+                if (component is IPoolLifecycle) return "This prefab has custom lifecycle/audio hooks. Use the isolated Play Mode test workflow for code with side effects.";
+            if (definition.Prefab.GetComponentsInChildren<AudioSource>(true).Length > 0) return "Audio preview requires the explicit isolated Play Mode test workflow.";
+            return "";
+        }
         /// <summary>Creates isolated preview resources only after explicit user selection.</summary>
         public ObjectPoolingPreview(ObjectPoolObject definition)
         {
-            if (Application.isPlaying) throw new InvalidOperationException("Preview is available outside Play Mode.");
-            foreach (var component in definition.Prefab.GetComponentsInChildren<MonoBehaviour>(true))
-                if (component is IPoolLifecycle) throw new InvalidOperationException("This prefab has custom lifecycle/audio hooks. Use the isolated Play Mode test workflow for code with side effects.");
-            if (definition.Prefab.GetComponentsInChildren<AudioSource>(true).Length > 0) throw new InvalidOperationException("Audio preview requires the explicit isolated Play Mode test workflow.");
+            string error = ValidateDefinition(definition); if (error.Length != 0) throw new InvalidOperationException(error);
             _scene = EditorSceneManager.NewPreviewScene(); _definition = definition;
             try { _service = new ObjectPoolingService(new ObjectPoolingSettings(), _scene); var result = _service.Register(definition); if (!result.Success) throw new InvalidOperationException(result.Message); }
             catch { _service?.Dispose(); EditorSceneManager.ClosePreviewScene(_scene); throw; }

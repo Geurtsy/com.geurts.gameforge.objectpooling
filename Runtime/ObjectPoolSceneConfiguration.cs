@@ -11,7 +11,7 @@ namespace Geurts.GameForge.ObjectPooling
     /// <summary>Explicit scene-owned definitions; missing required pooling fails readiness instead of silently revealing gameplay.</summary>
     public sealed class ObjectPoolSceneConfiguration : MonoBehaviour, IForgePoolScenePreparation
     {
-        [SerializeField, BoxGroup("Scene Pools"), Tooltip("Definitions used by this loaded scene. Repeated references share one scope and preparation producer.")]
+        [SerializeField, ForgeSection("Scene Pools"), BoxGroup("Scene Pools/Values", false), Tooltip("Definitions used by this loaded scene. Repeated references share one scope and preparation producer.")]
         private ObjectPoolObject[] _definitions = Array.Empty<ObjectPoolObject>();
         private Action _unsubscribe;
         private CancellationTokenSource _lifetime;
