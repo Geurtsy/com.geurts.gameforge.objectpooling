@@ -69,6 +69,15 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             return new ForgeAuthoringObjectResult("Pool settings draft", FORGE_AUTHORING_STATE.CHECKED,
                 error.Length == 0 ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("Settings", "Scheduler budgets / Draft defaults", error) });
         }
+        public static ForgeAuthoringObjectResult Preview(ObjectPoolObject definition)
+        {
+            if (!definition) return new ForgeAuthoringObjectResult("Preview selection", FORGE_AUTHORING_STATE.NOT_CHECKED,
+                new[] { new ForgeAuthoringFinding("Preview", "Definition", "Select a definition before starting an isolated preview.", FORGE_AUTHORING_SEVERITY.WARNING) });
+            var findings = new List<ForgeAuthoringFinding>(Definition(definition).Findings);
+            string availability = ObjectPoolingPreview.ValidateDefinition(definition);
+            if (findings.Count == 0 && availability.Length != 0) findings.Add(new ForgeAuthoringFinding("Preview", "Availability", availability, FORGE_AUTHORING_SEVERITY.WARNING));
+            return ForgeAuthoringObjectResult.Checked(definition, findings.ToArray());
+        }
         private static ForgeAuthoringObjectResult Unavailable(string name) => new ForgeAuthoringObjectResult(name, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Select an available authored object to check this scope.");
     }
 }

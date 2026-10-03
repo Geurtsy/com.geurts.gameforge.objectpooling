@@ -7,6 +7,7 @@ using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -58,7 +59,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             cancellation.Add(Action("Cancel creation draft", () => { ClearDraft(); BuildDraftPanel(); Message("Draft cancelled; no asset created."); }));
             cancellation.Add(Action("Close preview", () => { _preview?.Dispose(); _preview = null; Message("Preview closed."); })); root.Add(cancellation);
             _settings = _settings ?? Store().Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
-            _catalogue = Resources.Load<ObjectPoolCatalogue>(_settings.CatalogueResource);
+            _catalogue = _catalogue ? _catalogue : Resources.Load<ObjectPoolCatalogue>(_settings.CatalogueResource);
             var navigation = new VisualElement { name = "pooling-tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Add(navigation);
             var scroll = new ScrollView { name = "pooling-content" }; scroll.style.flexGrow = 1; root.Add(scroll);
             _activeTab = SessionState.GetString(NavigationKey, "Authoring");
@@ -168,6 +169,16 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (title == "Settings") yield return ObjectPoolingAuthoringRules.Settings(_settings);
             else if (title == "Object Pool Objects" && _selected) yield return ObjectPoolingAuthoringRules.Definition(_selected);
             else if (title == "Creation draft" && _draft) yield return ObjectPoolingAuthoringRules.Definition(_draft);
+            else if (title == "Isolated preview") yield return ObjectPoolingAuthoringRules.Preview(_selected);
+            else if (title == "Scene Pools")
+            {
+                Scene scene = SceneManager.GetActiveScene();
+                if (!scene.IsValid() || !scene.isLoaded) yield return new ForgeAuthoringObjectResult("Active scene", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Select a loaded editable scene for configuration.");
+                else foreach (var root in scene.GetRootGameObjects()) foreach (var configuration in root.GetComponentsInChildren<ObjectPoolSceneConfiguration>(true)) yield return ObjectPoolingAuthoringRules.SceneConfiguration(configuration);
+                if (_selected) yield return ObjectPoolingAuthoringRules.Definition(_selected);
+                else yield return new ForgeAuthoringObjectResult("Scene action selection", FORGE_AUTHORING_STATE.NOT_CHECKED,
+                    new[] { new ForgeAuthoringFinding("Scene Pools", "Definition", "Select a definition before adding it to the active scene configuration.", FORGE_AUTHORING_SEVERITY.WARNING) });
+            }
             else if (title.StartsWith("Object Pooling ·") && _catalogue) yield return ObjectPoolingAuthoringRules.Catalogue(_catalogue);
             else yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Informational workflow or no authored object selected. Runtime and preview checks require their explicit actions.");
         }
@@ -204,6 +215,9 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private static Label Text(string value, string style = null) { var label = new Label(value); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
         private static BrickSettingsStore Store() => new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
         private void ClearDraft() { if (_draftEditor) DestroyImmediate(_draftEditor); if (_draft) DestroyImmediate(_draft); _draft = null; _draftEditor = null; }
-        private void OnDisable() { _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
+        private void OnEnable() { EditorSceneManager.activeSceneChangedInEditMode += SceneContextChanged; EditorApplication.playModeStateChanged += PlayContextChanged; }
+        private void SceneContextChanged(Scene previous, Scene next) => InvalidateFindings();
+        private void PlayContextChanged(PlayModeStateChange state) => InvalidateFindings();
+        private void OnDisable() { EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
     }
 }

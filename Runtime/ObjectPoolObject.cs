@@ -44,7 +44,7 @@ namespace Geurts.GameForge.ObjectPooling
         public bool BlockReadiness;
         [ForgeSection("Scene Lifetime"), BoxGroup("Scene Lifetime/Values", false), LabelWidth(110), Tooltip("Scene-local scopes have separate capacities; persistent stock is shared.")]
         public POOL_LIFETIME Lifetime;
-        [ForgeSection("Scene Lifetime"), BoxGroup("Scene Lifetime/Values", false), LabelWidth(210), Tooltip("Persistent pools only: active clones live in the persistent scene from first activation.")]
+        [ForgeSection("Scene Lifetime"), BoxGroup("Scene Lifetime/Values", false), LabelWidth(210), Tooltip("Persistent pools only: active clones belong to the retained ordinary bootstrap scene from first activation.")]
         public bool KeepActiveAcrossScenes;
         [ForgeSection("Shrinking"), BoxGroup("Shrinking/Values", false), LabelWidth(210), Tooltip("Retire only inactive surplus old enough to satisfy Idle Seconds.")]
         public bool Shrink = true;

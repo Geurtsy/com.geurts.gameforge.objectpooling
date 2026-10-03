@@ -129,6 +129,23 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             finally { window.Close(); }
         }
         [Test]
+        public void PreviewScopeUsesTheSameRulesBeforeItsControlsOpen()
+        {
+            var draft = ObjectPoolAuthoring.Draft();
+            try
+            {
+                draft.Maximum = 0;
+                var result = ObjectPoolingAuthoringRules.Preview(draft);
+                Assert.That(result.Findings.Any(f => f.Section == "Capacity"), Is.True);
+                Assert.That(result.Findings.Any(f => f.Section == "Prefab"), Is.True);
+                var missing = ObjectPoolingAuthoringRules.Preview(null);
+                Assert.That(missing.State, Is.EqualTo(FORGE_AUTHORING_STATE.NOT_CHECKED));
+                Assert.That(missing.Findings[0].Severity, Is.EqualTo(FORGE_AUTHORING_SEVERITY.WARNING));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { Object.DestroyImmediate(draft); }
+        }
+        [Test]
         public void SuggestedNewFilenameUsesNamingWithoutChangingAuthoredIdentity()
         {
             var method = typeof(ObjectPoolingWindow).GetMethod("SuggestedDefinitionName", BindingFlags.Static | BindingFlags.NonPublic);
