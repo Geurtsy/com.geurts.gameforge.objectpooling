@@ -1,12 +1,12 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.6.0 candidate preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.6.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
 ## Requirements and installation
 
-Use **God 0.31.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
+Use **God 0.32.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
 
 Install God first from its immutable Git release, then install this package through Game Forge God or its released Git tag. Source checkouts are authoring workspaces only. Isolated validation also resolves Git candidates; never replace a live package with a local folder. Scene Loading 0.2.1 provides optional readiness and unload cooperation.
 
@@ -29,6 +29,6 @@ Enable Object Pooling in God and enter Play from the retained bootstrap scene. T
 
 Read the consuming project's exact Geurts documentation entry and selected techniques before extending this package. Publication requires matching metadata, dependency-ordered releases, authoritative catalogue updates and isolated fresh-install/update checks.
 
-## Editor authoring adoption candidate
+## Editor authoring
 
-The 0.6.0 source candidate uses God 0.32.0 shared cached findings, workflow tabs with inactive-tab summaries and collapsible Odin/Toolkit sections. Runtime and explicit Editor authoring use the same rule functions, retaining the existing first-error Validate API. Native verification and immutable publication are pending; the current published installation remains 0.5.0. Existing assets, identifiers and chosen destinations are preserved. New suggested filenames and scene-controller names follow Naming. Full appearance/physical-input acceptance is not inferred from compilation.
+Object Pooling 0.6.0 uses God 0.32.0 shared cached findings, workflow tabs with inactive-tab summaries and collapsible Odin/Toolkit sections. Runtime and explicit Editor authoring share the same rules and preserve the first-error Validate API. Native Editor checks passed 70/70, the God-embedded probe 9/9, and Windows Mono/IL2CPP players 34/34 each. Existing assets, identifiers and chosen destinations are preserved; only new suggested names follow Naming. See [the scoped validation and remaining acceptance](Documentation~/AuthoringValidation.md). The full appearance/physical-input matrix remains unverified. Users install updates manually.

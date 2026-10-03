@@ -27,3 +27,7 @@ An Object Pool Object is a definition asset, not a spawned instance. Each pool c
 Settings defaults: catalogue key `GeurtsGameForge/ObjectPoolCatalogue`; four preparation creations or two milliseconds per frame across all pools; shrink interval one second and two destructions per frame while eligible candidates remain; detailed logging off; creation draft capacities 10/10/100. Timing must be finite and nonnegative; scheduler budgets must be strictly positive. A single Instantiate cannot be interrupted to enforce a hard frame-time ceiling.
 
 Presets change only their displayed return/motion fields. General disables automatic lifetime/contact/completion; projectile presets enable lifetime and the appropriate collision family with layer mask Nothing; One-shot Effect proposes finite particle roots. Identity, capacity and advanced hook configuration are preserved.
+
+## Cached authoring feedback
+
+Collapsed sections retain their severity text and distinct icon. The inspector and window use all applicable shared definition/project rules before controls open; correcting values or Undo clears the affected scope. `Validate()` preserves the runtime first-error contract; `ValidateIssues()` exposes read-only section/field messages for authoring. Nothing is automatically fixed or logged for routine invalid data. See [the authoring API and validation scope](AuthoringValidation.md).

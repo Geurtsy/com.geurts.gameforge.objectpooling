@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.6.0 (candidate)
+## 0.6.0
 
 - Share all applicable definition/project authoring rules with cached per-object inspectors, preserving the runtime fail-fast Validate contract.
 - Add workflow tabs with inactive-tab summaries and boxed collapsible Odin and Toolkit sections with hidden finding summaries, distinct severity text/icons, scoped invalidation and cleanup.
 - Explain routine selection/draft/preview admission issues inline, keep unexpected failures on ForgeLog, and keep cancellation/status reachable outside collapsed sections.
-- Suggest Naming-compliant filenames and new scene-controller names, preserving existing authored content and identities. Requires God 0.32.0; native verification/publication remain pending.
+- Suggest Naming-compliant filenames and new scene-controller names, preserving existing authored content and identities. Requires God 0.32.0; native Editor 70/70, God-embedded 9/9 and Windows Mono/IL2CPP 34/34 each passed. Full rendered appearance/physical-input acceptance remains unverified; see Documentation~/AuthoringValidation.md.
 
 ## 0.5.0
 
