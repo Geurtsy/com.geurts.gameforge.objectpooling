@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Linq;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using Sirenix.OdinInspector.Editor;
@@ -29,6 +30,14 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private ForgeEditorTheme _theme;
         private Image _statusIcon;
         private ForgeAuthoringValidation _settingsValidation;
+        private readonly Dictionary<string, VisualElement> _tabContents = new Dictionary<string, VisualElement>();
+        private readonly Dictionary<string, List<ForgeAuthoringValidation>> _tabCaches = new Dictionary<string, List<ForgeAuthoringValidation>>();
+        private readonly Dictionary<string, ForgeAuthoringValidation> _tabSummaries = new Dictionary<string, ForgeAuthoringValidation>();
+        private readonly Dictionary<string, Label> _tabLabels = new Dictionary<string, Label>();
+        private readonly Dictionary<string, Image> _tabIcons = new Dictionary<string, Image>();
+        private IVisualElementScheduledItem _navigationRefresh;
+        private string _activeTab = "Authoring";
+        private const string NavigationKey = "Geurts.ObjectPooling.ActiveTab";
         private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
         private readonly List<ForgeAuthoringValidation> _validationCaches = new List<ForgeAuthoringValidation>();
 
@@ -50,14 +59,25 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             cancellation.Add(Action("Close preview", () => { _preview?.Dispose(); _preview = null; Message("Preview closed."); })); root.Add(cancellation);
             _settings = _settings ?? Store().Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
             _catalogue = Resources.Load<ObjectPoolCatalogue>(_settings.CatalogueResource);
+            var navigation = new VisualElement { name = "pooling-tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Add(navigation);
             var scroll = new ScrollView { name = "pooling-content" }; scroll.style.flexGrow = 1; root.Add(scroll);
-            var overview = Card(scroll, "Object Pooling · " + ObjectPoolingBrick.PackageVersion);
+            _activeTab = SessionState.GetString(NavigationKey, "Authoring");
+            foreach (string tab in new[] { "Authoring", "Scenes and runtime", "Preview", "Settings and help" })
+            {
+                var panel = new VisualElement { name = "pooling-tab-" + tab }; scroll.Add(panel); _tabContents.Add(tab, panel); _tabCaches.Add(tab, new List<ForgeAuthoringValidation>());
+                string selectedTab = tab;
+                var button = new Button(() => SelectTab(selectedTab)) { tooltip = "Open " + tab }; button.style.minWidth = 160; button.style.flexGrow = 1;
+                var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row;
+                var icon = new Image(); icon.style.width = icon.style.height = 20; icon.style.marginRight = 6; row.Add(icon); _tabIcons.Add(tab, icon);
+                var label = Text(tab); label.style.flexShrink = 1; row.Add(label); _tabLabels.Add(tab, label); button.Add(row); navigation.Add(button);
+            }
+            var overview = Card(_tabContents["Authoring"], "Object Pooling · " + ObjectPoolingBrick.PackageVersion);
             overview.Add(Text("Create prefab policies, configure scene ownership, and inspect safe reuse."));
 
             var catalogue = new ObjectField("Active catalogue") { objectType = typeof(ObjectPoolCatalogue), allowSceneObjects = false, value = _catalogue };
             catalogue.RegisterValueChangedCallback(change => { _catalogue = change.newValue as ObjectPoolCatalogue; InvalidateFindings(); }); overview.Add(catalogue);
             overview.Add(Action("Create catalogue…", () => { string path = EditorUtility.SaveFilePanelInProject("Create pool catalogue", "DATA_ObjectPooling_Catalogue", "asset", "Choose a project Resources folder for build inclusion."); if (path.Length == 0) return; _catalogue = ObjectPoolAuthoring.CreateCatalogue(path); catalogue.value = _catalogue; Message("Complete: catalogue created. Set its Resources key in Settings before saving."); }, () => Application.isPlaying ? "Create catalogues outside Play Mode." : null));
-            var objects = Card(scroll, "Object Pool Objects");
+            var objects = Card(_tabContents["Authoring"], "Object Pool Objects");
             var search = new ToolbarSearchField { value = _search }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshList(); }); objects.Add(search);
             objects.Add(Action("Create New", () => BeginDraft(null)));
             objects.Add(Action("Duplicate selected", () => BeginDraft(_selected), SelectionReason));
@@ -65,13 +85,13 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             objects.Add(Action("Validate selected", () => { string error = ObjectPoolAuthoring.Validate(_selected); Message(error.Length == 0 ? "Pass: definition is valid. " + ObjectPoolAuthoring.Analyze(_selected) : "Failed: " + error); }));
             objects.Add(Action("Repair selected identifier", () => { RequireSelection(); ObjectPoolAuthoring.RepairIdentifier(_selected); Message("Complete: identifier repaired. Update identifier-based callers explicitly."); }, SelectionReason));
             _list = new VisualElement(); objects.Add(_list); RefreshList();
-            _draftPanel = Card(scroll, "Creation draft"); BuildDraftPanel();
-            var scene = Card(scroll, "Scene Pools");
+            _draftPanel = Card(_tabContents["Authoring"], "Creation draft"); BuildDraftPanel();
+            var scene = Card(_tabContents["Scenes and runtime"], "Scene Pools");
             scene.Add(Text("Select a definition first. This explicitly edits the active scene, reuses its configuration, and supports Undo."));
             scene.Add(Action("Add Scene Pool Configuration", () => { RequireSelection(); Selection.activeObject = ObjectPoolAuthoring.ConfigureScene(SceneManager.GetActiveScene(), _selected); Message("Complete: active scene configuration updated. Save the scene when ready."); }, () => SelectionReason() ?? (Application.isPlaying ? "Configure scenes outside Play Mode." : !SceneManager.GetActiveScene().isLoaded ? "Select a loaded editable scene." : null)));
-            var live = Card(scroll, "Live Pools"); _live = Text(ObjectPoolingRuntime.Describe()); live.Add(_live);
+            var live = Card(_tabContents["Scenes and runtime"], "Live Pools"); _live = Text(ObjectPoolingRuntime.Describe()); live.Add(_live);
             live.Add(Text("Pending returns remain owned until the next frame. Changes apply next service/pool lifetime."));
-            var preview = Card(scroll, "Isolated preview");
+            var preview = Card(_tabContents["Preview"], "Isolated preview");
             preview.Add(Text("Preview uses a separate scene. Audio and custom hooks require isolated Play Mode tests. Opening this window creates no preview objects."));
             preview.Add(Action("Start preview", () => { _preview?.Dispose(); _preview = null; _preview = new ObjectPoolingPreview(_selected); Message("Preview ready in an isolated scene."); }, () => ObjectPoolingPreview.ValidateDefinition(_selected)));
             preview.Add(Action("Single spawn", () => PreviewResult(_preview?.Spawn()), PreviewReason));
@@ -79,12 +99,17 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             preview.Add(Action("Repeat 100 reuse cycles", () => PreviewResult(_preview?.Repeat(100)), PreviewReason));
             preview.Add(Action("Test capacity (maximum 1000)", () => PreviewResult(_preview?.Capacity()), PreviewReason));
 
-            var settings = Card(scroll, "Settings"); _settingsTree = PropertyTree.Create(_settings);
+            var settings = Card(_tabContents["Settings and help"], "Settings"); _settingsTree = PropertyTree.Create(_settings);
             settings.Add(new IMGUIContainer(() => { if (_theme == null) _theme = new ForgeEditorTheme(); using (_theme.Scope()) using (ForgeAuthoringPresentation.Scope(_settingsValidation, _theme)) { EditorGUI.BeginChangeCheck(); _settingsTree?.Draw(false); if (EditorGUI.EndChangeCheck()) InvalidateFindings(); } }));
             settings.Add(Action("Save settings", () => { string error = _settings.Validate(); if (error.Length > 0) throw new InvalidOperationException(error); Store().Save(ObjectPoolingBrick.PackageId, _settings); Message("Complete: settings saved; God's enabled state retained. Changes apply next service lifetime."); }, () => _settings.Validate()));
-            var help = Card(scroll, "Help and Examples");
+            var help = Card(_tabContents["Settings and help"], "Help and Examples");
             help.Add(Text("Create a catalogue in Assets/_Project/Settings/Resources/GeurtsGameForge and definitions in Assets/_Project/Data/ObjectPooling. Assign a prefab, choose a preset, create the asset, and add its scene configuration. Call ObjectPoolingRuntime.TrySpawn(definition, request, out lease) and TryReturn(lease). Read Documentation~ for exact examples and validation limits."));
             help.Add(Text("Audio provides Unity clips by default and an optional FMOD integration. AudioSource compatibility supports existing authored content. Without Diagnostics command policy, pooling console commands remain unavailable; code and Editor inspection still work."));
+            foreach (string tab in _tabContents.Keys)
+            {
+                string summaryTab = tab; _tabSummaries.Add(tab, new ForgeAuthoringValidation(() => _tabCaches[summaryTab].SelectMany(cache => cache.Results)));
+            }
+            SelectTab(_tabContents.ContainsKey(_activeTab) ? _activeTab : "Authoring"); UpdateNavigation();
             _refresh = root.schedule.Execute(() => { if (_live != null) _live.text = ObjectPoolingRuntime.Describe(); }).Every(250);
         }
         private void RequireSelection() { if (!_selected) throw new InvalidOperationException("Select a definition first."); }
@@ -135,6 +160,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private VisualElement Card(VisualElement parent, string title)
         {
             var cache = new ForgeAuthoringValidation(() => SectionResults(title)); _validationCaches.Add(cache); if (title == "Settings") _settingsValidation = cache;
+            string tab = _tabContents.Single(pair => pair.Value == parent).Key; _tabCaches[tab].Add(cache); cache.Invalidated += ScheduleNavigation;
             var section = new ForgeAuthoringSection(title, "", cache, true, "ObjectPooling/" + title); _sections.Add(section); parent.Add(section.Root); return section.Controls;
         }
         private IEnumerable<ForgeAuthoringObjectResult> SectionResults(string title)
@@ -145,8 +171,29 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             else if (title.StartsWith("Object Pooling ·") && _catalogue) yield return ObjectPoolingAuthoringRules.Catalogue(_catalogue);
             else yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Informational workflow or no authored object selected. Runtime and preview checks require their explicit actions.");
         }
+        private void SelectTab(string tab)
+        {
+            _activeTab = tab; SessionState.SetString(NavigationKey, tab);
+            foreach (var pair in _tabContents) pair.Value.style.display = pair.Key == tab ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (var pair in _tabLabels) pair.Value.style.unityFontStyleAndWeight = pair.Key == tab ? FontStyle.Bold : FontStyle.Normal;
+        }
+        private void ScheduleNavigation()
+        {
+            foreach (var summary in _tabSummaries.Values) summary.Invalidate();
+            if (_navigationRefresh != null) return;
+            _navigationRefresh = rootVisualElement.schedule.Execute(() => { _navigationRefresh = null; UpdateNavigation(); });
+        }
+        private void UpdateNavigation()
+        {
+            foreach (var pair in _tabSummaries)
+            {
+                var summary = pair.Value.Summary();
+                _tabLabels[pair.Key].text = pair.Key + (summary.FindingCount > 0 ? " · " + summary.SeverityLabel + " · " + summary.FindingCount : "");
+                _tabIcons[pair.Key].image = ForgeAuthoringPresentation.Icon(summary.Severity);
+            }
+        }
         private void InvalidateFindings() { foreach (var cache in _validationCaches) cache.Invalidate(); }
-        private void DisposeSections() { _settingsValidation = null; foreach (var section in _sections) section.Dispose(); _sections.Clear(); foreach (var cache in _validationCaches) cache.Dispose(); _validationCaches.Clear(); }
+        private void DisposeSections() { _navigationRefresh?.Pause(); _navigationRefresh = null; foreach (var summary in _tabSummaries.Values) summary.Dispose(); _tabSummaries.Clear(); _tabContents.Clear(); _tabCaches.Clear(); _tabLabels.Clear(); _tabIcons.Clear(); _settingsValidation = null; foreach (var section in _sections) section.Dispose(); _sections.Clear(); foreach (var cache in _validationCaches) cache.Dispose(); _validationCaches.Clear(); }
         /// <summary>Only new controlled filenames use Naming; existing assets and chosen custom destinations are preserved.</summary>
         internal static string SuggestedDefinitionName(string displayName)
         {

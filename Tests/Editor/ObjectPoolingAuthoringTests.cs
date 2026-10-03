@@ -94,10 +94,14 @@ namespace Geurts.GameForge.ObjectPooling.Tests
                 window.Show(); window.CreateGUI(); yield return null;
                 var root = window.rootVisualElement;
                 var duplicate = root.Query<Button>().ToList().Single(button => button.text == "Duplicate selected");
-                using (var submit = NavigationSubmitEvent.GetPooled()) duplicate.SendEvent(submit);
+                duplicate.Focus(); using (var submit = NavigationSubmitEvent.GetPooled()) duplicate.SendEvent(submit);
+                double clickDeadline = EditorApplication.timeSinceStartup + 5;
+                while (!root.Q<Label>("pooling-status").text.Contains("Select a definition") && EditorApplication.timeSinceStartup < clickDeadline) yield return null;
                 Assert.That(root.Q<Label>("pooling-status").text, Does.Contain("Warning").And.Contain("Select a definition"));
                 var create = root.Query<Button>().ToList().Single(button => button.text == "Create New");
-                using (var submit = NavigationSubmitEvent.GetPooled()) create.SendEvent(submit);
+                create.Focus(); using (var submit = NavigationSubmitEvent.GetPooled()) create.SendEvent(submit);
+                clickDeadline = EditorApplication.timeSinceStartup + 5;
+                while (typeof(ObjectPoolingWindow).GetField("_draft", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window) == null && EditorApplication.timeSinceStartup < clickDeadline) yield return null;
                 var foldout = root.Q<Foldout>("Creation draft"); foldout.value = false;
                 double deadline = EditorApplication.timeSinceStartup + 5;
                 while (!foldout.text.Contains("Error") && EditorApplication.timeSinceStartup < deadline) yield return null;
@@ -107,6 +111,19 @@ namespace Geurts.GameForge.ObjectPooling.Tests
                 Assert.That(JsonUtility.ToJson(draft), Is.EqualTo(before));
                 Assert.That(root.Query<Foldout>().ToList().Count, Is.GreaterThanOrEqualTo(8));
                 Assert.That(root.Query<Button>().ToList().Single(button => button.text == "Cancel creation draft").parent, Is.Not.SameAs(foldout.contentContainer));
+                var settings = (ObjectPoolingSettings)typeof(ObjectPoolingWindow).GetField("_settings", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                settings.DefaultMaximum = 0;
+                typeof(ObjectPoolingWindow).GetMethod("InvalidateFindings", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
+                var settingsButton = root.Query<Button>().ToList().Single(button => button.tooltip == "Open Settings and help");
+                var tabLabel = settingsButton.Q<Label>(); deadline = EditorApplication.timeSinceStartup + 5;
+                while (!tabLabel.text.Contains("Error") && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(tabLabel.text, Does.Contain("Error"), "The inactive Settings tab must expose its current finding.");
+                settingsButton.Focus(); using (var submit = NavigationSubmitEvent.GetPooled()) settingsButton.SendEvent(submit);
+                deadline = EditorApplication.timeSinceStartup + 5;
+                var settingsPanel = root.Q<VisualElement>("pooling-tab-Settings and help");
+                while (settingsPanel.resolvedStyle.display != DisplayStyle.Flex && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(settingsPanel.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(JsonUtility.ToJson(draft), Is.EqualTo(before));
                 LogAssert.NoUnexpectedReceived();
             }
             finally { window.Close(); }
