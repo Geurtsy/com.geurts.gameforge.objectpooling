@@ -161,7 +161,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         {
             var cache = new ForgeAuthoringValidation(() => SectionResults(title)); _validationCaches.Add(cache); if (title == "Settings") _settingsValidation = cache;
             string tab = _tabContents.Single(pair => pair.Value == parent).Key; _tabCaches[tab].Add(cache); cache.Invalidated += ScheduleNavigation;
-            var section = new ForgeAuthoringSection(title, "", cache, true, "ObjectPooling/" + title); _sections.Add(section); parent.Add(section.Root); return section.Controls;
+            var section = new ForgeAuthoringSection(title, "", cache, true, "ObjectPooling/" + title); section.Root.name = title; _sections.Add(section); parent.Add(section.Root); return section.Controls;
         }
         private IEnumerable<ForgeAuthoringObjectResult> SectionResults(string title)
         {
