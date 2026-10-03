@@ -1,12 +1,12 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.4.3 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.5.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
 ## Requirements and installation
 
-Use **God 0.24.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
+Use **God 0.31.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
 
 Install God first from its immutable Git release, then install this package through Game Forge God or its released Git tag. Source checkouts are authoring workspaces only. Isolated validation also resolves Git candidates; never replace a live package with a local folder. Scene Loading 0.2.1 provides optional readiness and unload cooperation.
 
@@ -14,7 +14,7 @@ Install God first from its immutable Git release, then install this package thro
 
 Open **Tools > Geurts Game Forge > Object Pooling**. Create a catalogue below a project Resources folder, select it, choose **Create New**, assign a prefab, review the preset and explicitly save the definition. Add the definition to its intended scene with **Add Scene Pool Configuration**. Opening the window or cancelling a draft writes nothing. The menu remains available while the runtime brick is disabled.
 
-Enable Object Pooling in God and enter Play Mode. Call `ObjectPoolingRuntime.TrySpawn(definition, request, out lease)` with an explicit owner scene; handle its structured result. Return the captured lease with `ObjectPoolingRuntime.Service.TryReturn(lease)`. Accepted returns stop gameplay access immediately; physical reuse begins at the next scheduler boundary. Never use SetActive(false) as a return operation.
+Enable Object Pooling in God and enter Play from the retained bootstrap scene. The runtime pool root and scheduler belong to that ordinary scene; active content does not own persistent stock. Existing authored IDs and prefab references remain unchanged, and isolated Editor previews retain their explicit preview-scene ownership. This candidate is under isolated validation. Call `ObjectPoolingRuntime.TrySpawn(definition, request, out lease)` with an explicit owner scene; handle its structured result. Return the captured lease with `ObjectPoolingRuntime.Service.TryReturn(lease)`. Accepted returns stop gameplay access immediately; physical reuse begins at the next scheduler boundary. Never use SetActive(false) as a return operation.
 
 - [Getting started](Documentation~/GettingStarted.md)
 - [Definition and settings reference](Documentation~/ObjectPoolObjectReference.md)

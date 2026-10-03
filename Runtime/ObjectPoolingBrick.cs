@@ -12,9 +12,10 @@ namespace Geurts.GameForge.ObjectPooling
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.3";
+        public const string PackageVersion = "0.5.0";
         private ObjectPoolingService _service;
         private ObjectPoolingRunner _runner;
+        private GameObject _owner;
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Object Pooling";
 
@@ -37,8 +38,8 @@ namespace Geurts.GameForge.ObjectPooling
             {
                 var settings = context.Settings.Load<ObjectPoolingSettings>(PackageId);
                 _service = new ObjectPoolingService(settings);
-                var owner = new GameObject("Geurts Object Pooling Scheduler");
-                Object.DontDestroyOnLoad(owner); _runner = owner.AddComponent<ObjectPoolingRunner>(); _runner.Service = _service;
+                _owner = ForgeBootstrap.CreateRuntimeHost("CTRL_ObjectPooling_Scheduler");
+                _runner = _owner.AddComponent<ObjectPoolingRunner>(); _runner.Service = _service;
                 var catalogue = Resources.Load<ObjectPoolCatalogue>(settings.CatalogueResource);
                 if (catalogue)
                 {
@@ -64,8 +65,9 @@ namespace Geurts.GameForge.ObjectPooling
         public void Stop()
         {
             _service?.Dispose(); _service = null;
-            if (_runner) { _runner.Service = null; _runner.gameObject.SetActive(false); Object.Destroy(_runner.gameObject); }
-            _runner = null;
+            if (_runner) _runner.Service = null;
+            if (_owner) { _owner.SetActive(false); Object.Destroy(_owner); }
+            _runner = null; _owner = null;
         }
     }
 }

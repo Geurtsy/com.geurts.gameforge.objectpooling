@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (candidate)
+
+- Own the runtime pool root and scheduler in the ordinary retained bootstrap scene through God 0.31.0, independent of active content. Retain explicit isolated preview ownership and existing pool/lease APIs and authored identities.
+- Track the scheduler root before component initialization so partial startup can release it. Align current prerequisite and startup guidance; native validation and publication remain pending.
+
 ## 0.4.3 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.

@@ -1,13 +1,13 @@
-# Object Pooling 0.3.0
+# Object Pooling 0.5.0
 
-Source implementation requiring God **0.20.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7; that record does not establish 6000.6.3f1 acceptance. This source does not upgrade any live project or catalogue pin.
+Source implementation requiring God **0.31.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Earlier validation used Unity 6000.3.24f1, Odin 4.0.2.4 and Quantum Console 2.6.7; that record does not establish 6000.6.3f1 acceptance. This source does not upgrade any live project or catalogue pin.
 
-1. Install God 0.20.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
+1. Install God 0.31.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
 2. Open **Tools > Geurts Game Forge > Object Pooling**. Opening the window is read-only. Create a project folder under `Assets/_Project/Settings/Resources/GeurtsGameForge`, select **Create catalogue**, and name the asset `ObjectPoolCatalogue`.
 3. Select **Create New**, assign a prefab asset, and inspect the draft. The General preset has no automatic expiry or contacts. Projectile presets still require explicit contact layers. Detection is a suggestion, not an automatic source-prefab edit.
 4. Create the definition under `Assets/_Project/Data/ObjectPooling`. Creation writes a unique asset and registers it in the selected catalogue. Cancel writes nothing. The stable identifier is assigned explicitly; duplicate identifiers require explicit repair.
 5. Select the intended loaded scene and definition, then **Add Scene Pool Configuration**. Save the scene explicitly. The action supports Undo and reuses an existing configuration.
-6. Enter Play Mode. Use the direct asset facade below. Check every result; capacity failures never silently instantiate an extra object.
+6. Enter Play from the retained bootstrap scene. Runtime pooling requires one unambiguous loaded Forge Bootstrap; content can then become active additively. Use the direct asset facade below. Check every result; capacity failures never silently instantiate an extra object.
 
 ```csharp
 using Geurts.GameForge.God;

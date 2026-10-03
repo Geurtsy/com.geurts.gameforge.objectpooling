@@ -57,11 +57,22 @@ namespace Geurts.GameForge.ObjectPooling
             _preview = previewScene.IsValid(); _previewScene = previewScene;
             if (!_preview) { _frame = Time.frameCount; _scaled = Time.timeAsDouble; _unscaled = Time.unscaledTimeAsDouble; }
             if (!Application.isPlaying && !_preview) throw new InvalidOperationException("A runtime pool requires Play Mode or an explicit isolated preview scene.");
+            if (_preview && !previewScene.isLoaded) throw new ArgumentException("An explicit preview scene must be loaded.", nameof(previewScene));
             ForgeLog.RegisterTopics("Object Pooling");
-            _root = new GameObject("Geurts Object Pooling");
-            if (_preview) SceneManager.MoveGameObjectToScene(_root, previewScene); else Object.DontDestroyOnLoad(_root);
-            var staging = new GameObject("Inactive staging"); staging.SetActive(false); staging.transform.SetParent(_root.transform, false); _staging = staging.transform;
-            SceneManager.sceneUnloaded += SceneUnloaded;
+            _root = _preview ? new GameObject("CTRL_ObjectPooling_Preview") : ForgeBootstrap.CreateRuntimeHost("CTRL_ObjectPooling_Runtime");
+            GameObject staging = null;
+            try
+            {
+                if (_preview) SceneManager.MoveGameObjectToScene(_root, previewScene);
+                staging = new GameObject("GRP_ObjectPooling_InactiveStaging"); staging.SetActive(false); staging.transform.SetParent(_root.transform, false); _staging = staging.transform;
+                SceneManager.sceneUnloaded += SceneUnloaded;
+            }
+            catch
+            {
+                if (staging && !staging.transform.parent) DestroyOwned(staging);
+                DestroyOwned(_root);
+                throw;
+            }
         }
 
         /// <summary>Registers an explicitly referenced asset, rejecting duplicate identities without rewriting either asset.</summary>
