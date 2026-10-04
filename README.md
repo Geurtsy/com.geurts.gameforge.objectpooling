@@ -1,6 +1,6 @@
 # Geurts Game Forge Object Pooling
 
-**Version:** 0.6.1 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.6.2 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
@@ -31,6 +31,8 @@ Read the consuming project's exact Geurts documentation entry and selected techn
 
 ## Editor authoring
 
-Object Pooling0.6.1 retains shared cached findings, workflow tabs and boxed collapsible authoring sections. The original0.6.0 native70/70, embedded9/9 and Windows34/34 evidence remains in [historical authoring validation](Documentation~/AuthoringValidation.md). Fresh0.6.1 native70/70, real integrated Editor34 and WindowsMonoLow/IL2CPPHigh34 checks run with God0.33.2 and Diagnostics0.9.1; the current naming record identifies exact sources. Existing assets/IDs/chosen destinations and prefab instance names are preserved. Numeric display text produces a valid PascalCase Description for new suggestions; new inactive containers use GRP_ObjectPooling_InactivePool with an owned numeric suffix. Full rendered/physical scopes remain unverified; users install manually.
+Object Pooling0.6.1 introduced shared cached findings, workflow tabs and boxed collapsible authoring sections. The original0.6.0 native70/70, embedded9/9 and Windows34/34 evidence remains in [historical authoring validation](Documentation~/AuthoringValidation.md). Fresh0.6.1 native70/70, real integrated Editor34 and WindowsMonoLow/IL2CPPHigh34 checks run with God0.33.2 and Diagnostics0.9.1; the current naming record identifies exact sources. Existing assets/IDs/chosen destinations and prefab instance names are preserved. Numeric display text produces a valid PascalCase Description for new suggestions; new inactive containers use GRP_ObjectPooling_InactivePool with an owned numeric suffix. Full rendered/physical scopes remain unverified; users install manually.
 
-New controlled creation follows the current Naming registry; existing assets, scene objects, prefab identities and displayed labels stay preserved. See [current naming and preservation acceptance](Documentation~/NamingPreservationValidation.md) for exact source, native workflow and Windows evidence. Historical authoring records retain their originally tested revisions.
+New controlled creation follows the current Naming registry; existing assets, scene objects, prefab identities and displayed labels stay preserved. See [historical0.6.1 naming acceptance](Documentation~/NamingPreservationValidation.md) for exact source, native workflow and Windows evidence. Historical authoring records retain their originally tested revisions.
+
+Object Pooling0.6.2 gives newly owned inactive roots consistent two-digit names, widening the owned collection at100 while preserving prefab/lease identities. Native71/71 and fresh Windows peer34 checks pass at God0.33.3/Diagnostics0.9.2; see [current owned naming validation](Documentation~/OwnedNamingValidation.md).

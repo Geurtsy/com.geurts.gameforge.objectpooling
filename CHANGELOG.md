@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Give newly owned generated siblings distinguishable names and consistent numeric width; preserve all authored/vendor/GUID/API/lease identities and displayed workflows.
+- Native Pooling71/Diagnostics74, consolePlay11 and fresh Windows Mono/IL2CPP peer34/console142 checks pass. See owned naming evidence for exact revisions, raw attempts and remaining rendered/physical limitations. Users install manually.
+
 ## 0.6.1
 
 - Apply the current naming structure only to newly controlled objects. Preserve all existing assets/scene names/GUIDs, public interfaces and visible workflow labels; keep historical validation evidence at its actual revisions.
