@@ -42,6 +42,7 @@ namespace Geurts.GameForge.ObjectPooling
         private readonly bool _preview;
         private readonly Scene _previewScene;
         private long _nextPool;
+        private int _poolNameWidth = 2;
         private int _cursor, _frame;
         private double _scaled, _unscaled, _nextShrink;
         private bool _stopped, _shrinking;
@@ -384,11 +385,21 @@ namespace Geurts.GameForge.ObjectPooling
             string error = definition.Validate(); if (error.Length != 0) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, error);
             if (_nextPool == long.MaxValue) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Pool identity space exhausted; restart service.");
             var snapshot = Object.Instantiate(definition); snapshot.hideFlags = HideFlags.HideAndDontSave;
-            var root = new GameObject("GRP_ObjectPooling_InactivePool" + (_nextPool + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)); root.SetActive(false);
+            long nextIdentity = _nextPool + 1;
+            int width = Math.Max(2, nextIdentity.ToString(System.Globalization.CultureInfo.InvariantCulture).Length);
+            if (width > _poolNameWidth)
+            {
+                _poolNameWidth = width;
+                foreach (var owned in _pools)
+                    if (owned.Root) owned.Root.name = InactivePoolName(owned.Id);
+            }
+            var root = new GameObject(InactivePoolName(nextIdentity)); root.SetActive(false);
             if (scope == SceneHandle.None) root.transform.SetParent(_root.transform, false); else SceneManager.MoveGameObjectToScene(root, scene);
             pool = new PoolRecord { Id = ++_nextPool, Scene = scope == SceneHandle.None ? default : scene, Definition = snapshot, Root = root.transform };
             _pools.Add(pool); _byId.Add(pool.Id, pool); _byScope.Add((id, scope), pool); return default;
         }
+
+        private string InactivePoolName(long identity) => "GRP_ObjectPooling_InactivePool" + identity.ToString("D" + _poolNameWidth, System.Globalization.CultureInfo.InvariantCulture);
 
         private ForgePoolResult Create(PoolRecord pool, out PoolSlot slot)
         {

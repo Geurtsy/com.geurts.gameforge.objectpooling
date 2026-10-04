@@ -104,10 +104,29 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.ALREADY_RETURNING));
             Assert.That(Counts().Pending, Is.EqualTo(1));
             Assert.That(_service.TrySpawn(_definition, Request(), out _).Success, Is.False);
-            Tick(); Assert.That(original.transform.parent.name, Is.EqualTo("GRP_ObjectPooling_InactivePool1"), "New inactive containers use the registry role while prefab instance names remain owned by their source.");
+            Tick(); Assert.That(original.transform.parent.name, Is.EqualTo("GRP_ObjectPooling_InactivePool01"), "New inactive containers use the registry role while prefab instance names remain owned by their source.");
             var second = Spawn(); _service.TryGetInstance(second, out var reused);
             Assert.That(reused, Is.SameAs(original)); Assert.That(second.Generation, Is.GreaterThan(first.Generation));
             Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.STALE_LEASE)); Assert.That(_service.TryGetInstance(second, out _).Success, Is.True);
+        }
+        /// <summary>Native returned instances retain their source identity while owned names widen consistently at the numeric boundary.</summary>
+        [Test] public void InactivePoolNamesWidenWithoutChangingLeasesOrPrefabInstances()
+        {
+            var first = Spawn(); _service.TryGetInstance(first, out var original); _service.TryReturn(first); Tick();
+            var parent = original.transform.parent; string originalName = original.name;
+            typeof(ObjectPoolingService).GetField("_nextPool", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(_service, 99L);
+            var second = Object.Instantiate(_definition); second.Identifier = Guid.NewGuid().ToString("N");
+            try
+            {
+                Assert.That(_service.TrySpawn(second, Request(), out var lease).Success, Is.True);
+                Assert.That(_service.TryGetInstance(lease, out var instance).Success, Is.True);
+                Assert.That(_service.TryReturn(lease).Success, Is.True); Tick();
+                Assert.That(parent.name, Is.EqualTo("GRP_ObjectPooling_InactivePool001"));
+                Assert.That(instance.transform.parent.name, Is.EqualTo("GRP_ObjectPooling_InactivePool100"));
+                Assert.That(original.name, Is.EqualTo(originalName));
+                var reused = Spawn(); Assert.That(_service.TryGetInstance(reused, out var same).Success, Is.True); Assert.That(same, Is.SameAs(original));
+            }
+            finally { Object.DestroyImmediate(second); }
         }
         /// <summary>T07: callback reentry cannot exceed the reservation cap.</summary>
         [Test] public void NestedInitialiserSpawnRespectsReservedCapacity()
