@@ -384,7 +384,7 @@ namespace Geurts.GameForge.ObjectPooling
             string error = definition.Validate(); if (error.Length != 0) return Result(FORGE_POOL_RESULT.INVALID_DEFINITION, error);
             if (_nextPool == long.MaxValue) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Pool identity space exhausted; restart service.");
             var snapshot = Object.Instantiate(definition); snapshot.hideFlags = HideFlags.HideAndDontSave;
-            var root = new GameObject("Inactive pool: " + definition.DisplayName); root.SetActive(false);
+            var root = new GameObject("GRP_ObjectPooling_InactivePool" + (_nextPool + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)); root.SetActive(false);
             if (scope == SceneHandle.None) root.transform.SetParent(_root.transform, false); else SceneManager.MoveGameObjectToScene(root, scene);
             pool = new PoolRecord { Id = ++_nextPool, Scene = scope == SceneHandle.None ? default : scene, Definition = snapshot, Root = root.transform };
             _pools.Add(pool); _byId.Add(pool.Id, pool); _byScope.Add((id, scope), pool); return default;

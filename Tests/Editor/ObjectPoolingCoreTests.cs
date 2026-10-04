@@ -104,7 +104,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.ALREADY_RETURNING));
             Assert.That(Counts().Pending, Is.EqualTo(1));
             Assert.That(_service.TrySpawn(_definition, Request(), out _).Success, Is.False);
-            Tick(); var second = Spawn(); _service.TryGetInstance(second, out var reused);
+            Tick(); Assert.That(original.transform.parent.name, Is.EqualTo("GRP_ObjectPooling_InactivePool1"), "New inactive containers use the registry role while prefab instance names remain owned by their source.");
+            var second = Spawn(); _service.TryGetInstance(second, out var reused);
             Assert.That(reused, Is.SameAs(original)); Assert.That(second.Generation, Is.GreaterThan(first.Generation));
             Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.STALE_LEASE)); Assert.That(_service.TryGetInstance(second, out _).Success, Is.True);
         }
