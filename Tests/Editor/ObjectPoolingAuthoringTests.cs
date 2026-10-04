@@ -151,6 +151,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             var method = typeof(ObjectPoolingWindow).GetMethod("SuggestedDefinitionName", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.That(method.Invoke(null, new object[] { "rocket trail" }), Is.EqualTo("DATA_ObjectPooling_RocketTrail"));
             Assert.That(method.Invoke(null, new object[] { "***" }), Is.EqualTo("DATA_ObjectPooling_Pool"));
+            Assert.That(method.Invoke(null, new object[] { "42 sparks" }), Is.EqualTo("DATA_ObjectPooling_Pool42Sparks"), "Numeric display text cannot make the generated Description begin with a digit.");
         }
     }
 }

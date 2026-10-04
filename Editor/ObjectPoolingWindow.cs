@@ -210,6 +210,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         {
             string suffix = System.Text.RegularExpressions.Regex.Replace(displayName ?? "Pool", @"[^A-Za-z0-9]+", " ");
             suffix = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(suffix.ToLowerInvariant()).Replace(" ", "");
+            if (suffix.Length > 0 && char.IsDigit(suffix[0])) suffix = "Pool" + suffix;
             return "DATA_ObjectPooling_" + (suffix.Length == 0 ? "Pool" : suffix);
         }
         private static Label Text(string value, string style = null) { var label = new Label(value); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
