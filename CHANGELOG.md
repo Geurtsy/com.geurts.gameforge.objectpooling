@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Apply the current naming structure only to newly controlled objects. Preserve all existing assets/scene names/GUIDs, public interfaces and visible workflow labels; keep historical validation evidence at its actual revisions.
+- Verified 70 native Editor checks and integrated Editor/Windows Mono/IL2CPP workflows. New inactive pool containers and numeric display-name suggestions follow Naming; existing prefab names remain intact. See the naming validation record for scope and limitations. Users install updates manually.
+
 ## 0.6.0
 
 - Share all applicable definition/project authoring rules with cached per-object inspectors, preserving the runtime fail-fast Validate contract.
