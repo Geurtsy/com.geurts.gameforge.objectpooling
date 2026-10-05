@@ -24,6 +24,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private ObjectPoolingPreview _preview;
         private Label _status, _analysis, _live;
         private VisualElement _list, _draftPanel;
+        private ObjectField _catalogueField;
         private string _search = "";
         private ObjectPoolingSettings _settings;
         private PropertyTree _settingsTree;
@@ -75,9 +76,10 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var overview = Card(_tabContents["Authoring"], "Object Pooling · " + ObjectPoolingBrick.PackageVersion);
             overview.Add(Text("Create prefab policies, configure scene ownership, and inspect safe reuse."));
 
-            var catalogue = new ObjectField("Active catalogue") { objectType = typeof(ObjectPoolCatalogue), allowSceneObjects = false, value = _catalogue };
-            catalogue.RegisterValueChangedCallback(change => { _catalogue = change.newValue as ObjectPoolCatalogue; InvalidateFindings(); }); overview.Add(catalogue);
-            overview.Add(Action("Create catalogue…", () => { string path = EditorUtility.SaveFilePanelInProject("Create pool catalogue", "DATA_ObjectPooling_Catalogue", "asset", "Choose a project Resources folder for build inclusion."); if (path.Length == 0) return; _catalogue = ObjectPoolAuthoring.CreateCatalogue(path); catalogue.value = _catalogue; Message("Complete: catalogue created. Set its Resources key in Settings before saving."); }, () => Application.isPlaying ? "Create catalogues outside Play Mode." : null));
+            _catalogueField = new ObjectField("Active catalogue") { objectType = typeof(ObjectPoolCatalogue), allowSceneObjects = false, value = _catalogue };
+            _catalogueField.RegisterValueChangedCallback(change => { _catalogue = change.newValue as ObjectPoolCatalogue; InvalidateFindings(); }); overview.Add(_catalogueField);
+            overview.Add(Text("Create a catalogue here, or let Create Object Pool Object create it for you. The brick chooses its folder and connects the runtime lookup automatically."));
+            overview.Add(Action("Create or reuse catalogue", () => { EnsureCatalogue(); SaveCatalogueResource(); Message("Complete: catalogue ready. " + AssetDatabase.GetAssetPath(_catalogue)); }, () => Application.isPlaying ? "Create catalogues outside Play Mode." : null));
             var objects = Card(_tabContents["Authoring"], "Object Pool Objects");
             var search = new ToolbarSearchField { value = _search }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshList(); }); objects.Add(search);
             objects.Add(Action("Create New", () => BeginDraft(null)));
@@ -104,8 +106,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             settings.Add(new IMGUIContainer(() => { if (_theme == null) _theme = new ForgeEditorTheme(); using (_theme.Scope()) using (ForgeAuthoringPresentation.Scope(_settingsValidation, _theme)) { EditorGUI.BeginChangeCheck(); _settingsTree?.Draw(false); if (EditorGUI.EndChangeCheck()) InvalidateFindings(); } }));
             settings.Add(Action("Save settings", () => { string error = _settings.Validate(); if (error.Length > 0) throw new InvalidOperationException(error); Store().Save(ObjectPoolingBrick.PackageId, _settings); Message("Complete: settings saved; God's enabled state retained. Changes apply next service lifetime."); }, () => _settings.Validate()));
             var help = Card(_tabContents["Settings and help"], "Help and Examples");
-            help.Add(Text("Create a catalogue in Assets/_Project/Settings/Resources/GeurtsGameForge and definitions in Assets/_Project/Data/ObjectPooling. Assign a prefab, choose a preset, create the asset, and add its scene configuration. Call ObjectPoolingRuntime.TrySpawn(definition, request, out lease) and TryReturn(lease). Read Documentation~ for exact examples and validation limits."));
-            help.Add(Text("Audio provides Unity clips by default and an optional FMOD integration. AudioSource compatibility supports existing authored content. Without Diagnostics command policy, pooling console commands remain unavailable; code and Editor inspection still work."));
+            BuildHelp(help);
             foreach (string tab in _tabContents.Keys)
             {
                 string summaryTab = tab; _tabSummaries.Add(tab, new ForgeAuthoringValidation(() => _tabCaches[summaryTab].SelectMany(cache => cache.Results)));
@@ -125,11 +126,64 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             _draftPanel.Add(new IMGUIContainer(() => { if (_draftEditor) { EditorGUI.BeginChangeCheck(); _draftEditor.OnInspectorGUI(); if (EditorGUI.EndChangeCheck()) InvalidateFindings(); } }));
             _analysis = Text(ObjectPoolAuthoring.Analyze(_draft)); _draftPanel.Add(_analysis);
             _draftPanel.Add(Action("Analyze prefab", () => _analysis.text = ObjectPoolAuthoring.Analyze(_draft)));
-            _draftPanel.Add(Action("Create Object Pool Object…", () => {
-                string path = EditorUtility.SaveFilePanelInProject("Create Object Pool Object", SuggestedDefinitionName(_draft.DisplayName), "asset", "Select a project data folder. Existing assets receive unique names."); if (path.Length == 0) return;
-                _selected = ObjectPoolAuthoring.Create(_draft, path, _catalogue); Selection.activeObject = _selected; EditorGUIUtility.PingObject(_selected); ClearDraft(); BuildDraftPanel(); RefreshList(); Message("Complete: definition created and registered. Add Scene Pool Configuration next.");
-            }, () => !_catalogue || !AssetDatabase.Contains(_catalogue) ? "Select a project-owned catalogue first." : Application.isPlaying ? "Create assets outside Play Mode." : ObjectPoolAuthoring.Validate(_draft)));
+            _draftPanel.Add(Text("Create saves this definition in the standard project data folder. A missing catalogue is created and connected automatically. Existing assets receive unique filenames."));
+            _draftPanel.Add(Action("Create Object Pool Object", () => {
+                EnsureCatalogue();
+                _selected = ObjectPoolAuthoring.CreateInStandardFolder(_draft, _catalogue); SaveCatalogueResource();
+                Selection.activeObject = _selected; EditorGUIUtility.PingObject(_selected); ClearDraft(); BuildDraftPanel(); RefreshList(); Message("Complete: definition saved and registered. Add Scene Pool Configuration next.");
+            }, () => Application.isPlaying ? "Create assets outside Play Mode." : ObjectPoolAuthoring.Validate(_draft)));
 
+        }
+        private void EnsureCatalogue()
+        {
+            if (!_catalogue)
+            {
+                string key = _settings.CatalogueResource;
+                // Preserve the legacy runtime default; only an explicit creation action selects the new authored name.
+                if (key == new ObjectPoolingSettings().CatalogueResource) key = ObjectPoolAuthoring.AuthoringCatalogueResource;
+                _catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(key);
+            }
+            _catalogueField?.SetValueWithoutNotify(_catalogue);
+        }
+        private void SaveCatalogueResource()
+        {
+            string key = ObjectPoolAuthoring.ResourceKey(AssetDatabase.GetAssetPath(_catalogue));
+            if (string.IsNullOrEmpty(key)) return; // Existing direct-reference catalogues outside Resources remain supported.
+            var store = Store(); var saved = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
+            saved.CatalogueResource = key; store.Save(ObjectPoolingBrick.PackageId, saved); _settings.CatalogueResource = key;
+        }
+        private static void BuildHelp(VisualElement help)
+        {
+            help.name = "pooling-help-content";
+            HelpBlock(help, "Get started",
+                "1. In Authoring, choose Create New and assign a prefab asset.",
+                "2. Choose a preset, apply it to the draft, and review its settings. Projectile presets still need contact layers.",
+                "3. Choose Create Object Pool Object. The brick saves the definition, creates or reuses a catalogue, and connects its runtime lookup for you.",
+                "4. Select the intended loaded scene and choose Add Scene Pool Configuration. Save the scene when ready.");
+            HelpBlock(help, "Saving is automatic",
+                "You do not need to choose a save location or create folders. Definitions are saved in the standard project data folder; catalogues are saved with project settings.",
+                "Existing assets stay in place. New definitions get unique filenames. Opening this window and cancelling a draft create nothing.");
+            HelpBlock(help, "Spawn and return from code",
+                "Enter Play from the retained bootstrap scene. Spawn using a definition and an explicit owner scene:",
+                "ObjectPoolingRuntime.TrySpawn(definition, request, out lease)",
+                "Check the result, keep the returned lease, and return that exact lease when finished:",
+                "ObjectPoolingRuntime.TryReturn(lease)",
+                "Return stops gameplay access immediately. The object becomes available for reuse from the next frame. Do not use SetActive(false) to return it.");
+            HelpBlock(help, "Optional integrations",
+                "Audio supports Unity clips by default, with FMOD as an optional integration. AudioSource compatibility supports existing authored content.",
+                "Pooling console commands need Diagnostics command policy. Code access and Editor inspection are still available without it.");
+            var examples = new Button(() => Application.OpenURL("https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/Documentation~/GettingStarted.md")) { text = "Open getting started and code examples" };
+            examples.AddToClassList("forge-primary"); help.Add(examples);
+        }
+        private static void HelpBlock(VisualElement parent, string title, params string[] paragraphs)
+        {
+            var block = new VisualElement(); block.AddToClassList("forge-card");
+            var heading = Text(title, "forge-title"); heading.style.fontSize = 18; block.Add(heading);
+            foreach (string paragraph in paragraphs)
+            {
+                var body = Text(paragraph); body.style.fontSize = 14; body.style.marginTop = 6; body.style.marginBottom = 8; block.Add(body);
+            }
+            parent.Add(block);
         }
         private void RefreshList()
         {

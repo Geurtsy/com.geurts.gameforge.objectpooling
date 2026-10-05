@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using Sirenix.OdinInspector.Editor;
@@ -26,6 +27,65 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     /// <summary>Explicit project authoring operations. Opening the window never invokes these methods.</summary>
     public static class ObjectPoolAuthoring
     {
+        /// <summary>Project-owned location for definitions created by the brick's automatic authoring workflow.</summary>
+        public const string DefinitionFolder = "Assets/_Project/Data/Definitions/ObjectPooling";
+        /// <summary>Resources key used for a newly authored catalogue; existing configured keys remain supported.</summary>
+        public const string AuthoringCatalogueResource = "GeurtsGameForge/DATA_ObjectPooling_Catalogue";
+
+        /// <summary>Creates a uniquely named definition in the standard data folder and registers it with Undo.</summary>
+        /// <param name="draft">A valid in-memory creation draft.</param>
+        /// <param name="catalogue">The project-owned catalogue receiving the definition.</param>
+        /// <returns>The new saved definition. Existing definitions and folder metadata are preserved.</returns>
+        public static ObjectPoolObject CreateInStandardFolder(ObjectPoolObject draft, ObjectPoolCatalogue catalogue)
+        {
+            if (Application.isPlaying) throw new InvalidOperationException("Create assets outside Play Mode.");
+            string error = Validate(draft); if (error.Length != 0) throw new InvalidOperationException(error);
+            if (!catalogue || !AssetDatabase.Contains(catalogue)) throw new InvalidOperationException("Select a project-owned catalogue first.");
+            ValidateDestination(AssetDatabase.GetAssetPath(catalogue));
+            EnsureAssetFolder(DefinitionFolder);
+            string stem = DefinitionFolder + "/" + ObjectPoolingWindow.SuggestedDefinitionName(draft.DisplayName);
+            string path = stem + ".asset";
+            for (int suffix = 1; File.Exists(ProjectPath(path)) || File.Exists(ProjectPath(path) + ".meta") || Directory.Exists(ProjectPath(path)); suffix++)
+                path = stem + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".asset";
+            return Create(draft, path, catalogue);
+        }
+
+        /// <summary>Reuses the unique catalogue at a Resources key, or explicitly creates it in the standard settings folder.</summary>
+        /// <param name="resourceKey">A relative Resources key without an extension.</param>
+        /// <returns>The project-owned catalogue. Ambiguous keys, occupied destinations and unsafe paths fail without overwriting content.</returns>
+        public static ObjectPoolCatalogue GetOrCreateCatalogue(string resourceKey = AuthoringCatalogueResource)
+        {
+            if (Application.isPlaying) throw new InvalidOperationException("Create catalogues outside Play Mode.");
+            ValidateResourceKey(resourceKey);
+            ObjectPoolCatalogue existing = null;
+            foreach (string path in AssetDatabase.GetAllAssetPaths())
+            {
+                if (AssetDatabase.IsValidFolder(path) || ResourceKey(path) != resourceKey) continue;
+                var catalogue = AssetDatabase.LoadAssetAtPath<ObjectPoolCatalogue>(path);
+                if (!catalogue) throw new InvalidOperationException("The catalogue Resources key is occupied by another asset: " + path);
+                if (existing) throw new InvalidOperationException("The catalogue Resources key is ambiguous. Keep one catalogue at " + resourceKey + ".");
+                ValidateDestination(path); existing = catalogue;
+            }
+            if (existing) return existing;
+            string destination = "Assets/_Project/Settings/Resources/" + resourceKey + ".asset";
+            ValidateAssetPath(destination);
+            if (File.Exists(ProjectPath(destination)) || File.Exists(ProjectPath(destination) + ".meta") || Directory.Exists(ProjectPath(destination)))
+                throw new InvalidOperationException("The catalogue destination is occupied: " + destination + ". Existing content was preserved.");
+            EnsureAssetFolder(Path.GetDirectoryName(destination).Replace('\\', '/'));
+            return CreateCatalogue(destination);
+        }
+
+        /// <summary>Returns an asset's exact Resources key, or an empty string when it is outside Resources.</summary>
+        /// <param name="assetPath">Unity asset path including its extension.</param>
+        /// <returns>The extensionless Resources key.</returns>
+        public static string ResourceKey(string assetPath)
+        {
+            int marker = assetPath?.LastIndexOf("/Resources/", StringComparison.Ordinal) ?? -1;
+            if (marker < 0) return "";
+            string key = assetPath.Substring(marker + 11);
+            return key.Substring(0, key.Length - Path.GetExtension(key).Length);
+        }
+
         /// <summary>Creates an in-memory draft with a new stable identity. Nothing is written until Create is selected.</summary>
         public static ObjectPoolObject Draft(ObjectPoolObject source = null)
         { var value = source ? UnityEngine.Object.Instantiate(source) : ScriptableObject.CreateInstance<ObjectPoolObject>(); value.Identifier = Guid.NewGuid().ToString("N"); value.hideFlags = HideFlags.HideAndDontSave; return value; }
@@ -95,6 +155,9 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (!catalogue || !AssetDatabase.Contains(catalogue)) throw new InvalidOperationException("Select a project-owned catalogue first.");
             ValidateDestination(AssetDatabase.GetAssetPath(catalogue)); ValidateDestination(desiredPath);
             string path = AssetDatabase.GenerateUniqueAssetPath(desiredPath);
+            ValidateDestination(path);
+            if (File.Exists(ProjectPath(path)) || File.Exists(ProjectPath(path) + ".meta") || Directory.Exists(ProjectPath(path)))
+                throw new InvalidOperationException("The definition destination is occupied: " + path + ". Existing content was preserved.");
             var created = UnityEngine.Object.Instantiate(draft); created.hideFlags = HideFlags.None; created.name = Path.GetFileNameWithoutExtension(path);
             int group = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Create Object Pool Object");
             try
@@ -102,7 +165,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 AssetDatabase.CreateAsset(created, path); Undo.RegisterCreatedObjectUndo(created, "Create Object Pool Object");
                 Undo.RecordObject(catalogue, "Register Object Pool Object");
                 var definitions = new List<ObjectPoolObject>(catalogue.Definitions ?? Array.Empty<ObjectPoolObject>()) { created };
-                catalogue.Definitions = definitions.ToArray(); EditorUtility.SetDirty(catalogue); AssetDatabase.SaveAssets(); Undo.CollapseUndoOperations(group); return created;
+                catalogue.Definitions = definitions.ToArray(); EditorUtility.SetDirty(catalogue); AssetDatabase.SaveAssetIfDirty(created); AssetDatabase.SaveAssetIfDirty(catalogue); Undo.CollapseUndoOperations(group); return created;
             }
             catch (Exception exception) { throw new InvalidOperationException("Creation did not finish. Inspect the selected asset path and catalogue before retrying; existing assets were not overwritten.", exception); }
         }
@@ -110,9 +173,10 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <summary>Creates only the explicitly chosen catalogue destination; existing assets receive a unique path.</summary>
         public static ObjectPoolCatalogue CreateCatalogue(string desiredPath)
         {
+            if (Application.isPlaying) throw new InvalidOperationException("Create catalogues outside Play Mode.");
             ValidateDestination(desiredPath);
             var value = ScriptableObject.CreateInstance<ObjectPoolCatalogue>();
-            AssetDatabase.CreateAsset(value, AssetDatabase.GenerateUniqueAssetPath(desiredPath)); Undo.RegisterCreatedObjectUndo(value, "Create pool catalogue"); AssetDatabase.SaveAssets(); return value;
+            AssetDatabase.CreateAsset(value, AssetDatabase.GenerateUniqueAssetPath(desiredPath)); Undo.RegisterCreatedObjectUndo(value, "Create pool catalogue"); AssetDatabase.SaveAssetIfDirty(value); return value;
         }
 
         /// <summary>Repairs only the selected definition's identity, with Undo.</summary>
@@ -140,12 +204,55 @@ namespace Geurts.GameForge.ObjectPooling.Editor
 
         private static void ValidateDestination(string path)
         {
-            if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || Path.GetExtension(path) != ".asset" || path.Contains("..")) throw new InvalidOperationException("Choose an .asset destination below Assets.");
-            string full = Path.GetFullPath(path); string assets = Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar;
+            if (Path.GetExtension(path) != ".asset") throw new InvalidOperationException("Choose an .asset destination below Assets.");
+            ValidateAssetPath(path);
+            if (!AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("The asset's parent folder is unavailable.");
+        }
+
+        private static string ProjectPath(string path) => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Application.dataPath), path));
+
+        private static void ValidateAssetPath(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => part.Length == 0 || part == "." || part == ".."))
+                throw new InvalidOperationException("Use a contained Unity asset path below Assets.");
+            string full = ProjectPath(path); string assets = Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar;
             if (!full.StartsWith(assets, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Destination escapes Assets.");
-            for (var directory = new DirectoryInfo(Path.GetDirectoryName(full)); directory != null; directory = directory.Parent)
+            if (File.Exists(full) && (File.GetAttributes(full) & FileAttributes.ReparsePoint) != 0) throw new IOException("Destination contains a junction or symbolic link.");
+            for (var directory = new DirectoryInfo(full); directory != null; directory = directory.Parent)
                 if (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Destination contains a junction or symbolic link.");
-            if (!AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("Create/select the intended project folder in the save dialog first.");
+        }
+
+        private static void ValidateResourceKey(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Contains("\\") || key.Split('/').Any(part => part.Length == 0 || part == "." || part == ".." || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.EndsWith(".") || part.EndsWith(" ")) || Path.HasExtension(key))
+                throw new InvalidOperationException("Use a relative catalogue Resources key without an extension or traversal.");
+        }
+
+        // Create only parents needed by this explicit asset action; no general project-folder setup or relocation.
+        private static void EnsureAssetFolder(string folder)
+        {
+            ValidateAssetPath(folder);
+            string parent = "Assets";
+            foreach (string segment in folder.Substring(7).Split('/'))
+            {
+                string child = parent + "/" + segment;
+                ValidateAssetPath(child);
+                string full = ProjectPath(child);
+                if (AssetDatabase.IsValidFolder(child))
+                {
+                    if (AssetDatabase.GUIDToAssetPath(AssetDatabase.AssetPathToGUID(child)) != child)
+                        throw new InvalidOperationException("Folder spelling conflicts with " + child + ". Existing content was preserved.");
+                }
+                else
+                {
+                    if (File.Exists(full) || Directory.Exists(full) || File.Exists(full + ".meta"))
+                        throw new InvalidOperationException("Folder destination is occupied or not imported: " + child + ". Existing content was preserved.");
+                    string guid = AssetDatabase.CreateFolder(parent, segment);
+                    if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != child)
+                        throw new InvalidOperationException("Could not create the exact project folder: " + child + ".");
+                }
+                parent = child;
+            }
         }
     }
 

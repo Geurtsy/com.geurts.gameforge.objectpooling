@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Split Help and Examples into padded sections with 18-point headings, 14-point wrapped body text, separate steps and a direct examples link.
+- Save new definitions and catalogues in standard project folders without location dialogs. Reuse existing catalogues, connect runtime lookup automatically, preserve other settings and asset GUIDs, and keep opening/cancelling read-only.
+- Retain explicit authoring APIs, scene configuration, Undo, optional peers and the shared God theme. Reject ambiguous keys, occupied destinations and unsafe paths without overwriting existing content.
+
 ## 0.6.2
 
 - Give newly owned generated siblings distinguishable names and consistent numeric width; preserve all authored/vendor/GUID/API/lease identities and displayed workflows.

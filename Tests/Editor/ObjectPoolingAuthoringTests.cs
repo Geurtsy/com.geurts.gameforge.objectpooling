@@ -1,6 +1,8 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
@@ -152,6 +154,180 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(method.Invoke(null, new object[] { "rocket trail" }), Is.EqualTo("DATA_ObjectPooling_RocketTrail"));
             Assert.That(method.Invoke(null, new object[] { "***" }), Is.EqualTo("DATA_ObjectPooling_Pool"));
             Assert.That(method.Invoke(null, new object[] { "42 sparks" }), Is.EqualTo("DATA_ObjectPooling_Pool42Sparks"), "Numeric display text cannot make the generated Description begin with a digit.");
+        }
+    }
+
+    public sealed class ObjectPoolingAutomaticAuthoringTests
+    {
+        private string _key, _catalogueFolder, _fixtureFolder;
+        private ObjectPoolObject _draft;
+        private readonly List<string> _createdAssets = new List<string>();
+        private readonly List<string> _missingFolders = new List<string>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            string token = Guid.NewGuid().ToString("N");
+            _key = "GeurtsGameForge/PoolingAuto" + token + "/DATA_ObjectPooling_Catalogue";
+            _catalogueFolder = "Assets/_Project/Settings/Resources/GeurtsGameForge/PoolingAuto" + token;
+            _fixtureFolder = "Assets/PoolingAuto" + token;
+            AssetDatabase.CreateFolder("Assets", Path.GetFileName(_fixtureFolder));
+            foreach (string folder in new[] { ObjectPoolAuthoring.DefinitionFolder, "Assets/_Project/Settings/Resources/GeurtsGameForge" })
+            {
+                string current = "Assets";
+                foreach (string segment in folder.Substring(7).Split('/'))
+                {
+                    current += "/" + segment;
+                    if (!AssetDatabase.IsValidFolder(current) && !_missingFolders.Contains(current)) _missingFolders.Add(current);
+                }
+            }
+            var root = new GameObject("PRFB_ObjectPooling_AutoTest");
+            try
+            {
+                var prefab = PrefabUtility.SaveAsPrefabAsset(root, _fixtureFolder + "/PRFB_ObjectPooling_AutoTest.prefab");
+                _draft = ObjectPoolAuthoring.Draft(); _draft.Prefab = prefab; _draft.DisplayName = "Automatic " + token;
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_draft) Object.DestroyImmediate(_draft);
+            foreach (string path in _createdAssets) AssetDatabase.DeleteAsset(path);
+            _createdAssets.Clear();
+            AssetDatabase.DeleteAsset(_catalogueFolder); AssetDatabase.DeleteAsset(_fixtureFolder);
+            // Remove only test-created parents that remain empty; never delete pre-existing folders or other assets.
+            foreach (string path in _missingFolders.OrderByDescending(path => path.Length))
+                if (AssetDatabase.IsValidFolder(path) && Directory.GetFileSystemEntries(path).Length == 0) AssetDatabase.DeleteAsset(path);
+            _missingFolders.Clear();
+        }
+
+        [Test]
+        public void AutomaticSavingCreatesParentsReusesCatalogueAndPreservesGuids()
+        {
+            var catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(_key);
+            string path = AssetDatabase.GetAssetPath(catalogue), guid = AssetDatabase.AssetPathToGUID(path);
+            string folderGuid = AssetDatabase.AssetPathToGUID(_catalogueFolder);
+            byte[] meta = File.ReadAllBytes(path + ".meta");
+            Assert.That(path, Is.EqualTo("Assets/_Project/Settings/Resources/" + _key + ".asset"));
+            Assert.That(ObjectPoolAuthoring.GetOrCreateCatalogue(_key), Is.SameAs(catalogue));
+            Assert.That(AssetDatabase.AssetPathToGUID(path), Is.EqualTo(guid));
+            Assert.That(AssetDatabase.AssetPathToGUID(_catalogueFolder), Is.EqualTo(folderGuid));
+            Assert.That(File.ReadAllBytes(path + ".meta"), Is.EqualTo(meta));
+            Assert.That(Resources.Load<ObjectPoolCatalogue>(_key), Is.SameAs(catalogue));
+        }
+
+        [Test]
+        public void AutomaticDefinitionsUseUniquePathsPreservePrefabAndUndoRegistration()
+        {
+            var catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(_key);
+            byte[] prefab = File.ReadAllBytes(AssetDatabase.GetAssetPath(_draft.Prefab));
+            var first = ObjectPoolAuthoring.CreateInStandardFolder(_draft, catalogue);
+            _createdAssets.Add(AssetDatabase.GetAssetPath(first));
+            string guid = AssetDatabase.AssetPathToGUID(_createdAssets[0]);
+            byte[] bytes = File.ReadAllBytes(_createdAssets[0]);
+            var duplicate = ObjectPoolAuthoring.Draft(first);
+            try
+            {
+                Undo.IncrementCurrentGroup();
+                var second = ObjectPoolAuthoring.CreateInStandardFolder(duplicate, catalogue);
+                _createdAssets.Add(AssetDatabase.GetAssetPath(second));
+                Assert.That(_createdAssets[0], Does.StartWith(ObjectPoolAuthoring.DefinitionFolder + "/DATA_ObjectPooling_"));
+                Assert.That(_createdAssets[1], Is.Not.EqualTo(_createdAssets[0]));
+                Assert.That(second.Identifier, Is.Not.EqualTo(first.Identifier));
+                Assert.That(catalogue.Definitions, Is.EqualTo(new[] { first, second }));
+                Assert.That(AssetDatabase.AssetPathToGUID(_createdAssets[0]), Is.EqualTo(guid));
+                Assert.That(File.ReadAllBytes(_createdAssets[0]), Is.EqualTo(bytes));
+                Assert.That(File.ReadAllBytes(AssetDatabase.GetAssetPath(_draft.Prefab)), Is.EqualTo(prefab));
+                Undo.FlushUndoRecordObjects(); Undo.PerformUndo();
+                Assert.That(catalogue.Definitions, Is.EqualTo(new[] { first }));
+            }
+            finally { Object.DestroyImmediate(duplicate); }
+        }
+
+        [Test]
+        public void ExistingCatalogueOutsideStandardFolderIsReusedWithoutRelocation()
+        {
+            AssetDatabase.CreateFolder(_fixtureFolder, "Resources");
+            AssetDatabase.CreateFolder(_fixtureFolder + "/Resources", "GeurtsGameForge");
+            AssetDatabase.CreateFolder(_fixtureFolder + "/Resources/GeurtsGameForge", Path.GetFileName(_catalogueFolder));
+            string path = _fixtureFolder + "/Resources/" + _key + ".asset";
+            var catalogue = ObjectPoolAuthoring.CreateCatalogue(path); string guid = AssetDatabase.AssetPathToGUID(path);
+            Assert.That(ObjectPoolAuthoring.GetOrCreateCatalogue(_key), Is.SameAs(catalogue));
+            Assert.That(AssetDatabase.GetAssetPath(catalogue), Is.EqualTo(path));
+            Assert.That(AssetDatabase.AssetPathToGUID(path), Is.EqualTo(guid));
+            Assert.That(AssetDatabase.IsValidFolder(_catalogueFolder), Is.False);
+        }
+
+        [Test]
+        public void WrongTypeAndAmbiguousResourcesKeysPreserveExistingAssets()
+        {
+            var catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(_key);
+            string path = AssetDatabase.GetAssetPath(catalogue);
+            AssetDatabase.CreateFolder(_fixtureFolder, "Resources");
+            AssetDatabase.CreateFolder(_fixtureFolder + "/Resources", "GeurtsGameForge");
+            AssetDatabase.CreateFolder(_fixtureFolder + "/Resources/GeurtsGameForge", Path.GetFileName(_catalogueFolder));
+            string other = _fixtureFolder + "/Resources/" + _key + ".asset";
+            ObjectPoolAuthoring.CreateCatalogue(other);
+            Assert.Throws<InvalidOperationException>(() => ObjectPoolAuthoring.GetOrCreateCatalogue(_key));
+            AssetDatabase.DeleteAsset(other);
+            AssetDatabase.DeleteAsset(path);
+            var wrong = ScriptableObject.CreateInstance<ObjectPoolObject>(); AssetDatabase.CreateAsset(wrong, path);
+            byte[] asset = File.ReadAllBytes(path), meta = File.ReadAllBytes(path + ".meta");
+            Assert.Throws<InvalidOperationException>(() => ObjectPoolAuthoring.GetOrCreateCatalogue(_key));
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(asset)); Assert.That(File.ReadAllBytes(path + ".meta"), Is.EqualTo(meta));
+        }
+
+        [TestCase("../Escaped")]
+        [TestCase("/Absolute")]
+        [TestCase("Folder\\Catalogue")]
+        [TestCase("Folder//Catalogue")]
+        [TestCase("Folder/Catalogue.asset")]
+        [TestCase("Folder/../Catalogue")]
+        [TestCase("Folder/Catalogue ")]
+        [TestCase("C:/Catalogue")]
+        public void InvalidResourcesKeysFailBeforeCreatingFolders(string key)
+        {
+            string[] before = AssetDatabase.GetAllAssetPaths();
+            Assert.Throws<InvalidOperationException>(() => ObjectPoolAuthoring.GetOrCreateCatalogue(key));
+            Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(before));
+        }
+
+        [UnityTest]
+        public IEnumerator HelpHasLargerWrappedTextAtNormalAndNarrowSizesWithoutAuthoringOnOpen()
+        {
+            string[] before = AssetDatabase.GetAllAssetPaths();
+            var window = ScriptableObject.CreateInstance<ObjectPoolingWindow>();
+            try
+            {
+                window.Show(); window.CreateGUI();
+                typeof(ObjectPoolingWindow).GetMethod("SelectTab", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { "Settings and help" });
+                window.rootVisualElement.Q<Foldout>("Help and Examples").value = true;
+                foreach (float width in new[] { 1000f, 360f })
+                {
+                    window.position = new Rect(0, 0, width, 760); yield return null; yield return null;
+                    var help = window.rootVisualElement.Q<VisualElement>("pooling-help-content");
+                    var blocks = help.Children().Where(item => item.ClassListContains("forge-card")).ToArray();
+                    Assert.That(blocks.Length, Is.EqualTo(4));
+                    foreach (var block in blocks)
+                    {
+                        var labels = block.Query<Label>().ToList();
+                        Assert.That(labels[0].resolvedStyle.fontSize, Is.GreaterThanOrEqualTo(18));
+                        foreach (var body in labels.Skip(1))
+                        {
+                            Assert.That(body.resolvedStyle.fontSize, Is.GreaterThanOrEqualTo(14));
+                            Assert.That(body.resolvedStyle.whiteSpace, Is.EqualTo(WhiteSpace.Normal));
+                            Assert.That(body.worldBound.xMax, Is.LessThanOrEqualTo(help.worldBound.xMax + 1));
+                            Assert.That(body.resolvedStyle.marginBottom, Is.GreaterThanOrEqualTo(8));
+                        }
+                    }
+                }
+                Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(before));
+                Assert.That(window.rootVisualElement.Query<Button>().ToList().Any(button => button.text.Contains("Create catalogue…")), Is.False);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { window.Close(); }
         }
     }
 }
