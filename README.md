@@ -37,4 +37,4 @@ New controlled creation follows the current Naming registry; existing assets, sc
 
 Object Pooling0.6.2 gives newly owned inactive roots consistent two-digit names, widening the owned collection at100 while preserving prefab/lease identities. Native71/71 and fresh Windows peer34 checks pass at God0.33.3/Diagnostics0.9.2; see [historical owned naming validation](Documentation~/OwnedNamingValidation.md).
 
-Object Pooling 0.7.0 adds automatic authoring folders and catalogue lookup, plus larger, spaced help sections and a direct examples link. Existing explicit-path authoring APIs remain supported. See [automatic authoring validation](Documentation~/AutomaticAuthoringValidation.md) for the tested Git candidate and remaining visual checks.
+Object Pooling 0.7.0 adds automatic authoring folders and catalogue lookup, plus larger, spaced help sections and a direct examples link. Existing explicit-path authoring APIs remain supported. Version 0.7.1 completes the affected method documentation; see [current automatic authoring validation](Documentation~/AutomaticAuthoringPatchValidation.md) for the tested Git source and remaining visual checks.

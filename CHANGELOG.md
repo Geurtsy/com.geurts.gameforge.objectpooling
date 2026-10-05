@@ -3,6 +3,7 @@
 ## 0.7.1
 
 - Complete the required XML documentation for the affected authoring APIs and Editor test entry points. Retain the automatic asset placement and readable help introduced in 0.7.0.
+- Unity 6000.6.3f1 passes 86/86 Editor checks with God 0.33.4 from immutable Git sources. See the patch validation record for exact revisions and remaining visual acceptance.
 
 ## 0.7.0
 

@@ -1,0 +1,7 @@
+# Automatic authoring documentation completion — Object Pooling 0.7.1
+
+Windows Unity 6000.6.3f1 passes **86/86 Editor checks**, with no failures or skips, against immutable Git source `14b7ef70b23fb56b1606b47d3e132098cfc1403c` and God 0.33.4 at `2eb07418e2e88ff33859e0169a96727acced557d`. Unity Test Framework 1.8.0, licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 remain the fixture baseline. The complete results and log are `C:/gf/ph7/Evidence/EditorTests071.xml` and `Editor071.log`; Unity reports test completion with exit code 0 and no C# warnings/errors.
+
+The patch completes XML documentation for the affected public authoring and test methods, and advances package/runtime/guide metadata. Automatic saving and the larger spaced help retain the behavior introduced in 0.7.0. The checks still exercise actual Create callbacks, catalogue lookup/settings preservation, missing folders, unique filenames, asset/prefab/GUID preservation, Undo, failed admission, read-only opening/cancellation and native help layout at 1000/360-point widths.
+
+Final publication adds only this record and guide links to the tested code. Runtime, Editor, Tests and package manifest trees match the tested source. [The 0.7.0 validation record](AutomaticAuthoringValidation.md) retains its exact historical candidates and API contract. Full rendered pixels, actual docking, both host skins, high DPI and physical input remain unverified. No live consumer or desktop state was changed; installation remains manual.
