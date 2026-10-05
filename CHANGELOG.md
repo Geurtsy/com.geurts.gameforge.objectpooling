@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Complete the required XML documentation for the affected authoring APIs and Editor test entry points. Retain the automatic asset placement and readable help introduced in 0.7.0.
+
 ## 0.7.0
 
 - Split Help and Examples into padded sections with 18-point headings, 14-point wrapped body text, separate steps and a direct examples link.

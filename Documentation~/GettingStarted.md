@@ -1,4 +1,4 @@
-# Object Pooling 0.7.0
+# Object Pooling 0.7.1
 
 Source implementation requiring God **0.32.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Current automatic-authoring validation passes 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
 

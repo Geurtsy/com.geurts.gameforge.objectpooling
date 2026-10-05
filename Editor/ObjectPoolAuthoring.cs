@@ -148,6 +148,10 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         }
 
         /// <summary>Creates a unique project asset and explicitly registers it in the selected catalogue.</summary>
+        /// <param name="draft">Validated creation draft, cloned without modifying the source.</param>
+        /// <param name="desiredPath">Preferred .asset path beneath an existing project folder.</param>
+        /// <param name="catalogue">Project-owned catalogue receiving the saved definition with Undo.</param>
+        /// <returns>The uniquely named saved definition.</returns>
         public static ObjectPoolObject Create(ObjectPoolObject draft, string desiredPath, ObjectPoolCatalogue catalogue)
         {
             if (Application.isPlaying) throw new InvalidOperationException("Create assets outside Play Mode.");
@@ -171,6 +175,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         }
 
         /// <summary>Creates only the explicitly chosen catalogue destination; existing assets receive a unique path.</summary>
+        /// <param name="desiredPath">Preferred .asset path beneath an existing project folder.</param>
+        /// <returns>The saved catalogue; existing content is preserved.</returns>
         public static ObjectPoolCatalogue CreateCatalogue(string desiredPath)
         {
             if (Application.isPlaying) throw new InvalidOperationException("Create catalogues outside Play Mode.");

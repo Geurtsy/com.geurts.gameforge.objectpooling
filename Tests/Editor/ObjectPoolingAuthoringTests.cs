@@ -18,6 +18,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
 {
     public sealed class ObjectPoolingAuthoringTests
     {
+        /// <summary>Verifies independent hidden rules run even when another section is invalid.</summary>
         [Test]
         public void IndependentHiddenRulesRunEvenWhenAnotherSectionIsInvalid()
         {
@@ -41,6 +42,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
             finally { Object.DestroyImmediate(draft); }
         }
+        /// <summary>Verifies undo clears only corrected scope and multi object context is preserved.</summary>
+        /// <returns>The native Editor check across the required update frames.</returns>
         [UnityTest]
         public IEnumerator UndoClearsOnlyCorrectedScopeAndMultiObjectContextIsPreserved()
         {
@@ -63,6 +66,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
             finally { Undo.ClearUndo(first); Object.DestroyImmediate(first); Object.DestroyImmediate(second); }
         }
+        /// <summary>Verifies catalogue startup rule retains per entry context and no mutation.</summary>
         [Test]
         public void CatalogueStartupRuleRetainsPerEntryContextAndNoMutation()
         {
@@ -79,6 +83,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
             finally { Object.DestroyImmediate(catalogue); Object.DestroyImmediate(draft); }
         }
+        /// <summary>Verifies preview admission reports missing selection without allocating scene.</summary>
         [Test]
         public void PreviewAdmissionReportsMissingSelectionWithoutAllocatingScene()
         {
@@ -87,6 +92,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(UnityEditor.SceneManagement.EditorSceneManager.previewSceneCount, Is.EqualTo(before));
             LogAssert.NoUnexpectedReceived();
         }
+        /// <summary>Verifies native window shows selection reason and collapsed draft finding without console spam.</summary>
+        /// <returns>The native Editor check across the required update frames.</returns>
         [UnityTest]
         public IEnumerator NativeWindowShowsSelectionReasonAndCollapsedDraftFindingWithoutConsoleSpam()
         {
@@ -130,6 +137,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
             finally { window.Close(); }
         }
+        /// <summary>Verifies preview scope uses the same rules before its controls open.</summary>
         [Test]
         public void PreviewScopeUsesTheSameRulesBeforeItsControlsOpen()
         {
@@ -147,6 +155,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
             finally { Object.DestroyImmediate(draft); }
         }
+        /// <summary>Verifies suggested new filename uses naming without changing authored identity.</summary>
         [Test]
         public void SuggestedNewFilenameUsesNamingWithoutChangingAuthoredIdentity()
         {
@@ -164,6 +173,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         private readonly List<string> _createdAssets = new List<string>();
         private readonly List<string> _missingFolders = new List<string>();
 
+        /// <summary>Creates an isolated prefab and records only missing authoring parents for scoped test cleanup.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -190,6 +200,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        /// <summary>Deletes only test-owned assets and empty test-created parents, preserving existing content.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -203,6 +214,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             _missingFolders.Clear();
         }
 
+        /// <summary>Verifies automatic saving creates parents reuses catalogue and preserves guids.</summary>
         [Test]
         public void AutomaticSavingCreatesParentsReusesCatalogueAndPreservesGuids()
         {
@@ -218,6 +230,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(Resources.Load<ObjectPoolCatalogue>(_key), Is.SameAs(catalogue));
         }
 
+        /// <summary>Verifies automatic definitions use unique paths preserve prefab and undo registration.</summary>
         [Test]
         public void AutomaticDefinitionsUseUniquePathsPreservePrefabAndUndoRegistration()
         {
@@ -246,6 +259,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             finally { Object.DestroyImmediate(duplicate); }
         }
 
+        /// <summary>Verifies existing catalogue outside standard folder is reused without relocation.</summary>
         [Test]
         public void ExistingCatalogueOutsideStandardFolderIsReusedWithoutRelocation()
         {
@@ -260,6 +274,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(AssetDatabase.IsValidFolder(_catalogueFolder), Is.False);
         }
 
+        /// <summary>Verifies wrong type and ambiguous resources keys preserve existing assets.</summary>
         [Test]
         public void WrongTypeAndAmbiguousResourcesKeysPreserveExistingAssets()
         {
@@ -279,6 +294,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(File.ReadAllBytes(path), Is.EqualTo(asset)); Assert.That(File.ReadAllBytes(path + ".meta"), Is.EqualTo(meta));
         }
 
+        /// <summary>Verifies invalid resources keys fail before creating folders.</summary>
+        /// <param name="key">Malformed catalogue key that must be rejected before writing content.</param>
         [TestCase("../Escaped")]
         [TestCase("/Absolute")]
         [TestCase("Folder\\Catalogue")]
@@ -294,6 +311,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(before));
         }
 
+        /// <summary>Verifies unimported metadata collision is preserved and invalid draft creates nothing.</summary>
         [Test]
         public void UnimportedMetadataCollisionIsPreservedAndInvalidDraftCreatesNothing()
         {
@@ -314,6 +332,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             finally { File.Delete(path + ".meta"); }
         }
 
+        /// <summary>Verifies create button connects runtime and preserves enabled and unrelated settings.</summary>
+        /// <returns>The native Editor check across the required update frames.</returns>
         [UnityTest]
         public IEnumerator CreateButtonConnectsRuntimeAndPreservesEnabledAndUnrelatedSettings()
         {
@@ -369,6 +389,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
         }
 
+        /// <summary>Verifies help has larger wrapped text at normal and narrow sizes without authoring on open.</summary>
+        /// <returns>The native Editor check across the required update frames.</returns>
         [UnityTest]
         public IEnumerator HelpHasLargerWrappedTextAtNormalAndNarrowSizesWithoutAuthoringOnOpen()
         {
