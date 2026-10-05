@@ -155,7 +155,7 @@ namespace Geurts.GameForge.ObjectPooling
                 foreach (var hook in slot.Bindings.Hooks) { hook.PoolSpawned(lease); if (!Active(slot)) return SpawnInterrupted(slot); }
                 int count = CountActive(slot.Pool); if (count > slot.Pool.Peak) slot.Pool.Peak = count;
                 if (slot.WasReuse) { slot.Pool.Reuses++; slot.WasReuse = false; }
-                if (_settings.DetailedLogging) ForgeLog.Info("Activated pool lease: " + slot.Pool.Definition.DisplayName, FORGE_AUDIENCE.DEVELOPER, slot.Instance, "Object Pooling");
+                if (_settings.DetailedLogging && ForgeLog.CaptureAvailable) ForgeLog.Info("Activated pool lease: " + slot.Pool.Definition.DisplayName, FORGE_AUDIENCE.DEVELOPER, slot.Instance, "Object Pooling");
                 return default;
             }
             catch (Exception error) { Fail(slot.Pool, error); Retire(slot); return Result(FORGE_POOL_RESULT.INITIALISATION_FAILED, error.Message); }

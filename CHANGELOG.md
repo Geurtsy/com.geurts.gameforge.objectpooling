@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+
+- Skip diagnostic message formatting in repeated callbacks while Diagnostics capture is unavailable.
+- Require God 0.34.0 for the shared capture-only logging contract.
+
+
 ## 0.7.1
 
 - Complete the required XML documentation for the affected authoring APIs and Editor test entry points. Retain the automatic asset placement and readable help introduced in 0.7.0.

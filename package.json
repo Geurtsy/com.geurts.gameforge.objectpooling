@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.objectpooling",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "displayName": "Geurts Game Forge Object Pooling",
   "description": "Prefab pooling with bounded growth, generation-bound leases, prewarming, shrinking, automatic returns and project-owned authoring. Requires God, licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
@@ -16,7 +16,7 @@
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/CHANGELOG.md",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.32.0",
+    "com.geurts.gameforge.god": "0.34.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.physics2d": "1.0.0",
