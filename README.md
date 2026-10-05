@@ -6,7 +6,7 @@ Reusable prefab pools with hard capacity limits, generation-bound leases, inacti
 
 ## Requirements and installation
 
-Use **God 0.32.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
+Use **God 0.34.0**, licensed **Odin Inspector** and **Quantum Console**, plus the Unity modules declared in package.json. God is the sole required Geurts brick. Scene Loading, Diagnostics, Audio, networking frameworks and FMOD are optional. Commercial assets are not redistributed.
 
 Install God first from its immutable Git release, then install this package through Game Forge God or its released Git tag. Source checkouts are authoring workspaces only. Isolated validation also resolves Git candidates; never replace a live package with a local folder. Scene Loading 0.2.1 provides optional readiness and unload cooperation.
 
@@ -38,3 +38,5 @@ New controlled creation follows the current Naming registry; existing assets, sc
 Object Pooling0.6.2 gives newly owned inactive roots consistent two-digit names, widening the owned collection at100 while preserving prefab/lease identities. Native71/71 and fresh Windows peer34 checks pass at God0.33.3/Diagnostics0.9.2; see [historical owned naming validation](Documentation~/OwnedNamingValidation.md).
 
 Object Pooling 0.7.0 adds automatic authoring folders and catalogue lookup, plus larger, spaced help sections and a direct examples link. Existing explicit-path authoring APIs remain supported. Version 0.7.1 completes the affected method documentation; see [current automatic authoring validation](Documentation~/AutomaticAuthoringPatchValidation.md) for the tested Git source and remaining visual checks.
+
+See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
