@@ -5,6 +5,7 @@
 - Split Help and Examples into padded sections with 18-point headings, 14-point wrapped body text, separate steps and a direct examples link.
 - Save new definitions and catalogues in standard project folders without location dialogs. Reuse existing catalogues, connect runtime lookup automatically, preserve other settings and asset GUIDs, and keep opening/cancelling read-only.
 - Retain explicit authoring APIs, scene configuration, Undo, optional peers and the shared God theme. Reject ambiguous keys, occupied destinations and unsafe paths without overwriting existing content.
+- Unity 6000.6.3f1 passes 86/86 Editor checks against immutable Git sources, including native layout at normal/narrow widths and the actual Create callback. Full rendered/docking/skin/DPI/physical-input acceptance remains unverified; see automatic authoring validation. Users update manually.
 
 ## 0.6.2
 
