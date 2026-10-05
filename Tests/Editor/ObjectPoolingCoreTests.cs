@@ -72,8 +72,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             AddHooks(2); var lease = Spawn(); int calls = 0;
             ObjectPoolingTestHook.Returning = hook => { calls++; if (calls == 1) throw new InvalidOperationException("Injected cleanup failure"); };
-            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("Injected cleanup failure"));
-            _service.TryReturn(lease); Tick(); Assert.That(calls, Is.EqualTo(2)); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().Inactive, Is.Zero);
+            _service.TryReturn(lease); Tick(); Assert.That(calls, Is.EqualTo(2)); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().Inactive, Is.Zero); Assert.That(Counts().LastFailure, Does.Contain("Injected cleanup failure"));
         }
         /// <summary>T14: stop during return does not recurse into the same cleanup participant.</summary>
         [Test] public void StopInsideReturnHookDoesNotReenterCleanup()
@@ -91,7 +90,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             AddHooks(); _definition.ReturnOnCompletion = true; _definition.CompletionSources = _definition.Prefab.GetComponents<ObjectPoolingTestHook>();
             var lease = Spawn(); _service.TryGetInstance(lease, out var instance); instance.GetComponent<ObjectPoolingTestHook>().State = POOL_COMPLETION_STATE.FAILED;
-            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("required completion participant failed")); Tick(); Assert.That(Counts().LastReturnReason, Is.EqualTo(FORGE_POOL_RETURN_REASON.COMPLETION_FAILED));
+            Tick(); Assert.That(Counts().LastReturnReason, Is.EqualTo(FORGE_POOL_RETURN_REASON.COMPLETION_FAILED)); Assert.That(Counts().LastFailure, Does.Contain("required completion participant failed"));
         }
 
         /// <summary>T06/T09/T10: admission, pending counts and generation-bound reuse.</summary>
