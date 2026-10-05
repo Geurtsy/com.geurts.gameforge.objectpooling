@@ -143,6 +143,11 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 if (key == new ObjectPoolingSettings().CatalogueResource) key = ObjectPoolAuthoring.AuthoringCatalogueResource;
                 _catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(key);
             }
+            else
+            {
+                string key = ObjectPoolAuthoring.ResourceKey(AssetDatabase.GetAssetPath(_catalogue));
+                if (!string.IsNullOrEmpty(key)) _catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(key);
+            }
             _catalogueField?.SetValueWithoutNotify(_catalogue);
         }
         private void SaveCatalogueResource()

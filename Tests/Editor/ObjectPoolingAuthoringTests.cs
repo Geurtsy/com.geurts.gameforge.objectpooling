@@ -294,6 +294,81 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(before));
         }
 
+        [Test]
+        public void UnimportedMetadataCollisionIsPreservedAndInvalidDraftCreatesNothing()
+        {
+            var catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(_key);
+            string[] before = AssetDatabase.GetAllAssetPaths();
+            _draft.Maximum = 0;
+            Assert.Throws<InvalidOperationException>(() => ObjectPoolAuthoring.CreateInStandardFolder(_draft, catalogue));
+            Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(before));
+            string path = AssetDatabase.GetAssetPath(catalogue); AssetDatabase.DeleteAsset(path);
+            byte[] occupied = new byte[] { 1, 2, 3, 4 };
+            File.WriteAllBytes(path + ".meta", occupied);
+            try
+            {
+                Assert.Throws<InvalidOperationException>(() => ObjectPoolAuthoring.GetOrCreateCatalogue(_key));
+                Assert.That(File.ReadAllBytes(path + ".meta"), Is.EqualTo(occupied));
+                Assert.That(File.Exists(path), Is.False);
+            }
+            finally { File.Delete(path + ".meta"); }
+        }
+
+        [UnityTest]
+        public IEnumerator CreateButtonConnectsRuntimeAndPreservesEnabledAndUnrelatedSettings()
+        {
+            string settingsPath = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge", ObjectPoolingBrick.PackageId + ".json");
+            byte[] original = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
+            var store = new Geurts.GameForge.God.BrickSettingsStore(Path.GetDirectoryName(settingsPath));
+            var window = ScriptableObject.CreateInstance<ObjectPoolingWindow>();
+            try
+            {
+                store.Save(ObjectPoolingBrick.PackageId, new ObjectPoolingSettings { CatalogueResource = _key, CreationsPerFrame = 9, DefaultMaximum = 321 });
+                store.SetEnabled(ObjectPoolingBrick.PackageId, false);
+                byte[] savedBeforeOpen = File.ReadAllBytes(settingsPath);
+                window.Show(); window.CreateGUI(); yield return null;
+                Assert.That(File.ReadAllBytes(settingsPath), Is.EqualTo(savedBeforeOpen));
+                typeof(ObjectPoolingWindow).GetMethod("BeginDraft", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { null });
+                var draft = (ObjectPoolObject)typeof(ObjectPoolingWindow).GetField("_draft", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                draft.Prefab = _draft.Prefab; draft.DisplayName = _draft.DisplayName;
+                var unsaved = (ObjectPoolingSettings)typeof(ObjectPoolingWindow).GetField("_settings", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                unsaved.CreationsPerFrame = 77;
+                window.rootVisualElement.Q<Foldout>("Creation draft").value = true;
+                var button = window.rootVisualElement.Query<Button>().ToList().Single(item => item.text == "Create Object Pool Object");
+                button.Focus(); using (var submit = NavigationSubmitEvent.GetPooled()) button.SendEvent(submit);
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                ObjectPoolObject selected;
+                do
+                {
+                    yield return null;
+                    selected = (ObjectPoolObject)typeof(ObjectPoolingWindow).GetField("_selected", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                } while (!selected && EditorApplication.timeSinceStartup < deadline);
+                Assert.That(selected, Is.Not.Null, window.rootVisualElement.Q<Label>("pooling-status").text);
+                _createdAssets.Add(AssetDatabase.GetAssetPath(selected));
+                Assert.That(Resources.Load<ObjectPoolCatalogue>(_key).Definitions, Does.Contain(selected));
+                var saved = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
+                Assert.That(saved.CatalogueResource, Is.EqualTo(_key));
+                Assert.That(saved.CreationsPerFrame, Is.EqualTo(9));
+                Assert.That(saved.DefaultMaximum, Is.EqualTo(321));
+                Assert.That(store.Read(ObjectPoolingBrick.PackageId).enabled, Is.False);
+                Assert.That(unsaved.CreationsPerFrame, Is.EqualTo(77));
+                string[] assets = AssetDatabase.GetAllAssetPaths(); byte[] settings = File.ReadAllBytes(settingsPath);
+                typeof(ObjectPoolingWindow).GetMethod("BeginDraft", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { null });
+                var cancel = window.rootVisualElement.Query<Button>().ToList().Single(item => item.text == "Cancel creation draft");
+                cancel.Focus(); using (var submit = NavigationSubmitEvent.GetPooled()) cancel.SendEvent(submit);
+                yield return null;
+                Assert.That(AssetDatabase.GetAllAssetPaths(), Is.EqualTo(assets));
+                Assert.That(File.ReadAllBytes(settingsPath), Is.EqualTo(settings));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                window.Close();
+                if (original != null) File.WriteAllBytes(settingsPath, original);
+                else store.Delete(ObjectPoolingBrick.PackageId);
+            }
+        }
+
         [UnityTest]
         public IEnumerator HelpHasLargerWrappedTextAtNormalAndNarrowSizesWithoutAuthoringOnOpen()
         {

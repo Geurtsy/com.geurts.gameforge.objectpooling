@@ -35,4 +35,6 @@ Object Pooling0.6.1 introduced shared cached findings, workflow tabs and boxed c
 
 New controlled creation follows the current Naming registry; existing assets, scene objects, prefab identities and displayed labels stay preserved. See [historical0.6.1 naming acceptance](Documentation~/NamingPreservationValidation.md) for exact source, native workflow and Windows evidence. Historical authoring records retain their originally tested revisions.
 
-Object Pooling0.7.0 gives newly owned inactive roots consistent two-digit names, widening the owned collection at100 while preserving prefab/lease identities. Native71/71 and fresh Windows peer34 checks pass at God0.33.3/Diagnostics0.9.2; see [current owned naming validation](Documentation~/OwnedNamingValidation.md).
+Object Pooling0.6.2 gives newly owned inactive roots consistent two-digit names, widening the owned collection at100 while preserving prefab/lease identities. Native71/71 and fresh Windows peer34 checks pass at God0.33.3/Diagnostics0.9.2; see [historical owned naming validation](Documentation~/OwnedNamingValidation.md).
+
+Object Pooling 0.7.0 adds automatic authoring folders and catalogue lookup, plus larger, spaced help sections and a direct examples link. Existing explicit-path authoring APIs remain supported. See [automatic authoring validation](Documentation~/AutomaticAuthoringValidation.md) for the tested Git candidate and remaining visual checks.
