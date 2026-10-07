@@ -1,5 +1,4 @@
-# Implementation decisions — 0.2.0
-
+# Implementation decisions — 0.8.0
 - Authority: the exact project-local entry/manifest copy requested by the user, documentation 0.24.2; selected Technical 0.12.13, Brick Contract 1.7.0/catalogue 0.24.2, Editor Theme 1.2.0, Diagnostics 0.3.10, Automation 0.9.1, Folder Structure 0.13.1. The live snapshot is read-only. Generic documentation and catalogue pins are unchanged pending publication.
 - Inspected source baselines: Object Pooling `8158f3e2c46b7754edf45a6d12258c5d6b969ea7`; God `427bec2159a171cf811fa12792b7275f44f04b79`; Scene Loading `5da198a2202c0138b2af9d202adbd57468ce7981`. Fresh separate source checkouts preserve unrelated local branches and integration-project edits.
 - God supplies only contracts and a public scoped event subscription boundary; core implementation stays in Object Pooling. Existing JSON, lifecycle, theme, QC commands and optional Diagnostics contracts are reused. The Audio starter has no playback service to reuse.
@@ -20,3 +19,20 @@
 The release continuation follows the exact installed documentation 0.29.0 and uses published God 0.20.0 contracts. The original 0.2.0 and plan records above remain historical evidence. Current installation and reproduction use immutable Git sources only. Audio is now available as an optional peer, but this adapter owns one completion event and does not duplicate Audio bank preparation or category mixing. The application may load banks through Audio; core pooling continues to compile without Audio, FMOD or Diagnostics.
 
 Returned/disposed AudioSource and FMOD participants now invalidate playback permission; stale cleanup cannot stop a reused generation. Unexpected Unity destruction also cancels its external lifetime controller once. New regression checks cover those defects and real collision thresholds, selected resets, raw unload, Undo and FMOD event resource lifetime.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

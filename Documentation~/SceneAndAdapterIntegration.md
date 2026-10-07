@@ -1,5 +1,4 @@
-# Scene and adapter integration — 0.3.0
-
+# Scene and adapter integration — 0.8.0
 Core Object Pooling requires only God as a Geurts brick. Scene Loading 0.2.1 adds optional God-contract hooks; neither package references the other's implementation assembly. Diagnostics remains an optional renderer/policy owner. No concrete networking framework is installed or inferred.
 
 Scene-local keys distinguish definition, runtime scene handle and service epoch. Persistent stock is shared, while each lease separately tracks its logical owner and physical Unity scene/parent. Runtime ownership never uses scene names or paths as instance keys. Existing Scene Loading logical/runtime Play-copy mapping remains untouched.
@@ -17,3 +16,20 @@ An external lifetime adapter can reserve with `AcquireInactive`, configure its f
 The optional source package is `Integrations~/FMOD/package.json` (0.2.0). Install its Git subpackage explicitly after installing FMOD Unity 2.03.14; use the verified immutable source from the current catalogue. See its own guide and validation record.
 
 Read-only commands: `GeurtsGameForge.ObjectPooling.Help`, `.List`, `.Describe identifier`, `.Validate`. They carry real QC declarations and Developer classification. God's restrictive fallback command gate is preserved: without an active Diagnostics command-policy owner, use the public API or Editor inspection. No unrestricted spawn/kill console command was added.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -1,5 +1,4 @@
-# Object Pool Object reference — 0.2.1
-
+# Object Pool Object reference — 0.8.0
 An Object Pool Object is a definition asset, not a spawned instance. Each pool captures an immutable definition snapshot. Editing a definition during Play affects a future pool lifetime; editing scalar settings affects the next service lifetime.
 
 | Fields | Meaning and default |
@@ -31,3 +30,20 @@ Presets change only their displayed return/motion fields. General disables autom
 ## Cached authoring feedback
 
 Collapsed sections retain their severity text and distinct icon. The inspector and window use all applicable shared definition/project rules before controls open; correcting values or Undo clears the affected scope. `Validate()` preserves the runtime first-error contract; `ValidateIssues()` exposes read-only section/field messages for authoring. Nothing is automatically fixed or logged for routine invalid data. See [the authoring API and validation scope](AuthoringValidation.md).
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

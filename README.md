@@ -40,3 +40,20 @@ Object Pooling0.6.2 gives newly owned inactive roots consistent two-digit names,
 Object Pooling 0.7.0 adds automatic authoring folders and catalogue lookup, plus larger, spaced help sections and a direct examples link. Existing explicit-path authoring APIs remain supported. Version 0.7.1 completes the affected method documentation; see [current automatic authoring validation](Documentation~/AutomaticAuthoringPatchValidation.md) for the tested Git source and remaining visual checks.
 
 See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

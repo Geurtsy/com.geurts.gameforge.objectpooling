@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.uielements",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.physics",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.physics2d",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.particlesystem",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.audio",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    }
+  ],
+  "features": [
+    {
+      "id": "pool_authoring",
+      "description": "Validated definition/catalogue/loaded-scene authoring.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "create_definition",
+        "create_catalogue",
+        "repair_identifier",
+        "configure_scene"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "object_pooling",
+      "description": "Generation-bound leases, scheduler and explicit capacity results.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "existing_runtime_contracts_not_feature_execution"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/ObjectPoolingAutomationProvider.cs",
+      "symbol": "ObjectPoolingAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_definition",
+      "description": "Create one explicit ObjectPoolObject draft at an unused path and add it to an explicit catalogue.",
+      "source": "Editor/ObjectPoolingAutomationProvider.cs",
+      "symbol": "ObjectPoolingAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_catalogue",
+      "description": "Create a catalogue at an explicit unused asset path.",
+      "source": "Editor/ObjectPoolingAutomationProvider.cs",
+      "symbol": "ObjectPoolingAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "repair_identifier",
+      "description": "Explicitly repair the selected copied definition's identity through its Undo-aware owner API.",
+      "source": "Editor/ObjectPoolingAutomationProvider.cs",
+      "symbol": "ObjectPoolingAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "configure_scene",
+      "description": "Configure one definition in an explicitly selected loaded scene without saving it automatically.",
+      "source": "Editor/ObjectPoolingAutomationProvider.cs",
+      "symbol": "ObjectPoolingAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

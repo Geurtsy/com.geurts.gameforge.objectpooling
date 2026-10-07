@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - 2026-10-07
+
+- Add versioned AI capability declarations and a documentation/source-evidence release gate.
+- Add structured supported owner operations and read-only inspection, retaining existing APIs, lifecycle and required reviews.
+
+
 ## 0.7.2
 
 - Skip diagnostic message formatting in repeated callbacks while Diagnostics capture is unavailable.

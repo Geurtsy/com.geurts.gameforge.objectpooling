@@ -1,5 +1,4 @@
-# Runtime API — Object Pooling 0.2.1 / God 0.20.0
-
+# Runtime API — Object Pooling 0.2.1 / God 0.8.0
 Resolve `IForgeObjectPooling` through `BrickContext.TryGet`, `BrickHost.Current.TryGet`, or `ObjectPoolingRuntime.Service`. The facade resolves the current God capability on every call. It does not cache providers or create a second registry.
 
 | Operation | Actual signature/semantics |
@@ -31,3 +30,20 @@ var result = ObjectPoolingRuntime.TrySpawn(projectile, request, out var lease);
 The example initializer allocates a closure; it is excluded from the warmed core allocation claim. Cache a suitable delegate when useful. The compiled sample demonstrates explicit enemy health/target reset and captured delayed returns. All expected failures use `FORGE_POOL_RESULT`; unexpected extension exceptions are logged and retire unsafe instances. `Created` in a preparation result is actual successful creation count for that producer's pool lifetime, not scene-loading progress.
 
 Counters distinguish active, inactive, pending and total stock, plus capacity failures, peak active, creations, reuse, shrink/external destruction and last failure. Text formatting occurs only for explicit inspection or enabled detailed logs. No pool-memory byte estimate is claimed.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->
