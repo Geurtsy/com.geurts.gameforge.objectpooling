@@ -23,31 +23,31 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (!value) return Unavailable("Catalogue");
             var findings = new List<ForgeAuthoringFinding>();
             var identities = new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal);
-            Definitions(value.Definitions, "Definitions", findings, identities, false);
-            Definitions(value.PersistentStartup, "Startup", findings, identities, true);
+            Definitions(value.Definitions, "Definitions", findings, identities, false, value, "Definitions");
+            Definitions(value.PersistentStartup, "Startup", findings, identities, true, value, "PersistentStartup");
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
         public static ForgeAuthoringObjectResult SceneConfiguration(ObjectPoolSceneConfiguration value)
         {
             if (!value) return Unavailable("Scene configuration");
             var findings = new List<ForgeAuthoringFinding>();
-            Definitions(value.Definitions, "Scene Pools", findings, new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal), false);
+            Definitions(value.Definitions, "Scene Pools", findings, new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal), false, value, "_definitions");
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
-        private static void Definitions(ObjectPoolObject[] definitions, string section, List<ForgeAuthoringFinding> findings, Dictionary<string, ObjectPoolObject> identities, bool persistent)
+        private static void Definitions(ObjectPoolObject[] definitions, string section, List<ForgeAuthoringFinding> findings, Dictionary<string, ObjectPoolObject> identities, bool persistent, UnityEngine.Object owner, string property)
         {
-            if (definitions == null) { findings.Add(ForgeAuthoringFinding.Detailed(section, "Definitions", "Restore an empty list or assign the definitions; a null list cannot be used at startup.", ruleId: "definitions_collection", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); return; }
+            if (definitions == null) { findings.Add(ForgeAuthoringFinding.Detailed(section, "Definitions", "Restore an empty list or assign the definitions; a null list cannot be used at startup.", target: ForgeTarget.Capture(owner, property), ruleId: "definitions_collection", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); return; }
             for (int index = 0; index < definitions.Length; index++)
             {
                 var definition = definitions[index]; string field = "Definition [" + index + "]";
-                if (!definition) { findings.Add(ForgeAuthoringFinding.Detailed(section, field, "Assign a definition or remove the empty entry.", ruleId: "definition_reference", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); continue; }
+                if (!definition) { findings.Add(ForgeAuthoringFinding.Detailed(section, field, "Assign a definition or remove the empty entry.", target: ForgeTarget.Capture(owner, property + ".Array.data[" + index + "]"), ruleId: "definition_reference", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); continue; }
                 foreach (var issue in ObjectPoolAuthoring.ValidateIssues(definition)) findings.Add(ForgeAuthoringFinding.Detailed(section, field + " / " + definition.name + " / " + issue.Field, issue.Message, target: ForgeTarget.Capture(definition, issue.Field), ruleId: "referenced_definition_configuration", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                 if (!string.IsNullOrWhiteSpace(definition.Identifier))
                 {
-                    if (identities.TryGetValue(definition.Identifier, out var previous) && previous != definition) findings.Add(ForgeAuthoringFinding.Detailed(section, field, "This identity belongs to another definition in the same catalogue/scope. Use explicit Repair Identifier on the copied asset.", ruleId: "duplicate_identifier", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+                    if (identities.TryGetValue(definition.Identifier, out var previous) && previous != definition) findings.Add(ForgeAuthoringFinding.Detailed(section, field, "This identity belongs to another definition in the same catalogue/scope. Use explicit Repair Identifier on the copied asset.", target: ForgeTarget.Capture(owner, property + ".Array.data[" + index + "]"), ruleId: "duplicate_identifier", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                     else identities[definition.Identifier] = definition;
                 }
-                if (persistent && definition.Lifetime != POOL_LIFETIME.PERSISTENT) findings.Add(ForgeAuthoringFinding.Detailed(section, field, "Startup pool definitions must be persistent. Choose a persistent definition or remove this startup entry.", ruleId: "startup_lifetime", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+                if (persistent && definition.Lifetime != POOL_LIFETIME.PERSISTENT) findings.Add(ForgeAuthoringFinding.Detailed(section, field, "Startup pool definitions must be persistent. Choose a persistent definition or remove this startup entry.", target: ForgeTarget.Capture(owner, property + ".Array.data[" + index + "]"), ruleId: "startup_lifetime", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
         }
         public static ForgeAuthoringObjectResult AudioCompatibility(ObjectPoolAudioSourceCompatibility value)
