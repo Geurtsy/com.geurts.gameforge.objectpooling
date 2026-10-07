@@ -11,6 +11,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     /// <summary>Read-only shared rule adapters. Evaluation does not start services, change data or log routine findings.</summary>
     public static class ObjectPoolingAuthoringRules
     {
+        /// <summary>Checks the selected pool definition using the owner source rules without cloning or preparing pooled objects.</summary>
         public static ForgeAuthoringObjectResult Definition(ObjectPoolObject value)
         {
             if (!value) return Unavailable("Definition");
@@ -18,6 +19,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             foreach (var issue in ObjectPoolAuthoring.ValidateIssues(value)) findings.Add(ForgeAuthoringFinding.Detailed(issue.Section, issue.Field, issue.Message, ruleId: "definition_configuration", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
+        /// <summary>Checks catalogue entries and identity ownership without creating, repairing or preparing definitions.</summary>
         public static ForgeAuthoringObjectResult Catalogue(ObjectPoolCatalogue value)
         {
             if (!value) return Unavailable("Catalogue");
@@ -27,6 +29,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             Definitions(value.PersistentStartup, "Startup", findings, identities, true, value, "PersistentStartup");
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
+        /// <summary>Checks authored scene-pool references without loading scenes or preparing runtime scopes.</summary>
         public static ForgeAuthoringObjectResult SceneConfiguration(ObjectPoolSceneConfiguration value)
         {
             if (!value) return Unavailable("Scene configuration");
@@ -50,6 +53,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 if (persistent && definition.Lifetime != POOL_LIFETIME.PERSISTENT) findings.Add(ForgeAuthoringFinding.Detailed(section, field, "Startup pool definitions must be persistent. Choose a persistent definition or remove this startup entry.", target: ForgeTarget.Capture(owner, property + ".Array.data[" + index + "]"), ruleId: "startup_lifetime", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             }
         }
+        /// <summary>Checks the authored AudioSource compatibility references without starting playback or leasing pooled objects.</summary>
         public static ForgeAuthoringObjectResult AudioCompatibility(ObjectPoolAudioSourceCompatibility value)
         {
             if (!value) return Unavailable("AudioSource compatibility");
@@ -63,6 +67,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             }
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
+        /// <summary>Reads the supplied pool settings draft and reports validation issues without saving it.</summary>
         public static ForgeAuthoringObjectResult Settings(ObjectPoolingSettings settings)
         {
             if (settings == null) return Unavailable("Pool settings");
@@ -70,6 +75,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             return new ForgeAuthoringObjectResult("Pool settings draft", FORGE_AUTHORING_STATE.CHECKED,
                 error.Length == 0 ? Array.Empty<ForgeAuthoringFinding>() : new[] { ForgeAuthoringFinding.Detailed("Settings", "Scheduler budgets / Draft defaults", error, ruleId: "scheduler_configuration", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.") });
         }
+        /// <summary>Inspects the supplied preview source using the owner rules without applying changes.</summary>
         public static ForgeAuthoringObjectResult Preview(ObjectPoolObject definition)
         {
             if (!definition) return new ForgeAuthoringObjectResult("Preview selection", FORGE_AUTHORING_STATE.NOT_CHECKED,
