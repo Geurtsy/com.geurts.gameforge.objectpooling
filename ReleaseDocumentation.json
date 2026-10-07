@@ -5,13 +5,9 @@
   "previousVersion": "0.7.2",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
-    "Documentation~/DecisionLog.md",
     "Documentation~/GettingStarted.md",
-    "Documentation~/ImplementationProgress.md",
-    "Documentation~/IntegratedSetup.md",
     "Documentation~/LifecycleAndReset.md",
     "Documentation~/ObjectPoolObjectReference.md",
-    "Documentation~/RuntimeApi.md",
     "Documentation~/SceneAndAdapterIntegration.md",
     "README.md"
   ],
@@ -23,7 +19,11 @@
     "Documentation~/NamingPreservationValidation.md",
     "Documentation~/ObjectPoolingImplementationPlan.md",
     "Documentation~/OwnedNamingValidation.md",
-    "Documentation~/Validation.md"
+    "Documentation~/Validation.md",
+    "Documentation~/DecisionLog.md",
+    "Documentation~/ImplementationProgress.md",
+    "Documentation~/RuntimeApi.md",
+    "Documentation~/IntegratedSetup.md"
   ],
   "examples": [
     {
