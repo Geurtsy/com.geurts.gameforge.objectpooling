@@ -8,10 +8,10 @@ namespace Geurts.GameForge.Examples
     /// <summary>Owns one immutable spawn lease without destroying the pool's object or replacing the bootstrap service.</summary>
     public sealed class GamePooledSpawn : IDisposable
     {
-        private ObjectPoolingService service;
+        private ObjectPoolingService _service;
         /// <summary>The captured generation remains authoritative even when the underlying GameObject is reused.</summary>
         public ForgePoolLease Lease { get; }
-        private GamePooledSpawn(ObjectPoolingService service, ForgePoolLease lease) { this.service = service; Lease = lease; }
+        private GamePooledSpawn(ObjectPoolingService service, ForgePoolLease lease) { this._service = service; Lease = lease; }
         /// <summary>Spawns an authored definition for the explicit gameplay scene and transfers cleanup to the caller.</summary>
         /// <param name="service">Existing bootstrap-owned pooling service.</param>
         /// <param name="definition">Validated pool definition whose prefab is inactive.</param>
@@ -29,9 +29,9 @@ namespace Geurts.GameForge.Examples
         /// <returns>False after explicit return, completion, scene unload or service shutdown.</returns>
         public bool TryGetInstance(out GameObject instance)
         {
-            instance = null; return service != null && service.TryGetInstance(Lease, out instance).Success;
+            instance = null; return _service != null && _service.TryGetInstance(Lease, out instance).Success;
         }
         /// <summary>Returns exactly the captured lease once; physical reuse follows the service's scheduler boundary.</summary>
-        public void Dispose() { var owned = service; service = null; owned?.TryReturn(Lease); }
+        public void Dispose() { var owned = _service; _service = null; owned?.TryReturn(Lease); }
     }
 }

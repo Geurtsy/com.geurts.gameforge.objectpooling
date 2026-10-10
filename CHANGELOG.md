@@ -1,15 +1,15 @@
 # Changelog
+## 0.8.2 — 2026-10-11
+
+- Protect all explicit authoring mutations and supply local component Help; validate saved scheduler policies.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.8.1
 
 - Route current installation selection through the Commandments catalogue; retain dependency minimums.
 - Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
 - Route current runtime API usage to public source and replace retired FMOD adapter guidance with Audio-owned optional completion.
-
-
-## 0.8.1 — 2026-10-11
-
-- Protect all explicit authoring mutations and supply local component Help; validate saved scheduler policies.
-- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
 
 
 ## 0.8.0 - 2026-10-07
