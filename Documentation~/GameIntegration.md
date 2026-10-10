@@ -17,7 +17,7 @@ This standalone example is outside normal package import. For a deliberate custo
 
 <!-- GEURTS-EXAMPLE: Tools~/Examples/GameIntegrationRecipe.cs -->
 ```csharp
-// IMPORTANT: Follow the current Commandments Technical and Folder Structure Techniques.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using Geurts.GameForge.God;
 using Geurts.GameForge.ObjectPooling;
@@ -48,7 +48,7 @@ namespace Geurts.GameForge.Examples
         /// <returns>False after explicit return, completion, scene unload or service shutdown.</returns>
         public bool TryGetInstance(out GameObject instance)
         {
-            instance = null; return service != null && service.TryGetInstance(Lease, out instance);
+            instance = null; return service != null && service.TryGetInstance(Lease, out instance).Success;
         }
         /// <summary>Returns exactly the captured lease once; physical reuse follows the service's scheduler boundary.</summary>
         public void Dispose() { var owned = service; service = null; owned?.TryReturn(Lease); }
