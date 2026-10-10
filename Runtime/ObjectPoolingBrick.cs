@@ -7,8 +7,12 @@ namespace Geurts.GameForge.ObjectPooling
 {
     /// <summary>Publishes the runtime pooling provider through God; Editor registration leaves gameplay content unchanged.</summary>
     [Brick, Preserve]
-    public sealed class ObjectPoolingBrick : IBrick
+    public sealed class ObjectPoolingBrick : IBrick, IBrickSettingsValidation
     {
+        /// <summary>Checks supported saved configuration while disabled or running, without starting services or repairing stored values.</summary>
+        /// <param name="json">The complete object payload from this owner's settings envelope.</param>
+        public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<ObjectPoolingSettings>(json);
+
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
