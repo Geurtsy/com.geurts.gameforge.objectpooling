@@ -1,4 +1,10 @@
 # Changelog
+## 0.8.1
+
+- Route current installation selection through the Commandments catalogue; retain dependency minimums.
+- Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
+- Route current runtime API usage to public source and replace retired FMOD adapter guidance with Audio-owned optional completion.
+
 
 ## 0.8.0 - 2026-10-07
 

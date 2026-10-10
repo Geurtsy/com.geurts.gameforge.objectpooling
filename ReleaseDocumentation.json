@@ -1,15 +1,16 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
-  "previousVersion": "0.7.2",
+  "packageVersion": "0.8.1",
+  "previousVersion": "0.8.0",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/GettingStarted.md",
     "Documentation~/LifecycleAndReset.md",
     "Documentation~/ObjectPoolObjectReference.md",
     "Documentation~/SceneAndAdapterIntegration.md",
-    "README.md"
+    "README.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
@@ -29,6 +30,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeObjectPoolingAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GamePooledSpawn"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.7.1 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.8.1 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
@@ -49,7 +49,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",
@@ -61,3 +61,5 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.

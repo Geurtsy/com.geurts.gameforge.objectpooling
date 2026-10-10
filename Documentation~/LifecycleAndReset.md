@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.8.0
+# Lifecycle and reset — 0.8.1
 God owns startup/stop. Editor registration does not create gameplay objects. One runner owns the runtime scheduler. Stop immediately rejects operations, cancels preparations, disposes subscriptions/registrations and deactivates owned clones before Unity's deferred destruction settles. Re-enable uses a new epoch.
 
 Creation reserves capacity before Instantiate or extension callbacks. Clones are instantiated beneath an inactive staging root and explicitly made inactive before reparenting. Structural-index/component-order bindings handle duplicate names without ambiguous lookups. Bindings and authored reset baselines are captured once. Missing components retire corrupt clones; the system does not reconstruct arbitrary destroyed hierarchies.
@@ -13,13 +13,13 @@ Reset clears supported body motion, selected particles, trails and explicit chil
 
 External SetActive(false), or an inactive parent, does not return a lease. Inspection labels externally disabled active objects. Unsupported reparenting/scene movement retires the instance. Stored GameObject references remain the caller's responsibility: only a captured immutable lease protects a delayed lifecycle operation.
 
-Completion is polled only for active leases with selected rules, after at least one activation frame. Required unstarted and paused participants remain pending; a configured warning grace interval is not a guessed timeout. Natural all/first completion is distinct from lifetime, contacts and explicit return. FAILED participants use COMPLETION_FAILED. New game audio uses the optional FMOD adapter; existing AudioSource content must use adapter-owned playback/pause, with arbitrary external manipulation explicitly unsupported.
+Completion is polled only for active leases with selected rules, after at least one activation frame. Required unstarted and paused participants remain pending; a configured warning grace interval is not a guessed timeout. Natural all/first completion is distinct from lifetime, contacts and explicit return. FAILED participants use COMPLETION_FAILED. New game audio can use Audio's optional backend-neutral AudioPoolCompletion with built-in Unity audio by default; FMOD is optional. Existing AudioSource content must use adapter-owned playback/pause, with arbitrary external manipulation explicitly unsupported.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",

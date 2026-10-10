@@ -57,7 +57,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",
@@ -69,3 +69,5 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Continue to the [checked practical integration](GameIntegration.md) when implementing game behavior; source inspection alone is not a successful integration.

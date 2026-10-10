@@ -1,4 +1,4 @@
-# Scene and adapter integration — 0.8.0
+# Scene and adapter integration — 0.8.1
 Core Object Pooling requires only God as a Geurts brick. Scene Loading 0.2.1 adds optional God-contract hooks; neither package references the other's implementation assembly. Diagnostics remains an optional renderer/policy owner. No concrete networking framework is installed or inferred.
 
 Scene-local keys distinguish definition, runtime scene handle and service epoch. Persistent stock is shared, while each lease separately tracks its logical owner and physical Unity scene/parent. Runtime ownership never uses scene names or paths as instance keys. Existing Scene Loading logical/runtime Play-copy mapping remains untouched.
@@ -13,7 +13,7 @@ After pre-unload, a failed native operation may reopen a still-loaded scope only
 
 An external lifetime adapter can reserve with `AcquireInactive`, configure its framework, then `CommitActivation` or `AbortReservation`. Reservations count toward capacity and carry cancellation. `IForgePoolLifetimeController.RequestReturn` can ALLOW, DEFER or DENY; `CompleteDeferredReturn` acknowledges an exact deferred lease. Scope close/stop forcibly cancels unresolved ownership. This is local lifetime coordination, not a replicated network identity or multiplayer implementation.
 
-The optional source package is `Integrations~/FMOD/package.json` (0.2.0). Install its Git subpackage explicitly after installing FMOD Unity 2.03.14; use the verified immutable source from the current catalogue. See its own guide and validation record.
+For optional sound completion, use Audio's current `AudioPoolCompletion` component on the inactive prefab and select it in the pool definition's completion sources with ReturnOnCompletion. It observes the immutable active lease, starts a prepared authored sound and reports natural completion through God's backend-neutral contracts. Audio uses built-in Unity audio by default; FMOD is optional. Keep Audio absent when sound is unnecessary. Looping/paused/unstarted sounds do not imply completion: use an explicit return or authored lifetime as appropriate. Audio owns voice release on return. The retired Pooling FMOD subpackage is not an installation path; use the current Audio guide and catalogue for optional backend setup.
 
 Read-only commands: `GeurtsGameForge.ObjectPooling.Help`, `.List`, `.Describe identifier`, `.Validate`. They carry real QC declarations and Developer classification. God's restrictive fallback command gate is preserved: without an active Diagnostics command-policy owner, use the public API or Editor inspection. No unrestricted spawn/kill console command was added.
 
@@ -21,7 +21,7 @@ Read-only commands: `GeurtsGameForge.ObjectPooling.Help`, `.List`, `.Describe id
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",

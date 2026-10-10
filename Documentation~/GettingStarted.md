@@ -1,4 +1,4 @@
-# Object Pooling 0.8.0
+# Object Pooling 0.8.1
 Source implementation requiring God **0.35.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Historical automatic-authoring validation passed 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringPatchValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
 
 1. Install God 0.35.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
@@ -29,13 +29,13 @@ God's JSON settings contain the catalogue Resources key and scalar budgets. Reso
 
 Removing the package uses God's normal confirmed flow and removes only its JSON settings. Project-owned definitions, catalogue assets and prefabs are retained and can show missing script types until the package is reinstalled. No scene, commercial asset or game-design document is rewritten by package startup.
 
-See [Runtime API](RuntimeApi.md), [field reference](ObjectPoolObjectReference.md), [lifecycle](LifecycleAndReset.md), [integration](SceneAndAdapterIntegration.md), and [validation](Validation.md).
+For current APIs read the public [runtime facade](../Runtime/ObjectPoolingRuntime.cs), [service](../Runtime/ObjectPoolingService.cs) and [lifecycle extension contracts](../Runtime/ObjectPoolLifecycle.cs). Continue with the [checked game integration](GameIntegration.md), [field reference](ObjectPoolObjectReference.md), [lifecycle](LifecycleAndReset.md) and [integration](SceneAndAdapterIntegration.md). RuntimeApi.md and Validation.md retain historical evidence and are not current API routing.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0",
