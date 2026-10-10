@@ -1,0 +1,443 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "439557d53b95359a1d08946098724420d7e2b8a2",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 86,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.FinishedLeaseCannotRestartAudio(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.FinishedLeaseCannotRestartAudio(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.StaleReturnDoesNotInvalidateCurrentPreparation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.CatalogueStartupRuleRetainsPerEntryContextAndNoMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.IndependentHiddenRulesRunEvenWhenAnotherSectionIsInvalid",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.NativeWindowShowsSelectionReasonAndCollapsedDraftFindingWithoutConsoleSpam",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.PreviewAdmissionReportsMissingSelectionWithoutAllocatingScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.PreviewScopeUsesTheSameRulesBeforeItsControlsOpen",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.SuggestedNewFilenameUsesNamingWithoutChangingAuthoredIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.UndoClearsOnlyCorrectedScopeAndMultiObjectContextIsPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.AutomaticDefinitionsUseUniquePathsPreservePrefabAndUndoRegistration",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.AutomaticSavingCreatesParentsReusesCatalogueAndPreservesGuids",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.CreateButtonConnectsRuntimeAndPreservesEnabledAndUnrelatedSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.ExistingCatalogueOutsideStandardFolderIsReusedWithoutRelocation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.HelpHasLargerWrappedTextAtNormalAndNarrowSizesWithoutAuthoringOnOpen",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"../Escaped\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"/Absolute\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"Folder\\\\Catalogue\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"Folder//Catalogue\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"Folder/Catalogue.asset\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"Folder/../Catalogue\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"Folder/Catalogue \")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.InvalidResourcesKeysFailBeforeCreatingFolders(\"C:/Catalogue\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.UnimportedMetadataCollisionIsPreservedAndInvalidDraftCreatesNothing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.WrongTypeAndAmbiguousResourcesKeysPreserveExistingAssets",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AdapterCanDeferReturnWithoutReleasingCapacity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AdapterReservationCancellationRejectsLateCommit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AuthoringCreatesUniqueAssetsAndKeepsSourcePrefab",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CancelOneWaiterLeavesProducerAlive",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CapAndNextFrameReuseRejectDuplicateAndStaleReturns",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CleanupFailureRetiresCloneAndContinuesOtherHooks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(False,1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(True,0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ContactValidationRejectsUnsupportedFilters",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestroyInsideInitialiserCannotReturnSuccess",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DifferentEpochRejectsLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DuplicateIdentityAndSceneTemplatesAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.EmptyCompletionIsInvalid",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExhaustedGenerationCannotAliasAnOldLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDestructionCancelsLifetimeOwnerOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDestructionIsAccountedExactlyOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDisableRetainsOwnedLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FailedCompletionReturnsWithDistinctReason",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstActivationAndReuseHonorExplicitHookOrder",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstUseAndExplicitPreparationRemainDistinct(FIRST_USE,5)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstUseAndExplicitPreparationRemainDistinct(EXPLICIT,1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InactivePoolNamesWidenWithoutChangingLeasesOrPrefabInstances",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(-1,0,10)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(3,2,10)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(0,11,10)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(0,0,0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(float.NaN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(float.PositiveInfinity)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(-1.0f)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.KeepActiveRejectsSceneOwnedParent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LiveDefinitionChangesApplyOnlyToFuturePoolLifetimes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(null)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(\" \")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NestedInitialiserSpawnRespectsReservedCapacity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(WAITING_TO_START,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(RUNNING,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(PAUSED,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(COMPLETED,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(FAILED,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(999,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PoseIsPreparedBeforeInitializer",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PostSpawnReturnIsNotSpawnSuccess",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PresetAndIdentityRepairCanBeUndone",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PreviewCannotTransferOutsideOwnedScene",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PreviewFailureAndCloseReleaseOwnedScenes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ReturnInsideInitialiserDoesNotPublishUsableLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.SharedPreparationBudgetAndDeduplication",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkRetainsTotalFloorIncludingActiveStock",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.StopDuringInitialiserInvalidatesService",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.StopInsideReturnHookDoesNotReenterCleanup",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.TwoDefinitionsUsingOnePrefabHaveIndependentCaps",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.WrongThreadIsExplicit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ZeroLifetimeQueuesAfterActivation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PackageContractMatchesManifestAndPreservation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}

@@ -2,23 +2,161 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
   "packageVersion": "0.8.1",
+  "sourceFingerprint": "bc46abe8569be55552540290106e2cda1d710de02d8767834ed0baeafe3d0680",
+  "testedCandidateCommit": "439557d53b95359a1d08946098724420d7e2b8a2",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "0cf5a98401df9f79df48aa44f48169425d4017624565ed7dbb2742f15ee29e87",
-  "testedCandidateCommit": "7175118e94fbd93e189f754c430e3666fc6be5ff",
-  "recordedUtc": "2026-10-07T07:32:56.425635+00:00",
-  "passed": 0,
+  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
+  "publicationReady": true,
+  "passed": 86,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Pending fresh validation of the compliance-17 candidate. Historical acceptance is not reused as current evidence.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "commandmentsBaseline": {
+    "version": "0.59.0",
+    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+  },
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
+  "findings": [
+    {
+      "id": "GF-R3-001",
+      "title": "Authoring entry points omit required foundation and operation safeguards",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+          "section": "Separate readiness and ownership; Public Editor and provider contract",
+          "version": "1.8.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsForgeSetupTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-003",
+      "title": "Major component inspectors lack local labelled collapsible Help",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Major Component Help",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsEditorAppearanceTechnique.md",
+          "section": "6.1 Component Help sections",
+          "version": "0.1.6",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsEditorAppearanceTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-006",
+      "title": "Public classes still lack meaningful XML descriptions",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Classes",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-007",
+      "title": "Public methods have incomplete XML summaries and parameter/return contracts",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Methods",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    }
+  ],
+  "validationDependencies": {
+    "unmodifiedLicensedAssets": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "unmodifiedVendorSourceVerified": true
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "unmodifiedVendorSourceVerified": true
+      }
+    },
+    "allOwnerGitSourcesAndExamplesVerified": true
+  },
+  "runs": [
+    {
+      "kind": "full",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
+    }
+  ],
   "conditionalChecks": [],
   "unverified": [
-    "Physical input and visual acceptance on the user desktop",
-    "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
-    "Conditions explicitly skipped by the recorded fixture"
+    "Physical keyboard/mouse, alternate skin, high-DPI and device acceptance were not performed. Native dark-skin Inspector captures are scoped to the recorded panels and widths.",
+    "Windows batch players validate APIs, persistence and ordinary bootstrap ownership. They do not certify visual console layout, physical input, audible output, native Steam sessions or every product capability.",
+    "FMOD has separately recorded real licensed compilation and native NOSOUND_NRT checks. Audible/device acceptance and unchanged vendor RuntimeManager behavior remain outside this correction.",
+    "Real paid model naming accuracy was not tested. Synthetic audio/filtering and controlled late/cancelled request tests do not certify semantic naming accuracy.",
+    "BigBang remains exempt from dependency compliance and dependency-driven changes. Consumer installation is manual; unfinished SaveLoad and Steam features were not implemented."
   ],
-  "publicationReady": false
+  "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
+  "bigBangDependencyExempt": false,
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_definition_360_collapsed.png",
+      "sha256": "d19cf225756fb05d2fe5c1184d12d5581d969fcd0bd41d82a375e6d920852551",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_definition_360_expanded.png",
+      "sha256": "15ce5a3e40b86f2c1ff2df1e40e8c362b25b0e700ff77e0b42345145893debf1",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_definition_650_collapsed.png",
+      "sha256": "5dd68042b47a3f459f24b7fbcb4ad70967c3043ba12c75d0c890d6cdbcf9a8be",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_definition_650_expanded.png",
+      "sha256": "63a90ee9f502f6d37850feec3576c0fbea273af67d9708139b89737e8ff427a0",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_catalogue_360_collapsed.png",
+      "sha256": "e6f5ab2ce48ca033d61348436d321be5e0a0086f0a3a0e6d52679b38791a0c7c",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_catalogue_360_expanded.png",
+      "sha256": "5b73156b861a4549dcd274d8e55bbfc7deddcf393d4196b9a075fe480cb72c4a",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_catalogue_650_collapsed.png",
+      "sha256": "be1c2a02ee04d7bdd53de0bbf8dd02f385ce36913a394ec9a14a8262fca431e5",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/pool_catalogue_650_expanded.png",
+      "sha256": "988bcb5b8e2cb7ceabe7d5933a786cfb3984957868d12aa1503c4101ecfd9960",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    }
+  ],
+  "ordinalSourceTreeSha256": "c72b81cc026a2108be80d8cab6cfcb26ac387351b031c5e0ba7c35f1ec56f446",
+  "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
 }
