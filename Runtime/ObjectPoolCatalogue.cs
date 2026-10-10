@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Linq;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -17,7 +18,7 @@ namespace Geurts.GameForge.ObjectPooling
 
     /// <summary>Global scalar settings persisted by God's existing JSON store.</summary>
     [Serializable]
-    public sealed class ObjectPoolingSettings
+    public sealed class ObjectPoolingSettings : IValidatedBrickSettings
     {
         [ForgeSection("Settings"), BoxGroup("Settings/Values", false), Tooltip("Resources key of the authored catalogue, without extension.")]
         public string CatalogueResource = "GeurtsGameForge/ObjectPoolCatalogue";
@@ -37,7 +38,12 @@ namespace Geurts.GameForge.ObjectPooling
         public int DefaultMinimum = 10;
         [ForgeSection("Settings"), BoxGroup("Settings/Values", false), LabelWidth(210), MinValue(1), Tooltip("Maximum total quantity used for new Editor drafts only.")]
         public int DefaultMaximum = 100;
+        /// <summary>Checks scheduler budgets and catalogue lookup configuration without loading assets or changing values.</summary>
+        /// <returns>An unsupported configuration reason, or null for supported scalar settings.</returns>
+        public string ValidateSettings() => string.IsNullOrWhiteSpace(CatalogueResource) || CatalogueResource.Contains("\\") || CatalogueResource.Split('/').Any(part => part.Length == 0 || part == "." || part == "..")
+            ? "Choose a nonempty relative catalogue Resources key without traversal." : Validate();
         /// <summary>Validates budgets before a service starts.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string Validate() => DefaultMinimum < 0 || DefaultInitial < DefaultMinimum || DefaultMaximum < DefaultInitial || DefaultMaximum < 1 || CreationsPerFrame < 1 || DestructionsPerFrame < 1 || !ObjectPoolObject.Finite(PreparationMilliseconds) || PreparationMilliseconds <= 0 || !ObjectPoolObject.Finite(ShrinkInterval) || ShrinkInterval <= 0
             ? "Scheduler budgets must be positive and finite." : "";
     }

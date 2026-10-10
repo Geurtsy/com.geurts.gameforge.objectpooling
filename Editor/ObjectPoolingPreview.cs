@@ -18,6 +18,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private int _frame;
         private bool _disposed;
         /// <summary>Shared read-only admission checks, also used before window preview actions.</summary>
+        /// <param name="definition">Caller-supplied ObjectPoolObject input selecting the definition for this operation.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public static string ValidateDefinition(ObjectPoolObject definition)
         {
             if (Application.isPlaying) return "Preview is available outside Play Mode.";
@@ -37,13 +39,18 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.playModeStateChanged += PlayModeChanged;
         }
         /// <summary>Spawns one preview object at the origin and returns the real result.</summary>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult Spawn() => _service.TrySpawn(_definition.Identifier, new ForgePoolSpawnRequest(_scene, Vector3.zero, Quaternion.identity), out _lease);
         /// <summary>Returns the current captured preview lease and advances its documented safe boundary.</summary>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult Return() { var result = _service.TryReturn(_lease); _service.Tick(++_frame, _frame, _frame); return result; }
         /// <summary>Runs at most 1000 reuse cycles with explicit frame boundaries.</summary>
+        /// <param name="cycles">Caller-supplied int input selecting the cycles for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult Repeat(int cycles)
         { if (cycles < 1 || cycles > 1000) throw new ArgumentOutOfRangeException(nameof(cycles)); for (int i = 0; i < cycles; i++) { var result = Spawn(); if (!result.Success) return result; result = Return(); if (!result.Success) return result; } return default; }
         /// <summary>Exercises the authored cap up to 1000 instances, then returns every captured test lease.</summary>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult Capacity()
         {
             if (_definition.Maximum > 1000) return new ForgePoolResult(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION, "Preview capacity is bounded to 1000; use the isolated player fixture for larger tests.");

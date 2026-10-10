@@ -77,6 +77,8 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Registers an explicitly referenced asset, rejecting duplicate identities without rewriting either asset.</summary>
+        /// <param name="definition">Caller-supplied ObjectPoolObject input selecting the definition for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult Register(ObjectPoolObject definition)
         {
             var guard = Guard(); if (!guard.Success) return guard;
@@ -88,12 +90,20 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Registers a directly referenced definition and spawns through the shared capability contract.</summary>
+        /// <param name="definition">Caller-supplied ObjectPoolObject input selecting the definition for this operation.</param>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult TrySpawn(ObjectPoolObject definition, in ForgePoolSpawnRequest request, out ForgePoolLease lease)
         {
             lease = default; var result = Register(definition); return result.Success ? TrySpawn(definition.Identifier, request, out lease) : result;
         }
 
         /// <summary>Acquires, prepares and activates a single generation. Failure never falls back to unrestricted Instantiate.</summary>
+        /// <param name="definitionId">Caller-supplied string input selecting the definition id for this operation.</param>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult TrySpawn(string definitionId, in ForgePoolSpawnRequest request, out ForgePoolLease lease)
         {
             var result = AcquireInactive(definitionId, request, out lease, out _);
@@ -102,6 +112,11 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Reserves inactive stock before calling any user code; cancellation remains bound to the reservation.</summary>
+        /// <param name="definitionId">Caller-supplied string input selecting the definition id for this operation.</param>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="instance">Caller-supplied GameObject input selecting the instance for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult AcquireInactive(string definitionId, in ForgePoolSpawnRequest request, out ForgePoolLease lease, out GameObject instance)
         {
             lease = default; instance = null;
@@ -139,6 +154,8 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Commits a current reservation and only reports success if hooks leave its lease usable.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult CommitActivation(ForgePoolLease lease)
         {
             var result = Resolve(lease, out var slot); if (!result.Success) return result;
@@ -162,10 +179,15 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Retires a reservation and invalidates delayed commits.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult AbortReservation(ForgePoolLease lease)
         { var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.PREPARING) return Result(FORGE_POOL_RESULT.INVALID_LEASE); slot.Reason = FORGE_POOL_RETURN_REASON.ADAPTER_ABORT; Retire(slot); return default; }
 
         /// <summary>Accepts the first return, invalidating gameplay access immediately and deferring physical reuse.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult TryReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason = FORGE_POOL_RETURN_REASON.EXPLICIT)
         {
             var result = Resolve(lease, out var slot); if (!result.Success) return result;
@@ -188,14 +210,23 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Completes an external owner's deferred return without consulting it again.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult CompleteDeferredReturn(ForgePoolLease lease)
         { var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.DEFERRED) return Result(FORGE_POOL_RESULT.INVALID_LEASE); QueueReturn(slot, slot.Reason); return default; }
 
         /// <summary>Resolves active generation-bound access only.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="instance">Caller-supplied GameObject input selecting the instance for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult TryGetInstance(ForgePoolLease lease, out GameObject instance)
         { instance = null; var result = Resolve(lease, out var slot); if (!result.Success) return result; if (slot.State != POOL_STATE.ACTIVE) return Result(FORGE_POOL_RESULT.STALE_LEASE); instance = slot.Instance; return default; }
 
         /// <summary>Shares one preparation producer per scope; cancelling one waiter leaves the producer intact.</summary>
+        /// <param name="definitionId">Caller-supplied string input selecting the definition id for this operation.</param>
+        /// <param name="owner">Caller-supplied Scene input selecting the owner for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task<ForgePoolResult> PrepareAsync(string definitionId, Scene owner, CancellationToken cancellationToken = default)
         {
             var result = GetPool(definitionId, owner, out var pool); if (!result.Success) return Task.FromResult(result);
@@ -205,6 +236,9 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Invokes active scene-owned declarations, including their explicit missing-service failure.</summary>
+        /// <param name="scene">Caller-supplied Scene input selecting the scene for this operation.</param>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task<ForgePoolResult> PrepareSceneAsync(Scene scene, CancellationToken cancellationToken = default)
         {
             var guard = Guard(); if (!guard.Success) return guard;
@@ -238,6 +272,9 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Advances the owned scheduler once per engine frame. Preview/tests supply deterministic clocks.</summary>
+        /// <param name="frame">Caller-supplied int input selecting the frame for this operation.</param>
+        /// <param name="scaledTime">Caller-supplied double input selecting the scaled time for this operation.</param>
+        /// <param name="unscaledTime">Caller-supplied double input selecting the unscaled time for this operation.</param>
         public void Tick(int frame, double scaledTime, double unscaledTime)
         {
             if (!Guard().Success || frame <= _frame) return;
@@ -315,6 +352,8 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Closes admission before native unload and preserves reusable persistent stock while invalidating outgoing leases.</summary>
+        /// <param name="scene">Caller-supplied Scene input selecting the scene for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult PrepareForSceneUnload(Scene scene)
         {
             var guard = Guard(); if (!guard.Success) return guard;
@@ -341,10 +380,15 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Starts fresh scene-local scope identities after a settled failed or cancelled unload.</summary>
+        /// <param name="scene">Caller-supplied Scene input selecting the scene for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult ReopenSceneScope(Scene scene)
         { var guard = Guard(); if (!guard.Success) return guard; if (!ValidScene(scene)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE); _closedScenes.Remove(scene.handle); return default; }
 
         /// <summary>Changes a persistent lease's logical owner and physical scene when its policy requires it.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="owner">Caller-supplied Scene input selecting the owner for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult TryTransferOwner(ForgePoolLease lease, Scene owner)
         {
             var result = Resolve(lease, out var slot); if (!result.Success) return result;
@@ -356,6 +400,8 @@ namespace Geurts.GameForge.ObjectPooling
         }
 
         /// <summary>Copies current counters without mutating pools or allocating a result collection.</summary>
+        /// <param name="destination">Caller-supplied List&lt;ForgePoolSnapshot&gt; input selecting the destination for this operation.</param>
+        /// <returns>The ForgePoolResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgePoolResult CopySnapshots(List<ForgePoolSnapshot> destination)
         {
             var guard = Guard(); if (!guard.Success) return guard; if (destination == null) return Result(FORGE_POOL_RESULT.UNSUPPORTED_CONFIGURATION);

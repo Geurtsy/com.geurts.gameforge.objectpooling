@@ -52,8 +52,10 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         }
 
         /// <summary>T19: explicit initialization runs once and preparation repeats on reuse. Native Awake ordering is tested in players.</summary>
+        /// <param name="identity">Caller-supplied string input selecting the identity for this operation.</param>
         [TestCase(null)] [TestCase("")] [TestCase(" ")]
         public void MissingIdentityReturnsStructuredFailure(string identity) { _definition.Identifier = identity; Assert.That(_service.Register(_definition).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_DEFINITION)); }
+        /// <summary>Asserts first Activation And Reuse Honor Explicit Hook Order using isolated fixture state.</summary>
         [Test] public void FirstActivationAndReuseHonorExplicitHookOrder()
         {
             AddHooks(); int initialized = 0, prepared = 0, spawned = 0;
@@ -78,6 +80,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         [Test] public void StopInsideReturnHookDoesNotReenterCleanup()
         { AddHooks(); var lease = Spawn(); int calls = 0; ObjectPoolingTestHook.Returning = hook => { calls++; _service.Dispose(); }; _service.TryReturn(lease); Tick(); Assert.That(calls, Is.EqualTo(1)); Assert.That(_service.IsRunning, Is.False); }
         /// <summary>T41/T42/T43: completion selection waits for all by default, with an explicit first override.</summary>
+        /// <param name="first">Caller-supplied bool input selecting the first for this operation.</param>
+        /// <param name="active">Caller-supplied int input selecting the active for this operation.</param>
         [TestCase(false, 1)] [TestCase(true, 0)]
         public void CompletionAggregationHonorsAllOrFirst(bool first, int active)
         {
@@ -174,10 +178,14 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         [Test] public void DifferentEpochRejectsLease()
         { var lease = Spawn(); using (var other = new ObjectPoolingService(new ObjectPoolingSettings(), _scene)) Assert.That(other.TryReturn(lease).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_LEASE)); }
         /// <summary>T01/T02: defaults and invalid capacity combinations.</summary>
+        /// <param name="minimum">Caller-supplied int input selecting the minimum for this operation.</param>
+        /// <param name="initial">Caller-supplied int input selecting the initial for this operation.</param>
+        /// <param name="maximum">Caller-supplied int input selecting the maximum for this operation.</param>
         [TestCase(-1, 0, 10)] [TestCase(3, 2, 10)] [TestCase(0, 11, 10)] [TestCase(0, 0, 0)]
         public void InvalidCapacityIsRejected(int minimum, int initial, int maximum)
         { _definition.Minimum = minimum; _definition.Initial = initial; _definition.Maximum = maximum; Assert.That(_service.Register(_definition).Code, Is.EqualTo(FORGE_POOL_RESULT.INVALID_DEFINITION)); }
         /// <summary>T02: nonfinite timers are invalid.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         [TestCase(float.NaN)] [TestCase(float.PositiveInfinity)] [TestCase(-1f)]
         public void InvalidLifetimeIsRejected(float value) { _definition.LifetimeSeconds = value; Assert.That(_service.Register(_definition).Success, Is.False); }
         /// <summary>T03/T05: source identity is explicit and duplicates do not rewrite assets.</summary>
@@ -210,6 +218,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
         }
         /// <summary>T22/T23: preparation triggers do not become unconditional maintenance.</summary>
+        /// <param name="preparation">Caller-supplied POOL_PREPARATION input selecting the preparation for this operation.</param>
+        /// <param name="expected">Caller-supplied int input selecting the expected for this operation.</param>
         [TestCase(POOL_PREPARATION.FIRST_USE, 5)] [TestCase(POOL_PREPARATION.EXPLICIT, 1)]
         public void FirstUseAndExplicitPreparationRemainDistinct(POOL_PREPARATION preparation, int expected)
         { _definition.Initial = 5; _definition.Maximum = 5; _definition.Preparation = preparation; Spawn(); Tick(); Assert.That(Counts().Total, Is.EqualTo(expected)); }
@@ -233,6 +243,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         [Test] public void LiveDefinitionChangesApplyOnlyToFuturePoolLifetimes()
         { Spawn(); _definition.Maximum = 50; _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 0; Tick(); Assert.That(Counts().Maximum, Is.EqualTo(1)); Assert.That(Counts().Active, Is.EqualTo(1)); }
         /// <summary>T36/T37: selected clock controls expiry and zero waits for the scheduler boundary.</summary>
+        /// <param name="unscaled">Caller-supplied bool input selecting the unscaled for this operation.</param>
+        /// <param name="active">Caller-supplied int input selecting the active for this operation.</param>
         [TestCase(false, 1)] [TestCase(true, 0)]
         public void LifetimeClockRespectsPausedGameplay(bool unscaled, int active)
         { _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 2; _definition.UnscaledLifetime = unscaled; Spawn(); Tick(0, 3); Assert.That(Counts().Active, Is.EqualTo(active)); }
@@ -333,6 +345,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             public void Cancel(ForgePoolLease lease) { Cancellations++; Cancelled = lease; }
         }
         /// <summary>Neutral participants receive ordered lifecycle calls and only genuine completion or failure causes return.</summary>
+        /// <param name="state">Caller-supplied FORGE_POOL_COMPLETION_STATE input selecting the state for this operation.</param>
+        /// <param name="returns">Caller-supplied bool input selecting the returns for this operation.</param>
         [TestCase(FORGE_POOL_COMPLETION_STATE.WAITING_TO_START, false)]
         [TestCase(FORGE_POOL_COMPLETION_STATE.RUNNING, false)]
         [TestCase(FORGE_POOL_COMPLETION_STATE.PAUSED, false)]

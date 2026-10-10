@@ -14,5 +14,6 @@ public sealed class PoolProbeLifecycle : ObjectPoolBehaviour
     /// <summary>Counts explicit once-per-instance initialization.</summary>
     public override void PoolInitialize() { Initializations++; }
     /// <summary>Captures generation and counts preparation before activation.</summary>
+    /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
     public override void PoolPrepare(ForgePoolLease lease) { base.PoolPrepare(lease); Preparations++; }
 }

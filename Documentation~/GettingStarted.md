@@ -1,7 +1,7 @@
-# Object Pooling 0.8.0
+# Object Pooling 0.8.1
 Source implementation requiring God **0.35.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Historical automatic-authoring validation passed 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringPatchValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
 
-1. Install God 0.35.0 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
+1. Install God 0.38.2 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
 2. Open **Tools > Geurts Game Forge > Object Pooling**. Opening the window is read-only. You can select **Create or reuse catalogue**, or let definition creation do it for you. The brick creates only the required folders, reuses an existing catalogue at its Resources key, and saves that key through God without changing its enabled flag or other saved settings. Fresh catalogues use `Assets/_Project/Settings/Resources/GeurtsGameForge/DATA_ObjectPooling_Catalogue.asset`; existing configured keys and catalogue locations are retained.
 3. Select **Create New**, assign a prefab asset, and inspect the draft. The General preset has no automatic expiry or contacts. Projectile presets still require explicit contact layers. Detection is a suggestion, not an automatic source-prefab edit.
 4. Select **Create Object Pool Object**. The brick saves a uniquely named asset in `Assets/_Project/Data/Definitions/ObjectPooling` and registers it in the catalogue. There is no location prompt. Cancel writes nothing. The stable identifier is assigned explicitly; duplicate identifiers require explicit repair.
@@ -35,9 +35,9 @@ See [Runtime API](RuntimeApi.md), [field reference](ObjectPoolObjectReference.md
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.8.1",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.35.0",
+    "com.geurts.gameforge.god": "0.38.2",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.physics2d": "1.0.0",

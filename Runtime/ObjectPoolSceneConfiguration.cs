@@ -51,6 +51,8 @@ namespace Geurts.GameForge.ObjectPooling
         private static void Report(ForgePoolResult result) => ForgeLog.Warning(result.Code + ": " + result.Message, FORGE_AUDIENCE.DEVELOPER, null, "Object Pooling");
 
         /// <summary>Awaits the same deduplicated operations as owner activation, respecting this component's lifetime.</summary>
+        /// <param name="cancellationToken">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task<ForgePoolResult> PreparePoolsAsync(CancellationToken cancellationToken)
         {
             if (!isActiveAndEnabled) return new ForgePoolResult(FORGE_POOL_RESULT.CANCELLED);

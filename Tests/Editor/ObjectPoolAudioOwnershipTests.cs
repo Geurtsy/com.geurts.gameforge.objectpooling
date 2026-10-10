@@ -11,6 +11,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
     public sealed class ObjectPoolAudioOwnershipTests
     {
         /// <summary>Closes the interval between return cleanup and the next pool generation.</summary>
+        /// <param name="dispose">Caller-supplied bool input selecting the dispose for this operation.</param>
         [TestCase(false)] [TestCase(true)]
         public void FinishedLeaseCannotRestartAudio(bool dispose)
         {

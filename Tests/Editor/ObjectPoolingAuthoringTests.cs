@@ -16,6 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.ObjectPooling.Tests
 {
+    /// <summary>Exercises Object Pooling Authoring behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ObjectPoolingAuthoringTests
     {
         /// <summary>Verifies independent hidden rules run even when another section is invalid.</summary>
@@ -166,6 +167,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         }
     }
 
+    /// <summary>Exercises Object Pooling Automatic Authoring behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ObjectPoolingAutomaticAuthoringTests
     {
         private string _key, _catalogueFolder, _fixtureFolder;

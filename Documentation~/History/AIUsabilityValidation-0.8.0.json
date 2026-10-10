@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.8.0",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "0cf5a98401df9f79df48aa44f48169425d4017624565ed7dbb2742f15ee29e87",
+  "testedCandidateCommit": "7175118e94fbd93e189f754c430e3666fc6be5ff",
+  "recordedUtc": "2026-10-07T07:32:56.425635+00:00",
+  "passed": 86,
+  "failed": 0,
+  "skipped": 0,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "conditionalChecks": [],
+  "unverified": [
+    "Physical input and visual acceptance on the user desktop",
+    "Vendor devices, native backend playback and real player behavior",
+    "Unopened scenes and game-design content",
+    "Conditions explicitly skipped by the recorded fixture"
+  ],
+  "classification": "historical; superseded by the current release candidate"
+}

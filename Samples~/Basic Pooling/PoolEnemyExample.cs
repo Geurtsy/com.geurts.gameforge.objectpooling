@@ -14,10 +14,15 @@ namespace Geurts.GameForge.ObjectPooling.Samples
         public int Health { get; private set; }
         public Transform Target { get; set; }
         /// <summary>Restores initial health and clears the previous target.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
         public override void PoolPrepare(ForgePoolLease lease) { base.PoolPrepare(lease); Health = _maximumHealth; Target = null; }
         /// <summary>Releases target references before reuse.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         public override void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) { Target = null; }
         /// <summary>Clears scene-bound targets after logical ownership changes.</summary>
+        /// <param name="lease">Caller-supplied ForgePoolLease input selecting the lease for this operation.</param>
+        /// <param name="newOwner">Caller-supplied Scene input selecting the new owner for this operation.</param>
         public void PoolOwnerChanged(ForgePoolLease lease, Scene newOwner) { Target = null; }
     }
 }

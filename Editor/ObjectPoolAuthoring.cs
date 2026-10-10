@@ -15,18 +15,29 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.ObjectPooling.Editor
 {
+    /// <summary>Draws pool-definition configuration, local Help and shared validation while preserving Odin serialization and Undo.</summary>
     [CustomEditor(typeof(ObjectPoolObject)), CanEditMultipleObjects]
-    public sealed class ObjectPoolObjectEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Definition((ObjectPoolObject)item); } }
+    public sealed class ObjectPoolObjectEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Definition((ObjectPoolObject)item); } }
+    /// <summary>Draws authored catalogue membership, local Help and shared validation without starting runtime pools.</summary>
     [CustomEditor(typeof(ObjectPoolCatalogue)), CanEditMultipleObjects]
-    public sealed class ObjectPoolCatalogueEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Catalogue((ObjectPoolCatalogue)item); } }
+    public sealed class ObjectPoolCatalogueEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Catalogue((ObjectPoolCatalogue)item); } }
+    /// <summary>Draws selected scene pool stock, local Help and shared validation while leaving scene saving explicit.</summary>
     [CustomEditor(typeof(ObjectPoolSceneConfiguration)), CanEditMultipleObjects]
-    public sealed class ObjectPoolSceneConfigurationEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.SceneConfiguration((ObjectPoolSceneConfiguration)item); } }
+    public sealed class ObjectPoolSceneConfigurationEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.SceneConfiguration((ObjectPoolSceneConfiguration)item); } }
+    /// <summary>Draws optional AudioSource completion compatibility, local Help and shared validation without requiring the Audio peer.</summary>
     [CustomEditor(typeof(ObjectPoolAudioSourceCompatibility)), CanEditMultipleObjects]
-    public sealed class ObjectPoolAudioSourceEditor : ForgeThemedEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.AudioCompatibility((ObjectPoolAudioSourceCompatibility)item); } }
+    public sealed class ObjectPoolAudioSourceEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.AudioCompatibility((ObjectPoolAudioSourceCompatibility)item); } }
+
+    /// <summary>Supplies local setup and extension guidance while preserving the shared Odin inspector and validation presentation.</summary>
+    public abstract class ObjectPoolHelpEditor : ForgeThemedEditor
+    {
+        protected override string Help => "Purpose: reuse configured prefab instances with explicit capacity, reset and scene lifetime rules.\n\nPrerequisites and no-code setup: enable God and Object Pooling and complete Build Forge setup. In Object Pooling choose/create a catalogue, select a prefab, review the creation draft and create its definition. Add it to the selected scene configuration.\n\nSettings and example: definitions choose stable identity, initial/minimum/maximum capacity, preparation and local or retained-bootstrap lifetime. The catalogue supplies definitions; the scene configuration selects its stock. Author a pool spawner and completion component for a no-code spawn/return example. Audio compatibility is optional and explicitly selected.\n\nProblems: the shared findings above expose missing prefabs, duplicate IDs, contradictory capacities and unavailable completion rules. Do not repair an identity merely to edit other settings. Save scene changes explicitly.\n\nExtensions: ObjectPoolAuthoring uses the same guarded creation and Undo workflow as the window. Custom code uses the registered pool service and generation-bound leases; return each owned lease once and reset custom state through the supported callbacks.";
+    }
 
     /// <summary>Explicit project authoring operations. Opening the window never invokes these methods.</summary>
     public static class ObjectPoolAuthoring
     {
+        private static void RequireAuthoring() { string reason = ForgeEditorOperations.MutationReason(ObjectPoolingBrick.PackageId); if (reason != null) throw new InvalidOperationException(reason); }
         /// <summary>Project-owned location for definitions created by the brick's automatic authoring workflow.</summary>
         public const string DefinitionFolder = "Assets/_Project/Data/Definitions/ObjectPooling";
         /// <summary>Resources key used for a newly authored catalogue; existing configured keys remain supported.</summary>
@@ -38,7 +49,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <returns>The new saved definition. Existing definitions and folder metadata are preserved.</returns>
         public static ObjectPoolObject CreateInStandardFolder(ObjectPoolObject draft, ObjectPoolCatalogue catalogue)
         {
-            if (Application.isPlaying) throw new InvalidOperationException("Create assets outside Play Mode.");
+            RequireAuthoring();
             string error = Validate(draft); if (error.Length != 0) throw new InvalidOperationException(error);
             if (!catalogue || !AssetDatabase.Contains(catalogue)) throw new InvalidOperationException("Select a project-owned catalogue first.");
             ValidateDestination(AssetDatabase.GetAssetPath(catalogue));
@@ -55,7 +66,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <returns>The project-owned catalogue. Ambiguous keys, occupied destinations and unsafe paths fail without overwriting content.</returns>
         public static ObjectPoolCatalogue GetOrCreateCatalogue(string resourceKey = AuthoringCatalogueResource)
         {
-            if (Application.isPlaying) throw new InvalidOperationException("Create catalogues outside Play Mode.");
+            RequireAuthoring();
             ValidateResourceKey(resourceKey);
             ObjectPoolCatalogue existing = null;
             foreach (string path in AssetDatabase.GetAllAssetPaths())
@@ -87,15 +98,21 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         }
 
         /// <summary>Creates an in-memory draft with a new stable identity. Nothing is written until Create is selected.</summary>
+        /// <param name="source">Caller-supplied ObjectPoolObject input selecting the source for this operation.</param>
+        /// <returns>The ObjectPoolObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ObjectPoolObject Draft(ObjectPoolObject source = null)
         { var value = source ? UnityEngine.Object.Instantiate(source) : ScriptableObject.CreateInstance<ObjectPoolObject>(); value.Identifier = Guid.NewGuid().ToString("N"); value.hideFlags = HideFlags.HideAndDontSave; return value; }
 
         /// <summary>Returns the first shared authored-content failure without changing data.</summary>
+        /// <param name="value">The ObjectPoolObject value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public static string Validate(ObjectPoolObject value)
         {
             var issues = ValidateIssues(value); return issues.Count == 0 ? "" : issues[0].Message;
         }
         /// <summary>All applicable runtime and project authoring rules used by inspectors and explicit creation/validation.</summary>
+        /// <param name="value">The ObjectPoolObject value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The IReadOnlyList&lt;ObjectPoolDefinitionIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<ObjectPoolDefinitionIssue> ValidateIssues(ObjectPoolObject value)
         {
             var issues = new List<ObjectPoolDefinitionIssue>();
@@ -111,6 +128,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             return issues.AsReadOnly();
         }
         /// <summary>Describes selected components and hazards; detection never silently changes return rules.</summary>
+        /// <param name="value">The ObjectPoolObject value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Analyze(ObjectPoolObject value)
         {
             if (!value || !value.Prefab) return "Assign a prefab to inspect available components.";
@@ -126,6 +145,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         }
 
         /// <summary>Applies the chosen authoring preset with Undo, preserving identity, capacity and unrelated advanced fields.</summary>
+        /// <param name="value">The ObjectPoolObject value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="preset">Caller-supplied POOL_PRESET input selecting the preset for this operation.</param>
         public static void ApplyPreset(ObjectPoolObject value, POOL_PRESET preset)
         {
             Undo.RecordObject(value, "Apply Object Pool preset");
@@ -154,7 +175,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <returns>The uniquely named saved definition.</returns>
         public static ObjectPoolObject Create(ObjectPoolObject draft, string desiredPath, ObjectPoolCatalogue catalogue)
         {
-            if (Application.isPlaying) throw new InvalidOperationException("Create assets outside Play Mode.");
+            RequireAuthoring();
             string error = Validate(draft); if (error.Length != 0) throw new InvalidOperationException(error);
             if (!catalogue || !AssetDatabase.Contains(catalogue)) throw new InvalidOperationException("Select a project-owned catalogue first.");
             ValidateDestination(AssetDatabase.GetAssetPath(catalogue)); ValidateDestination(desiredPath);
@@ -179,19 +200,24 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <returns>The saved catalogue; existing content is preserved.</returns>
         public static ObjectPoolCatalogue CreateCatalogue(string desiredPath)
         {
-            if (Application.isPlaying) throw new InvalidOperationException("Create catalogues outside Play Mode.");
+            RequireAuthoring();
             ValidateDestination(desiredPath);
             var value = ScriptableObject.CreateInstance<ObjectPoolCatalogue>();
             AssetDatabase.CreateAsset(value, AssetDatabase.GenerateUniqueAssetPath(desiredPath)); Undo.RegisterCreatedObjectUndo(value, "Create pool catalogue"); AssetDatabase.SaveAssetIfDirty(value); return value;
         }
 
         /// <summary>Repairs only the selected definition's identity, with Undo.</summary>
+        /// <param name="value">The ObjectPoolObject value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public static void RepairIdentifier(ObjectPoolObject value)
-        { if (!value || !AssetDatabase.Contains(value)) throw new InvalidOperationException("Select a project asset."); ValidateDestination(AssetDatabase.GetAssetPath(value)); Undo.RecordObject(value, "Repair pool identifier"); value.Identifier = Guid.NewGuid().ToString("N"); EditorUtility.SetDirty(value); AssetDatabase.SaveAssets(); }
+        { RequireAuthoring(); if (!value || !AssetDatabase.Contains(value)) throw new InvalidOperationException("Select a project asset."); ValidateDestination(AssetDatabase.GetAssetPath(value)); Undo.RecordObject(value, "Repair pool identifier"); value.Identifier = Guid.NewGuid().ToString("N"); EditorUtility.SetDirty(value); AssetDatabase.SaveAssetIfDirty(value); }
 
         /// <summary>Adds definitions to one existing scene configuration or creates it explicitly, with Undo.</summary>
+        /// <param name="scene">Caller-supplied Scene input selecting the scene for this operation.</param>
+        /// <param name="definition">Caller-supplied ObjectPoolObject input selecting the definition for this operation.</param>
+        /// <returns>The ObjectPoolSceneConfiguration result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ObjectPoolSceneConfiguration ConfigureScene(Scene scene, ObjectPoolObject definition)
         {
+            RequireAuthoring();
             if (Application.isPlaying || !scene.IsValid() || !scene.isLoaded) throw new InvalidOperationException("Select a loaded editable scene outside Play Mode.");
             ObjectPoolSceneConfiguration configuration = null;
             foreach (var root in scene.GetRootGameObjects()) { configuration = root.GetComponentInChildren<ObjectPoolSceneConfiguration>(true); if (configuration) break; }
@@ -267,6 +293,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     {
         public int callbackOrder => 50;
         /// <summary>Checks the active Resources key and each referenced definition without authoring content.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
         public void OnPreprocessBuild(BuildReport report)
         {
             var store = new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));

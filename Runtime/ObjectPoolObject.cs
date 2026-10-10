@@ -96,9 +96,11 @@ namespace Geurts.GameForge.ObjectPooling
         public bool ExternalLifetime;
 
         /// <summary>Returns the first actionable shared rule error, preserving the existing runtime contract and fail-fast cost.</summary>
+        /// <returns>An actionable invalid-input reason, or an empty string/null for supported values as defined by this owner.</returns>
         public string Validate() => ValidateRules(null);
 
         /// <summary>Runs all applicable shared rules for cached authoring, without changing data or logging.</summary>
+        /// <returns>The IReadOnlyList&lt;ObjectPoolDefinitionIssue&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<ObjectPoolDefinitionIssue> ValidateIssues()
         {
             var issues = new List<ObjectPoolDefinitionIssue>(); ValidateRules(issues); return issues.AsReadOnly();

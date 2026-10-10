@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 — 2026-10-11
+
+- Protect all explicit authoring mutations and supply local component Help; validate saved scheduler policies.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.8.0 - 2026-10-07
 
 - Add versioned AI capability declarations and a documentation/source-evidence release gate.

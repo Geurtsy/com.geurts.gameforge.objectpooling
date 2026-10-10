@@ -10,12 +10,16 @@ using UnityEngine.TestTools;
 public sealed class ObjectPoolingPlayValidation
 {
     /// <summary>Runs with ordinary domain and scene reload.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTest] public IEnumerator ReloadDomainAndScene() => Run(EnterPlayModeOptions.None);
     /// <summary>Runs without domain reload.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTest] public IEnumerator PreserveDomain() => Run(EnterPlayModeOptions.DisableDomainReload);
     /// <summary>Runs without scene reload.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTest] public IEnumerator PreserveScene() => Run(EnterPlayModeOptions.DisableSceneReload);
     /// <summary>Runs with both reload operations disabled.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTest] public IEnumerator PreserveDomainAndScene() => Run(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
     private static IEnumerator Run(EnterPlayModeOptions options)
     {
@@ -30,5 +34,6 @@ public sealed class ObjectPoolingPlayValidation
         yield return new ExitPlayMode();
     }
     /// <summary>Always exits the fixture's Play session, including assertion failure.</summary>
+    /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
     [UnityTearDown] public IEnumerator Cleanup() { if (EditorApplication.isPlaying) yield return new ExitPlayMode(); }
 }
