@@ -13,7 +13,7 @@ Reset clears supported body motion, selected particles, trails and explicit chil
 
 External SetActive(false), or an inactive parent, does not return a lease. Inspection labels externally disabled active objects. Unsupported reparenting/scene movement retires the instance. Stored GameObject references remain the caller's responsibility: only a captured immutable lease protects a delayed lifecycle operation.
 
-Completion is polled only for active leases with selected rules, after at least one activation frame. Required unstarted and paused participants remain pending; a configured warning grace interval is not a guessed timeout. Natural all/first completion is distinct from lifetime, contacts and explicit return. FAILED participants use COMPLETION_FAILED. New game audio uses the optional FMOD adapter; existing AudioSource content must use adapter-owned playback/pause, with arbitrary external manipulation explicitly unsupported.
+Completion is polled only for active leases with selected rules, after at least one activation frame. Required unstarted and paused participants remain pending; a configured warning grace interval is not a guessed timeout. Natural all/first completion is distinct from lifetime, contacts and explicit return. FAILED participants use COMPLETION_FAILED. New game audio can use Audio's optional backend-neutral AudioPoolCompletion with built-in Unity audio by default; FMOD is optional. Existing AudioSource content must use adapter-owned playback/pause, with arbitrary external manipulation explicitly unsupported.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json

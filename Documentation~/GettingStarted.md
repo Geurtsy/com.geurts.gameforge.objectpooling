@@ -29,7 +29,7 @@ God's JSON settings contain the catalogue Resources key and scalar budgets. Reso
 
 Removing the package uses God's normal confirmed flow and removes only its JSON settings. Project-owned definitions, catalogue assets and prefabs are retained and can show missing script types until the package is reinstalled. No scene, commercial asset or game-design document is rewritten by package startup.
 
-See [Runtime API](RuntimeApi.md), [field reference](ObjectPoolObjectReference.md), [lifecycle](LifecycleAndReset.md), [integration](SceneAndAdapterIntegration.md), and [validation](Validation.md).
+For current APIs read the public [runtime facade](../Runtime/ObjectPoolingRuntime.cs), [service](../Runtime/ObjectPoolingService.cs) and [lifecycle extension contracts](../Runtime/ObjectPoolLifecycle.cs). Continue with the [checked game integration](GameIntegration.md), [field reference](ObjectPoolObjectReference.md), [lifecycle](LifecycleAndReset.md) and [integration](SceneAndAdapterIntegration.md). RuntimeApi.md and Validation.md retain historical evidence and are not current API routing.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
