@@ -2,22 +2,25 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
   "packageVersion": "0.8.2",
-  "sourceFingerprint": "bc46abe8569be55552540290106e2cda1d710de02d8767834ed0baeafe3d0680",
-  "testedCandidateCommit": "439557d53b95359a1d08946098724420d7e2b8a2",
+  "sourceFingerprint": "4bd4f75c47cf256a9ffab037511b0b1fa050d2a0807ee6b970e2a0b57fc7cc27",
+  "testedCandidateCommit": "8cea44866047d6bf182a46c8583f2fc2e49fc58e",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
-  "publicationReady": false,
-  "passed": 86,
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
+  "passed": 87,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
-    "version": "0.59.0",
-    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
   },
-  "scope": "Pending fresh validation after preserving upstream integration recipes and selecting unoccupied releases.",
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
   "findings": [
     {
       "id": "GF-R3-001",
@@ -97,10 +100,10 @@
   "runs": [
     {
       "kind": "full",
-      "passed": 86,
+      "passed": 87,
       "failed": 0,
       "skipped": 0,
-      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
       "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
     }
   ],
@@ -114,26 +117,44 @@
   ],
   "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
   "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "testedCandidateCommit": "8cea44866047d6bf182a46c8583f2fc2e49fc58e",
+      "scope": "Copied declared source and tests exactly into the isolated real-dependency Editor fixture; complete declared workflows passed. Native, interactive and device limits remain separate."
+    }
+  ],
   "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
   "visualEvidence": [
     {
       "file": "Documentation~/Validation/Compliance17/pool_definition_360_collapsed.png",
-      "sha256": "d19cf225756fb05d2fe5c1184d12d5581d969fcd0bd41d82a375e6d920852551",
+      "sha256": "01a871d7fc1fc039f8380438d96a4a3e72263d238e1f21eae1166e29b3df492c",
       "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
     },
     {
       "file": "Documentation~/Validation/Compliance17/pool_definition_360_expanded.png",
-      "sha256": "15ce5a3e40b86f2c1ff2df1e40e8c362b25b0e700ff77e0b42345145893debf1",
+      "sha256": "df5eb8225cb4b32a2aa44f55399e70608780fa491b7c233e5fc38cbb5c4e7e69",
       "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
     },
     {
       "file": "Documentation~/Validation/Compliance17/pool_definition_650_collapsed.png",
-      "sha256": "5dd68042b47a3f459f24b7fbcb4ad70967c3043ba12c75d0c890d6cdbcf9a8be",
+      "sha256": "dd901015bef1c3a90d620f4d0e060007ed5a4e40c2df82e9d62191677fb624d3",
       "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
     },
     {
       "file": "Documentation~/Validation/Compliance17/pool_definition_650_expanded.png",
-      "sha256": "63a90ee9f502f6d37850feec3576c0fbea273af67d9708139b89737e8ff427a0",
+      "sha256": "21252eb416c8a2ddbe3f2009b0118d195f872d88d45bc57362a7eaff12723716",
       "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
     },
     {
@@ -157,6 +178,6 @@
       "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
     }
   ],
-  "ordinalSourceTreeSha256": "c72b81cc026a2108be80d8cab6cfcb26ac387351b031c5e0ba7c35f1ec56f446",
+  "ordinalSourceTreeSha256": "f547497b22db5c974dbe1a32b2e67588300423c3e11dd0deeec310a52078e2f5",
   "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
 }
