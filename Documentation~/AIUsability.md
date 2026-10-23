@@ -15,6 +15,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Author and use a pool | [Read this section](GettingStarted.md) |
 | Own and release a gameplay lease | [Read this section](GameIntegration.md) |
 | Implement reset and withdrawal | [Read this section](LifecycleAndReset.md) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
