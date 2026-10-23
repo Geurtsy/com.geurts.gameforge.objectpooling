@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.8.2
+# Lifecycle and reset — 0.8.3
 God owns startup/stop. Editor registration does not create gameplay objects. One runner owns the runtime scheduler. Stop immediately rejects operations, cancels preparations, disposes subscriptions/registrations and deactivates owned clones before Unity's deferred destruction settles. Re-enable uses a new epoch.
 
 Creation reserves capacity before Instantiate or extension callbacks. Clones are instantiated beneath an inactive staging root and explicitly made inactive before reparenting. Structural-index/component-order bindings handle duplicate names without ambiguous lookups. Bindings and authored reset baselines are captured once. Missing components retire corrupt clones; the system does not reconstruct arbitrary destroyed hierarchies.
@@ -19,7 +19,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.2",
+  "packageVersion": "0.8.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

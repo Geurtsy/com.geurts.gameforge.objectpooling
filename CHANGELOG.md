@@ -1,4 +1,8 @@
 # Changelog
+
+## 0.8.3 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.8.2 — 2026-10-11
 
 - Protect all explicit authoring mutations and supply local component Help; validate saved scheduler policies.
