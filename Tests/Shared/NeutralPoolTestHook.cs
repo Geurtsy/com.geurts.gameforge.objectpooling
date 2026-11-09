@@ -8,7 +8,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
     public sealed class NeutralPoolTestHook : MonoBehaviour, IForgePoolLifecycle, IForgePoolCompletionSource
     {
         public FORGE_POOL_COMPLETION_STATE State = FORGE_POOL_COMPLETION_STATE.RUNNING;
-        public ForgePoolLease Lease;
+        [System.NonSerialized] public ForgePoolLease Lease;
         public int Prepared, Spawned, Returned;
         /// <summary>Initialises without game or audio resources.</summary>
         public void PoolInitialize() { }
