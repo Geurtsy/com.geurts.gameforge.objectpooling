@@ -9,7 +9,7 @@ namespace Geurts.GameForge.ObjectPooling
     public sealed class ObjectPoolAudioSourceCompatibility : ObjectPoolBehaviour, IPoolCompletionSource
     {
         [SerializeField, ForgeSection("Playback"), BoxGroup("Playback/Values", false), Required, Tooltip("Existing local source whose playback this participant exclusively owns while leased.")]
-        private AudioSource _source;
+        private AudioSource _source = default;
         [SerializeField, ForgeSection("Playback"), BoxGroup("Playback/Values", false), Tooltip("Start the authored clip after the pool commits activation.")]
         private bool _playOnSpawn = true;
         private POOL_COMPLETION_STATE _state;

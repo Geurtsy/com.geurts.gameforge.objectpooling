@@ -1,4 +1,4 @@
-# Object Pooling 0.8.3
+# Object Pooling 0.8.4
 Source implementation requiring God **0.35.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Historical automatic-authoring validation passed 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringPatchValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
 
 1. Install God 0.38.3 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
@@ -35,7 +35,7 @@ For current APIs read the public [runtime facade](../Runtime/ObjectPoolingRuntim
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.3",
+  "packageVersion": "0.8.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

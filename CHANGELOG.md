@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4 - 2026-11-09
+
+- Fix Unity6.6 compiler compatibility in the owning source while preserving serialized defaults, explicit import consent and public behavior.
+
 ## 0.8.3 - 2026-10-23
 
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
