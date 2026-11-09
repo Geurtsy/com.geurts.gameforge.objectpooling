@@ -24,7 +24,8 @@
     "Documentation~/DecisionLog.md",
     "Documentation~/ImplementationProgress.md",
     "Documentation~/RuntimeApi.md",
-    "Documentation~/IntegratedSetup.md"
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/History/AIUsabilityValidation-0.8.3.json"
   ],
   "examples": [
     {
