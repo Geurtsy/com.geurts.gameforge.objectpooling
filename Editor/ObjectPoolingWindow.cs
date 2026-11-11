@@ -26,6 +26,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private VisualElement _list, _draftPanel;
         private ObjectField _catalogueField;
         private string _search = "";
+        private readonly List<(ObjectPoolObject Definition, string Path)> _definitions = new List<(ObjectPoolObject, string)>();
+        private bool _definitionsDirty = true;
         private ObjectPoolingSettings _settings;
         private PropertyTree _settingsTree;
         private IVisualElementScheduledItem _refresh;
@@ -130,7 +132,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             _draftPanel.Add(Action("Create Object Pool Object", () => {
                 EnsureCatalogue();
                 _selected = ObjectPoolAuthoring.CreateInStandardFolder(_draft, _catalogue); SaveCatalogueResource();
-                Selection.activeObject = _selected; EditorGUIUtility.PingObject(_selected); ClearDraft(); BuildDraftPanel(); RefreshList(); Message("Complete: definition saved and registered. Add Scene Pool Configuration next.");
+                Selection.activeObject = _selected; EditorGUIUtility.PingObject(_selected); ClearDraft(); BuildDraftPanel(); DefinitionsChanged(); Message("Complete: definition saved and registered. Add Scene Pool Configuration next.");
             }, () => Application.isPlaying ? "Create assets outside Play Mode." : ObjectPoolAuthoring.Validate(_draft)));
 
         }
@@ -190,11 +192,23 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             }
             parent.Add(block);
         }
+        /// <summary>Filters a retained asset inventory; typing a search does not rescan the Asset Database.</summary>
         private void RefreshList()
         {
             if (_list == null) return; _list.Clear();
-            foreach (string guid in AssetDatabase.FindAssets("t:ObjectPoolObject")) {
-                string path = AssetDatabase.GUIDToAssetPath(guid); var value = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(path);
+            if (_definitionsDirty)
+            {
+                _definitions.Clear();
+                foreach (string guid in AssetDatabase.FindAssets("t:ObjectPoolObject"))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    var value = AssetDatabase.LoadAssetAtPath<ObjectPoolObject>(path);
+                    if (value) _definitions.Add((value, path));
+                }
+                _definitionsDirty = false;
+            }
+            foreach (var definition in _definitions) {
+                string path = definition.Path; var value = definition.Definition;
                 if (!value || (!string.IsNullOrEmpty(_search) && (value.DisplayName + " " + path).IndexOf(_search, StringComparison.OrdinalIgnoreCase) < 0)) continue;
                 _list.Add(Action(value.DisplayName + " · " + path, () => { _selected = value; Message("Selected: " + path + ". " + ObjectPoolAuthoring.Analyze(value)); }));
             }
@@ -275,9 +289,11 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private static Label Text(string value, string style = null) { var label = new Label(value); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
         private static BrickSettingsStore Store() => new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
         private void ClearDraft() { if (_draftEditor) DestroyImmediate(_draftEditor); if (_draft) DestroyImmediate(_draft); _draft = null; _draftEditor = null; }
-        private void OnEnable() { EditorSceneManager.activeSceneChangedInEditMode += SceneContextChanged; EditorApplication.playModeStateChanged += PlayContextChanged; }
+        private void OnEnable() { _definitionsDirty = true; EditorApplication.projectChanged += DefinitionsChanged; EditorSceneManager.activeSceneChangedInEditMode += SceneContextChanged; EditorApplication.playModeStateChanged += PlayContextChanged; }
+        /// <summary>Refreshes the browser after imported, created, renamed or removed definitions change.</summary>
+        private void DefinitionsChanged() { _definitionsDirty = true; RefreshList(); }
         private void SceneContextChanged(Scene previous, Scene next) => InvalidateFindings();
         private void PlayContextChanged(PlayModeStateChange state) => InvalidateFindings();
-        private void OnDisable() { EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
+        private void OnDisable() { EditorApplication.projectChanged -= DefinitionsChanged; _definitions.Clear(); _definitionsDirty = true; EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
     }
 }
