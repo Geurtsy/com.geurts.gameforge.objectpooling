@@ -1,4 +1,4 @@
-# Scene and adapter integration — 0.8.5
+# Scene and adapter integration — 0.8.6
 Core Object Pooling requires only God as a Geurts brick. Scene Loading 0.2.1 adds optional God-contract hooks; neither package references the other's implementation assembly. Diagnostics remains an optional renderer/policy owner. No concrete networking framework is installed or inferred.
 
 Scene-local keys distinguish definition, runtime scene handle and service epoch. Persistent stock is shared, while each lease separately tracks its logical owner and physical Unity scene/parent. Runtime ownership never uses scene names or paths as instance keys. Existing Scene Loading logical/runtime Play-copy mapping remains untouched.

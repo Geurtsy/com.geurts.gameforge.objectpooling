@@ -1,4 +1,4 @@
-# Object Pool Object reference — 0.8.5
+# Object Pool Object reference — 0.8.6
 An Object Pool Object is a definition asset, not a spawned instance. Each pool captures an immutable definition snapshot. Editing a definition during Play affects a future pool lifetime; editing scalar settings affects the next service lifetime.
 
 | Fields | Meaning and default |
