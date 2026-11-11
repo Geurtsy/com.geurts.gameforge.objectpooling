@@ -289,11 +289,13 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private static Label Text(string value, string style = null) { var label = new Label(value); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
         private static BrickSettingsStore Store() => new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
         private void ClearDraft() { if (_draftEditor) DestroyImmediate(_draftEditor); if (_draft) DestroyImmediate(_draft); _draft = null; _draftEditor = null; }
+        /// <summary>Observes project and scene changes for this window's lifetime.</summary>
         private void OnEnable() { _definitionsDirty = true; EditorApplication.projectChanged += DefinitionsChanged; EditorSceneManager.activeSceneChangedInEditMode += SceneContextChanged; EditorApplication.playModeStateChanged += PlayContextChanged; }
         /// <summary>Refreshes the browser after imported, created, renamed or removed definitions change.</summary>
         private void DefinitionsChanged() { _definitionsDirty = true; RefreshList(); }
         private void SceneContextChanged(Scene previous, Scene next) => InvalidateFindings();
         private void PlayContextChanged(PlayModeStateChange state) => InvalidateFindings();
+        /// <summary>Releases owned callbacks, cached definitions and transient authoring resources.</summary>
         private void OnDisable() { EditorApplication.projectChanged -= DefinitionsChanged; _definitions.Clear(); _definitionsDirty = true; EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
     }
 }
