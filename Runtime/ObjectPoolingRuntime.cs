@@ -67,7 +67,9 @@ namespace Geurts.GameForge.ObjectPooling
     public sealed class ObjectPoolingRunner : MonoBehaviour
     {
         internal ObjectPoolingService Service;
+        /// <summary>Drives the Unity frame boundary required for deferred returns, preparation and authored lifetime rules.</summary>
         private void Update() { Service?.Tick(Time.frameCount, Time.timeAsDouble, Time.unscaledTimeAsDouble); }
+        /// <summary>Disposes the scheduler's pool service once and releases its reference when the host object is destroyed.</summary>
         private void OnDestroy() { Service?.Dispose(); Service = null; }
     }
 }

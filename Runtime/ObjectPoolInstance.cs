@@ -8,11 +8,25 @@ namespace Geurts.GameForge.ObjectPooling
 {
     internal enum POOL_STATE { CREATING, INACTIVE, PREPARING, ACTIVE, DEFERRED, RETURN_PENDING, RETURNING, DESTROY_PENDING, DESTROYED }
 
+    /// <summary>Owns one stable slot index and the state of its current clone and lease generation.</summary>
     internal sealed class PoolSlot
     {
         internal int Index, Boundary, ActivationFrame;
         internal ulong Generation;
-        internal POOL_STATE State;
+        private POOL_STATE _state;
+
+        /// <summary>Tracks active membership before a transition can invoke lifecycle callbacks.</summary>
+        internal POOL_STATE State
+        {
+            get => _state;
+            set
+            {
+                if (_state == POOL_STATE.ACTIVE) Pool.ActiveSlots--;
+                if (value == POOL_STATE.ACTIVE) Pool.ActiveSlots++;
+                _state = value;
+            }
+        }
+
         internal PoolRecord Pool;
         internal GameObject Instance;
         internal ObjectPoolBindings Bindings;
@@ -29,10 +43,11 @@ namespace Geurts.GameForge.ObjectPooling
     {
         internal ObjectPoolingService Service;
         internal PoolSlot Slot;
+        /// <summary>Notifies the pool once and drops the tracker references when Unity destroys this clone.</summary>
         private void OnDestroy() { if (Service != null) Service.NotifyDestroyed(Slot); Service = null; Slot = null; }
     }
 
-    // Binding resolution uses structural indices and component order, never names or runtime reflection.
+    /// <summary>Caches prefab-to-clone bindings and per-lease reset and completion state for one clone.</summary>
     internal sealed class ObjectPoolBindings
     {
         internal readonly IForgePoolLifecycle[] Hooks;
@@ -50,8 +65,12 @@ namespace Geurts.GameForge.ObjectPooling
         private readonly GameObject[] _activeObjects;
         private readonly bool[] _activeStates;
 
+        /// <summary>Maps authored component references to their clone and captures the template reset state.</summary>
+        /// <param name="definition">The pool's snapshotted prefab policy.</param>
+        /// <param name="clone">The inactive instance with the prefab's component structure.</param>
         internal ObjectPoolBindings(ObjectPoolObject definition, GameObject clone)
         {
+            // Match prefab references by hierarchy and component order before invoking any hooks.
             var mapping = new Dictionary<UnityEngine.Object, UnityEngine.Object>();
             Transform[] originals = definition.Prefab.GetComponentsInChildren<Transform>(true);
             Transform[] copies = clone.GetComponentsInChildren<Transform>(true);
@@ -104,6 +123,9 @@ namespace Geurts.GameForge.ObjectPooling
             for (int i = 0; i < _activeObjects.Length; i++) { _activeObjects[i] = (GameObject)mapping[definition.ResetActiveStates[i]]; _activeStates[i] = _activeObjects[i].activeSelf; }
         }
 
+        /// <summary>Clears selected effects and physics and restores authored transforms and child states before reuse.</summary>
+        /// <param name="definition">The pool's snapshotted reset policy.</param>
+        /// <param name="acquisition">Whether this reset prepares an inactive clone for a new lease.</param>
         internal void Reset(ObjectPoolObject definition, bool acquisition)
         {
             if (definition.ResetMotion)
@@ -119,12 +141,17 @@ namespace Geurts.GameForge.ObjectPooling
             for (int i = 0; i < _activeObjects.Length; i++) { Require(_activeObjects[i]); _activeObjects[i].SetActive(_activeStates[i]); }
         }
 
+        /// <summary>Starts the authored play-on-awake systems and records which selected roots have started.</summary>
         internal void StartParticles()
         {
             foreach (var particle in _allSelectedParticles) { Require(particle); if (particle.main.playOnAwake) particle.Play(false); }
             for (int i = 0; i < Particles.Length; i++) _particleStarted[i] = Particles[i].main.playOnAwake || Particles[i].isPlaying || Particles[i].isPaused;
         }
 
+        /// <summary>Combines particle and lifecycle completion without treating unstarted or paused participants as complete.</summary>
+        /// <param name="lease">The active generation passed to custom participants.</param>
+        /// <param name="first">Whether any completed participant is sufficient instead of requiring all.</param>
+        /// <returns>The combined state, with failure taking precedence.</returns>
         internal POOL_COMPLETION_STATE CompletionState(ForgePoolLease lease, bool first)
         {
             int completed = 0; bool waiting = false;
@@ -150,7 +177,12 @@ namespace Geurts.GameForge.ObjectPooling
             return waiting ? POOL_COMPLETION_STATE.WAITING_TO_START : POOL_COMPLETION_STATE.RUNNING;
         }
 
+        /// <summary>Rejects reuse when an expected Unity component has been destroyed.</summary>
+        /// <param name="value">The required bound Unity object.</param>
         private static void Require(UnityEngine.Object value) { if (!value) throw new InvalidOperationException("A bound pool component was destroyed; this instance cannot safely be reused."); }
+        /// <summary>Translates a shared completion result to the pool's internal state.</summary>
+        /// <param name="state">The shared result supplied by a completion participant.</param>
+        /// <returns>The internal completion state, treating unknown values as failure.</returns>
         private static POOL_COMPLETION_STATE ConvertCompletion(FORGE_POOL_COMPLETION_STATE state)
         {
             switch (state)

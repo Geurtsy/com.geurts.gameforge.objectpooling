@@ -16,7 +16,7 @@ namespace Geurts.GameForge.ObjectPooling
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.8.6";
+        public const string PackageVersion = "0.8.7";
         private ObjectPoolingService _service;
         private ObjectPoolingRunner _runner;
         private GameObject _owner;
@@ -63,6 +63,8 @@ namespace Geurts.GameForge.ObjectPooling
             catch { Stop(); throw; }
         }
 
+        /// <summary>Stops brick setup when an owned pool operation reports failure.</summary>
+        /// <param name="result">The result of the required setup operation.</param>
         private static void Require(ForgePoolResult result) { if (!result.Success) throw new System.InvalidOperationException(result.Code + ": " + result.Message); }
 
         /// <summary>Immediately invalidates runtime work and safely releases owned resources, including partial startup.</summary>

@@ -11,6 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.ObjectPooling
 {
+    /// <summary>Owns one definition snapshot, clone ledger and counters for a single admission scope.</summary>
     internal sealed class PoolRecord
     {
         internal long Id;
@@ -21,7 +22,7 @@ namespace Geurts.GameForge.ObjectPooling
         internal readonly Stack<int> Free = new Stack<int>();
         internal TaskCompletionSource<ForgePoolResult> Preparation;
         internal bool Closed, InitialTriggered;
-        internal int Owned, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
+        internal int Owned, ActiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
         internal string LastFailure = "";
         internal FORGE_POOL_RETURN_REASON LastReason;
     }
@@ -170,7 +171,8 @@ namespace Geurts.GameForge.ObjectPooling
                 if (!Active(slot)) return SpawnInterrupted(slot);
                 slot.Bindings.StartParticles();
                 foreach (var hook in slot.Bindings.Hooks) { hook.PoolSpawned(lease); if (!Active(slot)) return SpawnInterrupted(slot); }
-                int count = CountActive(slot.Pool); if (count > slot.Pool.Peak) slot.Pool.Peak = count;
+                // Record the peak only after callbacks leave this activation usable.
+                if (slot.Pool.ActiveSlots > slot.Pool.Peak) slot.Pool.Peak = slot.Pool.ActiveSlots;
                 if (slot.WasReuse) { slot.Pool.Reuses++; slot.WasReuse = false; }
                 if (_settings.DetailedLogging && ForgeLog.CaptureAvailable) ForgeLog.Info("Activated pool lease: " + slot.Pool.Definition.DisplayName, FORGE_AUDIENCE.DEVELOPER, slot.Instance, "Object Pooling");
                 return default;
@@ -249,6 +251,10 @@ namespace Geurts.GameForge.ObjectPooling
             return default;
         }
 
+        /// <summary>Waits for a shared preparation without letting this consumer cancel its producer.</summary>
+        /// <param name="producer">The pool's shared preparation task.</param>
+        /// <param name="token">The caller's cancellation token.</param>
+        /// <returns>The producer result or a cancelled result for this waiter.</returns>
         private static async Task<ForgePoolResult> Wait(Task<ForgePoolResult> producer, CancellationToken token)
         {
             var cancel = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -256,6 +262,9 @@ namespace Geurts.GameForge.ObjectPooling
             { var winner = await Task.WhenAny(producer, cancel.Task); return winner == producer ? await producer : Result(FORGE_POOL_RESULT.CANCELLED); }
         }
 
+        /// <summary>Reuses a scheduled preparation or creates one pending producer for the selected pool.</summary>
+        /// <param name="pool">The scope that owns the producer.</param>
+        /// <returns>The shared preparation result.</returns>
         private Task<ForgePoolResult> Schedule(PoolRecord pool)
         {
             pool.InitialTriggered = true;
@@ -335,6 +344,7 @@ namespace Geurts.GameForge.ObjectPooling
             }
         }
 
+        /// <summary>Retires the oldest eligible idle clones within the frame budget and each pool's healthy-stock floor.</summary>
         private void Shrink()
         {
             for (int remaining = _settings.DestructionsPerFrame; remaining > 0; remaining--)
@@ -418,6 +428,11 @@ namespace Geurts.GameForge.ObjectPooling
             return default;
         }
 
+        /// <summary>Returns the existing scope snapshot or admits a validated definition into a new scope.</summary>
+        /// <param name="id">The registered definition identifier.</param>
+        /// <param name="scene">The requested logical owner scene.</param>
+        /// <param name="pool">The resolved scope on success.</param>
+        /// <returns>The admission result and reason for refusal.</returns>
         private ForgePoolResult GetPool(string id, Scene scene, out PoolRecord pool)
         {
             pool = null; var guard = Guard(); if (!guard.Success) return guard;
@@ -445,8 +460,15 @@ namespace Geurts.GameForge.ObjectPooling
             _pools.Add(pool); _byId.Add(pool.Id, pool); _byScope.Add((id, scope), pool); return default;
         }
 
+        /// <summary>Formats the stable identity of an inactive pool container using the current shared width.</summary>
+        /// <param name="identity">The service-assigned container number.</param>
+        /// <returns>The registry-role container name.</returns>
         private string InactivePoolName(long identity) => "GRP_ObjectPooling_InactivePool" + identity.ToString("D" + _poolNameWidth, System.Globalization.CultureInfo.InvariantCulture);
 
+        /// <summary>Reserves capacity before instantiating and binding an inactive clone.</summary>
+        /// <param name="pool">The owning scope and snapshotted definition.</param>
+        /// <param name="slot">The created slot on success.</param>
+        /// <returns>The creation result and reason for refusal or failure.</returns>
         private ForgePoolResult Create(PoolRecord pool, out PoolSlot slot)
         {
             slot = null;
@@ -469,6 +491,10 @@ namespace Geurts.GameForge.ObjectPooling
             catch (Exception error) { Fail(pool, error); Retire(slot); if (!slot.Instance) NotifyDestroyed(slot); return Result(FORGE_POOL_RESULT.CREATION_FAILED, error.Message); }
         }
 
+        /// <summary>Checks ownership, cancellation, pose and parent constraints before a reservation proceeds.</summary>
+        /// <param name="pool">The owning scope and snapshotted definition.</param>
+        /// <param name="request">The proposed scene, pose and lifetime inputs.</param>
+        /// <returns>Success or the first rejected constraint.</returns>
         private ForgePoolResult ValidateRequest(PoolRecord pool, in ForgePoolSpawnRequest request)
         {
             if (!ValidScene(request.Owner)) return Result(FORGE_POOL_RESULT.INVALID_OWNER_SCENE);
@@ -485,6 +511,8 @@ namespace Geurts.GameForge.ObjectPooling
             return default;
         }
 
+        /// <summary>Moves the inactive clone into its target scene and applies its requested parent and pose.</summary>
+        /// <param name="slot">The reservation holding the spawn request.</param>
         private void Place(PoolSlot slot)
         {
             var transform = slot.Instance.transform; transform.SetParent(null, false);
@@ -494,9 +522,18 @@ namespace Geurts.GameForge.ObjectPooling
             transform.localScale = slot.Request.OverrideScale ? slot.Request.Scale : slot.Pool.Definition.Prefab.transform.localScale;
         }
 
+        /// <summary>Checks that an active clone still belongs to the requested scene and parent.</summary>
+        /// <param name="slot">The active clone and recorded placement.</param>
+        /// <returns>Whether the physical placement still matches the request.</returns>
         private bool PhysicalPlacementValid(PoolSlot slot) => slot.Instance.gameObject.scene == (slot.Pool.Definition.KeepActiveAcrossScenes ? _root.scene : slot.Request.Owner) && slot.Instance.transform.parent == slot.Request.Parent;
+        /// <summary>Exits active ownership immediately and schedules cleanup at the next frame boundary.</summary>
+        /// <param name="slot">The lease owner being returned.</param>
+        /// <param name="reason">The recorded cause of the return.</param>
         private void QueueReturn(PoolSlot slot, FORGE_POOL_RETURN_REASON reason) { slot.State = POOL_STATE.RETURN_PENDING; slot.Reason = reason; slot.Pool.LastReason = reason; slot.Boundary = _frame + 1; }
 
+        /// <summary>Runs return cleanup once and either frees, defers or retires the clone.</summary>
+        /// <param name="slot">The slot awaiting cleanup.</param>
+        /// <param name="beforeUnload">Whether physical reuse must wait until after an unloading scene boundary.</param>
         private void ReturnNow(PoolSlot slot, bool beforeUnload = false)
         {
             if (slot.Cleaning || slot.State >= POOL_STATE.DESTROY_PENDING) return;
@@ -511,6 +548,9 @@ namespace Geurts.GameForge.ObjectPooling
             else MakeFree(slot);
         }
 
+        /// <summary>Invokes return participants in reverse order, then resets the clone when available.</summary>
+        /// <param name="slot">The lease and bindings being released.</param>
+        /// <returns>Whether cleanup encountered a failure.</returns>
         private bool Cleanup(PoolSlot slot)
         {
             if (slot.Cleaned) return false;
@@ -522,12 +562,16 @@ namespace Geurts.GameForge.ObjectPooling
             return failed;
         }
 
+        /// <summary>Returns a usable clone to inactive stock or retires it when its scope has closed.</summary>
+        /// <param name="slot">The cleaned or newly prepared slot.</param>
         private void MakeFree(PoolSlot slot)
         {
             if (_stopped || slot.Pool.Closed || !slot.Instance || slot.State >= POOL_STATE.DESTROY_PENDING) { Retire(slot); return; }
             slot.State = POOL_STATE.INACTIVE; slot.Cleaning = false; slot.IdleSince = _unscaled; slot.Request = default; slot.Pool.Free.Push(slot.Index);
         }
 
+        /// <summary>Leaves active ownership before cleanup and marks the clone for destruction.</summary>
+        /// <param name="slot">The slot to retire, if still live.</param>
         private void Retire(PoolSlot slot)
         {
             if (slot == null || slot.State >= POOL_STATE.DESTROY_PENDING) return;
@@ -541,12 +585,16 @@ namespace Geurts.GameForge.ObjectPooling
             else NotifyDestroyed(slot);
         }
 
+        /// <summary>Releases each clone's permanently owned lifecycle hooks in reverse order once.</summary>
+        /// <param name="slot">The clone whose permanent bindings are being released.</param>
         private void DisposeHooks(PoolSlot slot)
         {
             if (slot.Disposed) return; slot.Disposed = true;
             if (slot.Bindings != null) for (int i = slot.Bindings.Hooks.Length - 1; i >= 0; i--) try { slot.Bindings.Hooks[i].PoolDispose(); } catch (Exception error) { Fail(slot.Pool, error); }
         }
 
+        /// <summary>Accounts for clone destruction and exceptional cancellation once, even during callbacks.</summary>
+        /// <param name="slot">The ledger slot whose Unity instance was destroyed.</param>
         internal void NotifyDestroyed(PoolSlot slot)
         {
             if (slot == null || slot.State == POOL_STATE.DESTROYED || slot.DestructionReported) return;
@@ -563,9 +611,14 @@ namespace Geurts.GameForge.ObjectPooling
             DisposeHooks(slot); slot.Instance = null; slot.Request = default;
         }
 
+        /// <summary>Notifies owner-aware participants while the slot remains active and retires on callback failure.</summary>
+        /// <param name="slot">The live lease whose scene ownership changed.</param>
+        /// <param name="owner">The new owner or an invalid scene when ownership ended.</param>
         private void NotifyOwner(PoolSlot slot, Scene owner)
         { foreach (var hook in slot.Bindings.OwnerHooks) { if (!Active(slot)) break; try { hook.PoolOwnerChanged(slot.Lease, owner); } catch (Exception error) { Fail(slot.Pool, error); Retire(slot); } } }
 
+        /// <summary>Closes or retires slots for the unloaded scene while preserving eligible persistent ownership.</summary>
+        /// <param name="scene">The scene whose Unity unload completed.</param>
         private void SceneUnloaded(Scene scene)
         {
             if (_stopped) return;
@@ -606,6 +659,10 @@ namespace Geurts.GameForge.ObjectPooling
             if (_root) { _root.SetActive(false); DestroyOwned(_root); }
         }
 
+        /// <summary>Checks epoch, generation, scope and live instance before resolving a lease.</summary>
+        /// <param name="lease">The caller's generation-bound ownership.</param>
+        /// <param name="slot">The resolved ledger slot on success.</param>
+        /// <returns>Success or the lease validation failure.</returns>
         private ForgePoolResult Resolve(ForgePoolLease lease, out PoolSlot slot)
         {
             slot = null; var guard = Guard(); if (!guard.Success) return guard;
@@ -615,20 +672,60 @@ namespace Geurts.GameForge.ObjectPooling
             return default;
         }
 
+        /// <summary>Rejects wrong-thread calls and calls after service shutdown.</summary>
+        /// <returns>The service's admission result.</returns>
         private ForgePoolResult Guard() => Thread.CurrentThread.ManagedThreadId != _thread ? Result(FORGE_POOL_RESULT.WRONG_THREAD) : _stopped ? Result(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE) : default;
+        /// <summary>Checks that a scene is loaded and matches the fixed preview owner when present.</summary>
+        /// <param name="scene">The proposed owner scene.</param>
+        /// <returns>Whether the scene can be used as an owner.</returns>
         private bool ValidScene(Scene scene) => scene.IsValid() && scene.isLoaded && (!_preview || scene == _previewScene);
+        /// <summary>Checks that preparation still owns a live clone after callbacks.</summary>
+        /// <param name="slot">The slot being prepared.</param>
+        /// <returns>Whether the reservation remains usable.</returns>
         private bool Preparing(PoolSlot slot) => !_stopped && !slot.Pool.Closed && slot.Instance && slot.State == POOL_STATE.PREPARING;
+        /// <summary>Checks that activation still owns a live clone after callbacks.</summary>
+        /// <param name="slot">The activated slot.</param>
+        /// <returns>Whether the active lease remains usable.</returns>
         private bool Active(PoolSlot slot) => !_stopped && !slot.Pool.Closed && slot.Instance && slot.State == POOL_STATE.ACTIVE;
+        /// <summary>Retires a still-owned slot when a callback prevents the spawn from completing.</summary>
+        /// <param name="slot">The interrupted slot.</param>
+        /// <returns>The destruction or return reason for the failed spawn.</returns>
         private ForgePoolResult SpawnInterrupted(PoolSlot slot) { bool missing = !slot.Instance; if (slot.State == POOL_STATE.PREPARING || slot.State == POOL_STATE.ACTIVE) Retire(slot); return Result(missing ? FORGE_POOL_RESULT.INSTANCE_DESTROYED : FORGE_POOL_RESULT.RETURNED_DURING_SPAWN); }
+        /// <summary>Counts stock that has not entered destruction.</summary>
+        /// <param name="pool">The scope to examine.</param>
+        /// <returns>The healthy-stock count used for preparation and shrinking.</returns>
         private static int Healthy(PoolRecord pool) { int count = 0; foreach (var slot in pool.Slots) if (slot.State < POOL_STATE.DESTROY_PENDING) count++; return count; }
-        private static int CountActive(PoolRecord pool) { int count = 0; foreach (var slot in pool.Slots) if (slot.State == POOL_STATE.ACTIVE) count++; return count; }
+        /// <summary>Completes the shared producer once with the final result and its creation count.</summary>
+        /// <param name="pool">The scope owning the producer.</param>
+        /// <param name="result">The terminal result to publish.</param>
         private static void FinishPreparation(PoolRecord pool, ForgePoolResult result) { pool.Preparation?.TrySetResult(new ForgePoolResult(result.Code, result.Message, pool.Creations)); }
+        /// <summary>Destroys owned Unity objects immediately in previews and at Unity's runtime boundary in play.</summary>
+        /// <param name="value">The owned object to destroy.</param>
         private void DestroyOwned(Object value) { if (_preview || !Application.isPlaying) Object.DestroyImmediate(value); else Object.Destroy(value); }
+        /// <summary>Checks each component of a spawn vector.</summary>
+        /// <param name="value">The position or scale to check.</param>
+        /// <returns>Whether every component is finite.</returns>
         private static bool Finite(Vector3 value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        /// <summary>Checks that a requested rotation is finite and has usable magnitude.</summary>
+        /// <param name="value">The rotation to check.</param>
+        /// <returns>Whether the rotation can be used.</returns>
         private static bool Finite(Quaternion value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z) && IsFinite(value.w) && value.x * value.x + value.y * value.y + value.z * value.z + value.w * value.w > 0.000001f;
+        /// <summary>Checks a position, scale or rotation component for a finite numeric value.</summary>
+        /// <param name="value">The component to check.</param>
+        /// <returns>Whether the value is finite.</returns>
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        /// <summary>Creates a result for the pool's shared capability contract.</summary>
+        /// <param name="code">The structured outcome.</param>
+        /// <param name="message">An optional explanation of the outcome.</param>
+        /// <returns>The pool result with the provided code and explanation.</returns>
         internal static ForgePoolResult Result(FORGE_POOL_RESULT code, string message = "") => new ForgePoolResult(code, message);
+        /// <summary>Records a scope failure and sends the exception to the Forge diagnostics provider.</summary>
+        /// <param name="pool">The scope recording the failure.</param>
+        /// <param name="error">The exception to record.</param>
         private static void Fail(PoolRecord pool, Exception error) { pool.LastFailure = error.Message; ForgeLog.Exception(error, null, "Object Pooling"); }
+        /// <summary>Sends a warning about a clone to the Object Pooling diagnostics topic.</summary>
+        /// <param name="message">The actionable warning text.</param>
+        /// <param name="context">The related Unity object, if present.</param>
         private static void Warn(string message, Object context) => ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, context, "Object Pooling");
     }
 }

@@ -1,4 +1,14 @@
-# Lifecycle and reset — 0.8.6
+# Lifecycle and reset — 0.8.7
+
+## Help
+
+The God-owned pool service manages bounded prefab reuse in each logical scene scope. In Unity, enable Object Pooling, create an [Object Pool Object definition](ObjectPoolObjectReference.md), assign an inactive prefab and set its capacity. Add the supported spawner and return rules through [Getting Started](GettingStarted.md). For example, assign one projectile definition to a scene spawner and use an automatic lifetime or contact rule to return each projectile.
+
+A code adapter can acquire and return a generation-bound lease through the existing God service. Follow the [game integration recipe](GameIntegration.md) for ownership, reset hooks and stale-lease handling. If a spawn reaches capacity, inspect outstanding leases and pending returns. The scheduler releases a returned slot at the next safe frame boundary.
+
+Snapshots report current active slots and the highest active count observed after a successful activation. Nested callbacks can change membership before the peak is recorded. A return controller's temporary deferral removes that lease from the active count until it denies the return.
+
+## Runtime lifecycle
 God owns startup/stop. Editor registration does not create gameplay objects. One runner owns the runtime scheduler. Stop immediately rejects operations, cancels preparations, disposes subscriptions/registrations and deactivates owned clones before Unity's deferred destruction settles. Re-enable uses a new epoch.
 
 Creation reserves capacity before Instantiate or extension callbacks. Clones are instantiated beneath an inactive staging root and explicitly made inactive before reparenting. Structural-index/component-order bindings handle duplicate names without ambiguous lookups. Bindings and authored reset baselines are captured once. Missing components retire corrupt clones; the system does not reconstruct arbitrary destroyed hierarchies.
@@ -19,7 +29,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.6",
+  "packageVersion": "0.8.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

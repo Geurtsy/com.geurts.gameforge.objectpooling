@@ -11,6 +11,8 @@ Select the latest compatible released package and its exact immutable Git source
 
 Expected result: a single active lease, truthful capacity rejection and safe reuse with a new generation. The test uses a real Unity prefab and preview-scene production service to exercise spawn, return, reuse and stale lease refusal. Runtime contacts, particle visuals and device behavior remain separate. Optional audio completion uses AudioPoolCompletion and built-in audio by default; no retired FMOD Pooling package is required.
 
+For setup, capacity troubleshooting and peak-count semantics, read the [pool service Help](LifecycleAndReset.md#help).
+
 ## Checked source and fixture
 
 This standalone example is outside normal package import. For a deliberate custom extension, adapt the source into the game's existing Scripts location, with the owning package assembly reference. For Editor-only workflows use its Editor subfolder. Create only missing folder-template paths; reuse existing ones and keep foreseeable absolute/generated paths below 260 characters. No example installs optional peers, rewrites scenes or invents game policy. Test source belongs only in a disposable test assembly, never in shipped game code.
@@ -69,7 +71,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.6",
+  "packageVersion": "0.8.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
