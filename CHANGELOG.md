@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.7 — 2026-11-29
+
+- Maintain active membership at each slot transition so successful activations update the same peak statistic in constant time.
+- Complete runtime XML summaries and add pool service Help for setup, troubleshooting and peak-count semantics.
+- Verify release evidence against the exact C# source fingerprint and the declared Unity minimum.
+
 ## 0.8.6 — 2026-11-12
 
 - Filter a cached definition inventory while typing; refresh it after project changes and explicit creation, and release it with the window.

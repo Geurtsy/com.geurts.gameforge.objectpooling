@@ -4,6 +4,10 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Get-StableUnityVersion([string]$Value) {
+    Require ($Value -match '^(?<build>\d+\.\d+\.\d+)f(?<release>\d+)$') "Invalid final Unity Editor version: $Value"
+    return [version]("$($Matches.build).$($Matches.release)")
+}
 function Resolve-Owned([string]$Relative) {
     Require (-not [IO.Path]::IsPathRooted($Relative) -and $Relative -notmatch '(^|[\\/])\.\.([\\/]|$)') "Unsafe release path: $Relative"
     $path = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $Relative))
@@ -127,7 +131,10 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current package version or tested Editor.'
+    $minimumUnity = Get-StableUnityVersion "$($package.unity).$($package.unityRelease)"
+    $testedUnity = Get-StableUnityVersion $evidence.unityVersion
+    Require ($evidence.packageVersion -eq $package.version -and $testedUnity -ge $minimumUnity) 'Unity evidence does not match the current package version or supported Editor baseline.'
+    Require ($evidence.sourceFingerprint -ceq $fingerprint) 'Unity evidence does not match the current C# source fingerprint.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })

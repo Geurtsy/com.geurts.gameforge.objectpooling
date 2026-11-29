@@ -5,8 +5,12 @@ using UnityEngine;
 
 namespace Geurts.GameForge.ObjectPooling
 {
+    /// <summary>Binds supported 2D and 3D prefab contacts to the current slot lease and its return policy.</summary>
     internal static class ObjectPoolContacts
     {
+        /// <summary>Installs one selected relay per collider or attached-body GameObject while the clone is inactive.</summary>
+        /// <param name="service">The pool service that handles approved contact returns.</param>
+        /// <param name="slot">The clone and snapshotted contact policy.</param>
         internal static void Bind(ObjectPoolingService service, PoolSlot slot)
         {
             var definition = slot.Pool.Definition;
@@ -23,6 +27,12 @@ namespace Geurts.GameForge.ObjectPooling
                 foreach (var location in locations) { var relay = location.AddComponent<ObjectPoolCollisionRelay3D>(); relay.Service = service; relay.Slot = slot; }
             }
         }
+        /// <summary>Requests return of an active lease when its layer, impact, hierarchy and tag filters allow the contact.</summary>
+        /// <param name="service">The service owning the lease.</param>
+        /// <param name="slot">The slot reported by the relay.</param>
+        /// <param name="other">The object that touched the clone.</param>
+        /// <param name="speed">The impact speed, or zero for a trigger.</param>
+        /// <param name="reason">The specific collision or trigger return reason.</param>
         internal static void Contact(ObjectPoolingService service, PoolSlot slot, GameObject other, float speed, FORGE_POOL_RETURN_REASON reason)
         {
             if (slot == null || slot.State != POOL_STATE.ACTIVE || !other || !slot.Instance) return;
@@ -41,7 +51,11 @@ namespace Geurts.GameForge.ObjectPooling
     {
         internal ObjectPoolingService Service;
         internal PoolSlot Slot;
+        /// <summary>Forwards a 2D collision when the lease policy selects it.</summary>
+        /// <param name="value">The Unity collision and relative velocity.</param>
         private void OnCollisionEnter2D(Collision2D value) { if (Slot.Pool.Definition.Collision2D) ObjectPoolContacts.Contact(Service, Slot, value.gameObject, value.relativeVelocity.magnitude, FORGE_POOL_RETURN_REASON.COLLISION_2D); }
+        /// <summary>Forwards 2D trigger entry when the lease policy selects it.</summary>
+        /// <param name="value">The collider that entered the trigger.</param>
         private void OnTriggerEnter2D(Collider2D value) { if (Slot.Pool.Definition.Trigger2D) ObjectPoolContacts.Contact(Service, Slot, value.gameObject, 0, FORGE_POOL_RETURN_REASON.TRIGGER_2D); }
     }
 
@@ -50,7 +64,11 @@ namespace Geurts.GameForge.ObjectPooling
     {
         internal ObjectPoolingService Service;
         internal PoolSlot Slot;
+        /// <summary>Forwards a 3D collision when the lease policy selects it.</summary>
+        /// <param name="value">The Unity collision and relative velocity.</param>
         private void OnCollisionEnter(Collision value) { if (Slot.Pool.Definition.Collision3D) ObjectPoolContacts.Contact(Service, Slot, value.gameObject, value.relativeVelocity.magnitude, FORGE_POOL_RETURN_REASON.COLLISION_3D); }
+        /// <summary>Forwards 3D trigger entry when the lease policy selects it.</summary>
+        /// <param name="value">The collider that entered the trigger.</param>
         private void OnTriggerEnter(Collider value) { if (Slot.Pool.Definition.Trigger3D) ObjectPoolContacts.Contact(Service, Slot, value.gameObject, 0, FORGE_POOL_RETURN_REASON.TRIGGER_3D); }
     }
 }

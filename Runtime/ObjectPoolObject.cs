@@ -17,6 +17,10 @@ namespace Geurts.GameForge.ObjectPooling
         public string Section { get; }
         public string Field { get; }
         public string Message { get; }
+        /// <summary>Captures the authoring location and message for a definition rule failure.</summary>
+        /// <param name="section">The inspector section containing the field.</param>
+        /// <param name="field">The affected field label.</param>
+        /// <param name="message">The problem and guidance to correct it.</param>
         public ObjectPoolDefinitionIssue(string section, string field, string message) { Section = section; Field = field; Message = message; }
     }
     /// <summary>Project-owned prefab policy. The service snapshots it once for each pool lifetime.</summary>
@@ -105,11 +109,20 @@ namespace Geurts.GameForge.ObjectPooling
         {
             var issues = new List<ObjectPoolDefinitionIssue>(); ValidateRules(issues); return issues.AsReadOnly();
         }
+        /// <summary>Records one authoring issue when collecting details or requests an early exit in first-failure mode.</summary>
+        /// <param name="issues">The requested issue sink, or null for first-failure validation.</param>
+        /// <param name="section">The inspector section containing the issue.</param>
+        /// <param name="field">The affected field label.</param>
+        /// <param name="message">The explanation of the rule failure.</param>
+        /// <returns>True when the caller should return the first failure.</returns>
         private static bool Issue(List<ObjectPoolDefinitionIssue> issues, string section, string field, string message)
         {
             if (issues == null) return true;
             issues.Add(new ObjectPoolDefinitionIssue(section, field, message)); return false;
         }
+        /// <summary>Validates the authored prefab, capacities, ownership, completion and reset bindings.</summary>
+        /// <param name="issues">The issue collector, or null to stop after the first failure.</param>
+        /// <returns>The first failure in early-exit mode, otherwise an empty string.</returns>
         private string ValidateRules(List<ObjectPoolDefinitionIssue> issues)
         {
             const string identity = "Assign a stable identifier using Create or Repair Identifier.";
@@ -159,7 +172,13 @@ namespace Geurts.GameForge.ObjectPooling
             if (Prefab && (Collision3D || Trigger3D) && Prefab.GetComponentsInChildren<Collider>(true).Length == 0 && Issue(issues, "Automatic Return/Contacts", "Collision 3D / Trigger 3D", contact3D)) return contact3D;
             return "";
         }
+        /// <summary>Checks whether an authored component belongs to the selected prefab hierarchy.</summary>
+        /// <param name="component">The component reference from the definition.</param>
+        /// <returns>Whether the component is on the prefab root or within its descendants.</returns>
         private bool Belongs(Component component) => component && (component.transform == Prefab.transform || component.transform.IsChildOf(Prefab.transform));
+        /// <summary>Validates a nonnegative numeric setting such as a duration or minimum impact.</summary>
+        /// <param name="value">The numeric value to validate.</param>
+        /// <returns>Whether the number is finite and nonnegative.</returns>
         internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0;
     }
 }

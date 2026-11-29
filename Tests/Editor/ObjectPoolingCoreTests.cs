@@ -39,10 +39,21 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         }
         /// <summary>Disposes the exact isolated scope and its test assets.</summary>
         [TearDown] public void TearDown() { ObjectPoolingTestHook.Clear(); _service.Dispose(); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); Object.DestroyImmediate(_definition); AssetDatabase.DeleteAsset(_folder); }
+        /// <summary>Creates the default request in this test's isolated scene.</summary>
+        /// <returns>A spawn request with the fixture's pose and owner.</returns>
         private ForgePoolSpawnRequest Request() => new ForgePoolSpawnRequest(_scene, new Vector3(3, 4, 5), Quaternion.identity);
+        /// <summary>Spawns through the service and requires successful lease acquisition.</summary>
+        /// <returns>The exact lease returned by the service.</returns>
         private ForgePoolLease Spawn() { Assert.That(_service.TrySpawn(_definition, Request(), out var lease).Success, Is.True); return lease; }
+        /// <summary>Reads the current counters for the fixture's only pool.</summary>
+        /// <returns>The service's snapshot for the test pool.</returns>
         private ForgePoolSnapshot Counts() { _service.CopySnapshots(_counts); return _counts[0]; }
+        /// <summary>Advances the service by one deterministic scheduler frame.</summary>
+        /// <param name="scaled">The fixture's scaled timestamp.</param>
+        /// <param name="unscaled">The fixture's unscaled timestamp.</param>
         private void Tick(double scaled = 1, double unscaled = 1) => _service.Tick(++_frame, scaled, unscaled);
+        /// <summary>Adds controlled lifecycle participants to the test-owned prefab.</summary>
+        /// <param name="count">The number of participants to add.</param>
         private void AddHooks(int count = 1)
         {
             string path = AssetDatabase.GetAssetPath(_definition.Prefab); var contents = PrefabUtility.LoadPrefabContents(path);
@@ -68,7 +79,18 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         }
         /// <summary>T13: post-spawn return cannot publish a usable lease; native OnEnable is tested in players.</summary>
         [Test] public void PostSpawnReturnIsNotSpawnSuccess()
-        { AddHooks(); ObjectPoolingTestHook.Spawning = hook => _service.TryReturn(hook.Captured); Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURNED_DURING_SPAWN)); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1)); }
+        {
+            AddHooks();
+            ObjectPoolingTestHook.Spawning = hook => _service.TryReturn(hook.Captured);
+            Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURNED_DURING_SPAWN));
+            Assert.That(Counts().PeakActive, Is.Zero);
+            Tick();
+            Assert.That(Counts().Inactive, Is.EqualTo(1));
+
+            ObjectPoolingTestHook.Spawning = null;
+            Spawn();
+            Assert.That(Counts().PeakActive, Is.EqualTo(1));
+        }
         /// <summary>T56: a throwing return hook does not skip other cleanup and the clone is retired.</summary>
         [Test] public void CleanupFailureRetiresCloneAndContinuesOtherHooks()
         {
@@ -277,6 +299,28 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(_service.TryReturn(lease).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURN_DEFERRED)); Tick(); Assert.That(Counts().Pending, Is.EqualTo(1));
             Assert.That(_service.CompleteDeferredReturn(lease).Success, Is.True); Tick(); Assert.That(Counts().Inactive, Is.EqualTo(1));
         }
+        /// <summary>A denied return restores active membership after a nested activation observes the temporary deferral.</summary>
+        [Test] public void DeniedReturnRestoresActiveCountAfterNestedActivation()
+        {
+            _definition.Maximum = 3;
+            var controller = new DeferringController { Decision = FORGE_POOL_RETURN_DECISION.DENY };
+            var request = Request();
+            request.LifetimeController = controller;
+            Assert.That(_service.TrySpawn(_definition, request, out var first).Success, Is.True);
+            controller.BeforeDecision = () =>
+            {
+                Spawn();
+                Assert.That(Counts().Active, Is.EqualTo(1));
+                Assert.That(Counts().PeakActive, Is.EqualTo(1));
+            };
+
+            Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.RETURN_DENIED));
+            Assert.That(Counts().Active, Is.EqualTo(2));
+            Assert.That(Counts().PeakActive, Is.EqualTo(1));
+            Spawn();
+            Assert.That(Counts().PeakActive, Is.EqualTo(3));
+        }
+
         /// <summary>T72/T73: explicit asset creation uses unique paths and fresh identities.</summary>
         [Test] public void AuthoringCreatesUniqueAssetsAndKeepsSourcePrefab()
         {
@@ -337,11 +381,18 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
             _definition.Identifier = null; Assert.Throws<InvalidOperationException>(() => new ObjectPoolingPreview(_definition)); Assert.That(EditorSceneManager.previewSceneCount, Is.EqualTo(before));
         }
+        /// <summary>Records exact lifetime cancellation so tests can detect duplicate cleanup.</summary>
         private sealed class CountingController : IForgePoolLifetimeController
         {
             public int Cancellations;
             public ForgePoolLease Cancelled;
+            /// <summary>Defers return until the test or service releases the lease.</summary>
+            /// <param name="lease">The requested lease.</param>
+            /// <param name="reason">The cause of the attempted return.</param>
+            /// <returns>The deferred decision.</returns>
             public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
+            /// <summary>Records the notified lease and increments the cancellation count.</summary>
+            /// <param name="lease">The lease whose ownership ended.</param>
             public void Cancel(ForgePoolLease lease) { Cancellations++; Cancelled = lease; }
         }
         /// <summary>Neutral participants receive ordered lifecycle calls and only genuine completion or failure causes return.</summary>
@@ -372,9 +423,24 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(_service.TryGetInstance(lease, out _).Success, Is.EqualTo(!returns));
             Assert.That(hook.Returned, Is.EqualTo(returns ? 1 : 0));
         }
+        /// <summary>Injects a return decision and can exercise reentry before the decision is applied.</summary>
         private sealed class DeferringController : IForgePoolLifetimeController
         {
-            public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason) => FORGE_POOL_RETURN_DECISION.DEFER;
+            internal FORGE_POOL_RETURN_DECISION Decision = FORGE_POOL_RETURN_DECISION.DEFER;
+            internal Action BeforeDecision;
+
+            /// <summary>Runs the optional fixture callback while the lease is temporarily deferred.</summary>
+            /// <param name="lease">The lease for the requested return.</param>
+            /// <param name="reason">The caller's reason for returning the lease.</param>
+            /// <returns>The decision configured by the fixture.</returns>
+            public FORGE_POOL_RETURN_DECISION RequestReturn(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason)
+            {
+                BeforeDecision?.Invoke();
+                return Decision;
+            }
+
+            /// <summary>Accepts release of this fixture's ownership without additional cleanup.</summary>
+            /// <param name="lease">The lease being cancelled by the pool.</param>
             public void Cancel(ForgePoolLease lease) { }
         }
     }

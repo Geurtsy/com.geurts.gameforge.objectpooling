@@ -1,0 +1,27 @@
+{
+  "Scope": "The ten Object Pooling runtime C# files and the changed core Editor test fixture under Windows Editor C# 9 preprocessor symbols. Counts summary presence and syntax.",
+  "Packages": [
+    {
+      "Owner": "com.geurts.gameforge.objectpooling",
+      "Version": "0.8.7",
+      "Commit": "605b46a207e24f3673910ebb864ce0808f58b2a1",
+      "Files": 11,
+      "Declarations": {
+        "class": {
+          "Count": 21,
+          "MissingSummary": 0
+        },
+        "method": {
+          "Count": 161,
+          "MissingSummary": 0
+        },
+        "constructor": {
+          "Count": 3,
+          "MissingSummary": 0
+        }
+      }
+    }
+  ],
+  "ParseErrors": [],
+  "Findings": []
+}

@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Object Pooling
 
-Release 0.8.6. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.8.7. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -8,7 +8,7 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 
 ## Read only for the task
 
-After the current Commandments entry and manifest, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
+After the current Commandments `AGENTS.md` routes the task here, select the relevant row. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
 
 | Task | Minimum package reading |
 |---|---|
@@ -16,6 +16,8 @@ After the current Commandments entry and manifest, select the row matching the t
 | Own and release a gameplay lease | [Read this section](GameIntegration.md) |
 | Implement reset and withdrawal | [Read this section](LifecycleAndReset.md) |
 | Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
+
+The [runtime release evidence](AIUsabilityValidation.json) records the 64 passing Unity 6000.6.10f1 checks, zero diagnostics across the resolved 35-assembly fixture and the preview-scene activation comparison. The [summary audit](Validation/RuntimeActivation/SummaryCoverage.json) covers all ten runtime scripts and the changed core test fixture.
 
 ## Supported operations
 
@@ -70,7 +72,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.6",
+  "packageVersion": "0.8.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
