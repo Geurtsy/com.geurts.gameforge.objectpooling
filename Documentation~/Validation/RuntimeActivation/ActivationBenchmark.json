@@ -1,0 +1,239 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "baselineSourceCommit": "34be4d225eacb1b88a5d13287ef6c0d3d29965ba",
+  "candidateSourceCommit": "605b46a207e24f3673910ebb864ce0808f58b2a1",
+  "sourceFingerprint": "cde9628b56de5a580191ed70aca9c31e5b35f2e7417011950ce6b579d99aeb18",
+  "fixtureScope": "Windows Unity Editor isolated preview scene with inactive, component-free prefab stock and no scene rendering. Timed CommitActivation only. Excluded prewarming, acquisition, assertions, snapshots, and return. Each sample activated 1,024 slots across equal-size batches after eight warmups.",
+  "probeSha256": "f8e27287a74c9870cc2d18e4ab2c094d9490a402e16e4e7055e217c4025a8cb9",
+  "baselineExecution": {
+    "resultSha256": "89dded3675f4b82ae3639a757739513b5eb51ea6ec151cdbc361104ff9634768",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 08:58:02Z",
+    "endUtc": "2026-11-29 08:58:06Z"
+  },
+  "candidateExecution": {
+    "resultSha256": "277fdf75eacb4a4dcbfc2f23a29fd803583b5c67ff94c0047beafd93a60d47c9",
+    "passed": 64,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 09:04:34Z",
+    "endUtc": "2026-11-29 09:04:40Z"
+  },
+  "limitations": [
+    "The runs used the same machine, Editor build and probe in separate Editor sessions. The candidate session also had the released Commandments snapshot installed for authoring checks.",
+    "The 4-slot median was slower in the final measured runs. The 32-, 256- and 1,024-slot fixtures improved. Both runs measured zero managed bytes per timed activation.",
+    "These are preview-scene measurements of activation cost for the selected prefab and capacities. No player frame rate or other game workload was measured."
+  ],
+  "capacities": [
+    {
+      "capacity": 4,
+      "baseline": {
+        "batchesPerSample": 256,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 3262.598,
+        "sortedNanosecondsPerActivation": [
+          3012.5,
+          3098.34,
+          3190.332,
+          3202.441,
+          3204.395,
+          3214.453,
+          3224.707,
+          3240.527,
+          3262.598,
+          3307.422,
+          3322.559,
+          3333.398,
+          3392.773,
+          3399.414,
+          3438.965,
+          3572.266,
+          3636.23
+        ]
+      },
+      "candidate": {
+        "batchesPerSample": 256,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 3726.367,
+        "sortedNanosecondsPerActivation": [
+          2984.375,
+          3149.512,
+          3259.082,
+          3451.074,
+          3476.563,
+          3559.082,
+          3686.914,
+          3689.453,
+          3726.367,
+          3821.582,
+          4015.332,
+          4025.781,
+          4279.199,
+          4427.734,
+          4500.293,
+          4618.262,
+          4797.559
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 1.1421
+    },
+    {
+      "capacity": 32,
+      "baseline": {
+        "batchesPerSample": 32,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 3365.918,
+        "sortedNanosecondsPerActivation": [
+          3108.984,
+          3118.555,
+          3255.566,
+          3276.66,
+          3299.414,
+          3316.016,
+          3328.613,
+          3329.492,
+          3365.918,
+          3366.406,
+          3367.383,
+          3462.5,
+          3481.348,
+          3485.449,
+          3579.98,
+          3610.254,
+          4075.977
+        ]
+      },
+      "candidate": {
+        "batchesPerSample": 32,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 2350.781,
+        "sortedNanosecondsPerActivation": [
+          2159.18,
+          2173.242,
+          2181.836,
+          2214.16,
+          2243.555,
+          2273.633,
+          2331.641,
+          2346.094,
+          2350.781,
+          2357.227,
+          2379.004,
+          2384.473,
+          2386.719,
+          2401.367,
+          2506.445,
+          2521.484,
+          2560.449
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.6984
+    },
+    {
+      "capacity": 256,
+      "baseline": {
+        "batchesPerSample": 4,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 9050.879,
+        "sortedNanosecondsPerActivation": [
+          8243.848,
+          8393.262,
+          8531.641,
+          8782.422,
+          8785.547,
+          8796.582,
+          8936.328,
+          9019.434,
+          9050.879,
+          9094.824,
+          9176.465,
+          9232.715,
+          9262.305,
+          9288.477,
+          9791.797,
+          9897.559,
+          11521.973
+        ]
+      },
+      "candidate": {
+        "batchesPerSample": 4,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 2243.164,
+        "sortedNanosecondsPerActivation": [
+          1921.387,
+          2021.094,
+          2144.531,
+          2147.168,
+          2155.664,
+          2155.859,
+          2157.715,
+          2229.883,
+          2243.164,
+          2308.398,
+          2328.027,
+          2364.16,
+          2456.836,
+          2509.668,
+          2537.793,
+          2650.586,
+          2885.352
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.2478
+    },
+    {
+      "capacity": 1024,
+      "baseline": {
+        "batchesPerSample": 1,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 29850.0,
+        "sortedNanosecondsPerActivation": [
+          28078.32,
+          28900.684,
+          28927.344,
+          29141.016,
+          29217.188,
+          29381.934,
+          29534.57,
+          29679.395,
+          29850.0,
+          29918.457,
+          30196.875,
+          30749.805,
+          30949.219,
+          31343.555,
+          31790.039,
+          32983.594,
+          34202.637
+        ]
+      },
+      "candidate": {
+        "batchesPerSample": 1,
+        "medianAllocatedBytesPerActivation": 0.0,
+        "medianNanosecondsPerActivation": 2366.406,
+        "sortedNanosecondsPerActivation": [
+          1948.535,
+          2028.027,
+          2058.301,
+          2094.336,
+          2114.941,
+          2200.586,
+          2217.09,
+          2235.84,
+          2366.406,
+          2413.77,
+          2451.27,
+          2565.332,
+          2639.941,
+          2709.863,
+          2754.785,
+          2828.809,
+          3279.199
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.0793
+    }
+  ]
+}

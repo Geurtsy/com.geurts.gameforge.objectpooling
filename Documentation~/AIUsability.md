@@ -17,6 +17,8 @@ After the current Commandments `AGENTS.md` routes the task here, select the rele
 | Implement reset and withdrawal | [Read this section](LifecycleAndReset.md) |
 | Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
+The [runtime release evidence](AIUsabilityValidation.json) records the 64 passing Unity 6000.6.10f1 checks, zero diagnostics across the resolved 35-assembly fixture and the preview-scene activation comparison. The [summary audit](Validation/RuntimeActivation/SummaryCoverage.json) covers all ten runtime scripts and the changed core test fixture.
+
 ## Supported operations
 
 - `inspect_sources`: Read-only supported owner source rules. No deep/runtime checks.
