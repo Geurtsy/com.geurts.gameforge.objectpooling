@@ -36,7 +36,6 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private ForgeAuthoringValidation _settingsValidation;
         private readonly Dictionary<string, VisualElement> _tabContents = new Dictionary<string, VisualElement>();
         private readonly Dictionary<string, List<ForgeAuthoringValidation>> _tabCaches = new Dictionary<string, List<ForgeAuthoringValidation>>();
-        private readonly Dictionary<string, ForgeAuthoringValidation> _tabSummaries = new Dictionary<string, ForgeAuthoringValidation>();
         private readonly Dictionary<string, Label> _tabLabels = new Dictionary<string, Label>();
         private readonly Dictionary<string, Image> _tabIcons = new Dictionary<string, Image>();
         private IVisualElementScheduledItem _navigationRefresh;
@@ -109,15 +108,15 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             settings.Add(Action("Save settings", () => { string error = _settings.Validate(); if (error.Length > 0) throw new InvalidOperationException(error); Store().Save(ObjectPoolingBrick.PackageId, _settings); Message("Complete: settings saved; God's enabled state retained. Changes apply next service lifetime."); }, () => _settings.Validate()));
             var help = Card(_tabContents["Settings and help"], "Help and Examples");
             BuildHelp(help);
-            foreach (string tab in _tabContents.Keys)
-            {
-                string summaryTab = tab; _tabSummaries.Add(tab, new ForgeAuthoringValidation(() => _tabCaches[summaryTab].SelectMany(cache => cache.Results)));
-            }
             SelectTab(_tabContents.ContainsKey(_activeTab) ? _activeTab : "Authoring"); UpdateNavigation();
             _refresh = root.schedule.Execute(() => { if (_live != null) _live.text = ObjectPoolingRuntime.Describe(); }).Every(250);
         }
+        /// <summary>Rejects an action that requires a selected definition when the selection is missing.</summary>
         private void RequireSelection() { if (!_selected) throw new InvalidOperationException("Select a definition first."); }
+        /// <summary>Replaces the transient draft and applies authoring defaults for a new definition.</summary>
+        /// <param name="source">Optional selected definition to copy into the draft.</param>
         private void BeginDraft(ObjectPoolObject source) { ClearDraft(); _draft = ObjectPoolAuthoring.Draft(source); if (!source) { _draft.Initial = _settings.DefaultInitial; _draft.Minimum = _settings.DefaultMinimum; _draft.Maximum = _settings.DefaultMaximum; } _draftEditor = UnityEditor.Editor.CreateEditor(_draft); BuildDraftPanel(); }
+        /// <summary>Rebuilds drafting controls and binds explicit preset, analysis and asset creation actions.</summary>
         private void BuildDraftPanel()
         {
             if (_draftPanel == null) return; _draftPanel.Clear();
@@ -136,6 +135,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             }, () => Application.isPlaying ? "Create assets outside Play Mode." : ObjectPoolAuthoring.Validate(_draft)));
 
         }
+        /// <summary>Resolves or creates the selected catalogue during an explicit authoring action.</summary>
         private void EnsureCatalogue()
         {
             if (!_catalogue)
@@ -152,6 +152,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             }
             _catalogueField?.SetValueWithoutNotify(_catalogue);
         }
+        /// <summary>Updates the settings lookup for a Resources catalogue while retaining direct-reference catalogues.</summary>
         private void SaveCatalogueResource()
         {
             string key = ObjectPoolAuthoring.ResourceKey(AssetDatabase.GetAssetPath(_catalogue));
@@ -159,6 +160,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var store = Store(); var saved = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
             saved.CatalogueResource = key; store.Save(ObjectPoolingBrick.PackageId, saved); _settings.CatalogueResource = key;
         }
+        /// <summary>Adds local instructions for authoring, leasing and optional integrations.</summary>
+        /// <param name="help">The control group that receives the instructional content.</param>
         private static void BuildHelp(VisualElement help)
         {
             help.name = "pooling-help-content";
@@ -182,6 +185,10 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var examples = new Button(() => Application.OpenURL("https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/main/Documentation~/GettingStarted.md")) { text = "Open getting started and code examples" };
             examples.AddToClassList("forge-primary"); help.Add(examples);
         }
+        /// <summary>Appends a titled group of wrapping help paragraphs.</summary>
+        /// <param name="parent">The parent help container.</param>
+        /// <param name="title">The heading for the group.</param>
+        /// <param name="paragraphs">The local instructions in reading order.</param>
         private static void HelpBlock(VisualElement parent, string title, params string[] paragraphs)
         {
             var block = new VisualElement(); block.AddToClassList("forge-card");
@@ -213,7 +220,14 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 _list.Add(Action(value.DisplayName + " · " + path, () => { _selected = value; Message("Selected: " + path + ". " + ObjectPoolAuthoring.Analyze(value)); }));
             }
         }
+        /// <summary>Reports the isolated preview outcome using the window's shared status.</summary>
+        /// <param name="result">The preview result, or null when the preview has not started.</param>
         private void PreviewResult(ForgePoolResult? result) { if (!result.HasValue) throw new InvalidOperationException("Start an isolated preview first."); Message(result.Value.Success ? "Complete: preview operation succeeded." : "Failed: " + result.Value.Code + " " + result.Value.Message); }
+        /// <summary>Creates an explicit action control with admission feedback and exception reporting.</summary>
+        /// <param name="label">The visible button label.</param>
+        /// <param name="action">Work to invoke only after admission succeeds.</param>
+        /// <param name="admission">Optional callback returning a reason to block the action.</param>
+        /// <returns>An unparented action button.</returns>
         private Button Action(string label, System.Action action, Func<string> admission = null) => new Button(() =>
         {
             string reason;
@@ -223,20 +237,33 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             try { action(); InvalidateFindings(); }
             catch (Exception error) { Message("Failed: " + error.Message); ForgeLog.Exception(error, null, "Object Pooling"); }
         }) { text = label, style = { whiteSpace = WhiteSpace.Normal, height = StyleKeyword.Auto, minHeight = 28 } };
+        /// <summary>Checks whether a definition is selected for an explicit action.</summary>
+        /// <returns>An actionable reason or null when a definition is selected.</returns>
         private string SelectionReason() => _selected ? null : "Select a definition first.";
+        /// <summary>Checks whether the window currently owns an isolated preview.</summary>
+        /// <returns>An actionable reason or null when a preview is available.</returns>
         private string PreviewReason() => _preview == null ? "Start an isolated preview first." : null;
+        /// <summary>Presents the latest operation message with its associated severity text and icon.</summary>
+        /// <param name="text">The outcome or guidance to show in the status row.</param>
         private void Message(string text)
         {
             var severity = text.StartsWith("Failed:") ? FORGE_AUTHORING_SEVERITY.ERROR : text.StartsWith("Warning") ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
             if (_status != null) { _status.text = ForgeAuthoringPresentation.NoticeTitle(text, severity); _status.style.color = ForgeAuthoringPresentation.Accent(severity); }
             if (_statusIcon != null) _statusIcon.image = ForgeAuthoringPresentation.Icon(severity);
         }
+        /// <summary>Creates a section that shares one validation cache with its parent tab.</summary>
+        /// <param name="parent">The tab content that owns the card.</param>
+        /// <param name="title">The section title and validation scope.</param>
+        /// <returns>The container for the section's controls.</returns>
         private VisualElement Card(VisualElement parent, string title)
         {
             var cache = new ForgeAuthoringValidation(() => SectionResults(title)); _validationCaches.Add(cache); if (title == "Settings") _settingsValidation = cache;
             string tab = _tabContents.Single(pair => pair.Value == parent).Key; _tabCaches[tab].Add(cache); cache.Invalidated += ScheduleNavigation;
             var section = new ForgeAuthoringSection(title, "", cache, true, "ObjectPooling/" + title); section.Root.name = title; _sections.Add(section); parent.Add(section.Root); return section.Controls;
         }
+        /// <summary>Evaluates the owned source checks for one section without running gameplay or a preview.</summary>
+        /// <param name="title">The card whose authored inputs are inspected.</param>
+        /// <returns>Section findings and their actual inspection state.</returns>
         private IEnumerable<ForgeAuthoringObjectResult> SectionResults(string title)
         {
             if (title == "Settings") yield return ObjectPoolingAuthoringRules.Settings(_settings);
@@ -255,29 +282,54 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             else if (title.StartsWith("Object Pooling ·") && _catalogue) yield return ObjectPoolingAuthoringRules.Catalogue(_catalogue);
             else yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Informational workflow or no authored object selected. Runtime and preview checks require their explicit actions.");
         }
+        /// <summary>Selects a tab, updates navigation emphasis and remembers the selection for this session.</summary>
+        /// <param name="tab">The tab whose controls should be shown.</param>
         private void SelectTab(string tab)
         {
             _activeTab = tab; SessionState.SetString(NavigationKey, tab);
             foreach (var pair in _tabContents) pair.Value.style.display = pair.Key == tab ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var pair in _tabLabels) pair.Value.style.unityFontStyleAndWeight = pair.Key == tab ? FontStyle.Bold : FontStyle.Normal;
         }
+        /// <summary>Queues one navigation refresh for a batch of section invalidations.</summary>
         private void ScheduleNavigation()
         {
-            foreach (var summary in _tabSummaries.Values) summary.Invalidate();
             if (_navigationRefresh != null) return;
             _navigationRefresh = rootVisualElement.schedule.Execute(() => { _navigationRefresh = null; UpdateNavigation(); });
         }
+        /// <summary>Updates every tab's finding count and highest severity from its shared section summaries.</summary>
         private void UpdateNavigation()
         {
-            foreach (var pair in _tabSummaries)
+            foreach (var pair in _tabCaches)
             {
-                var summary = pair.Value.Summary();
-                _tabLabels[pair.Key].text = pair.Key + (summary.FindingCount > 0 ? " · " + summary.SeverityLabel + " · " + summary.FindingCount : "");
-                _tabIcons[pair.Key].image = ForgeAuthoringPresentation.Icon(summary.Severity);
+                ForgeAuthoringSummary highest = null;
+                int findingCount = 0;
+                foreach (var cache in pair.Value)
+                {
+                    var summary = cache.Summary();
+                    findingCount += summary.FindingCount;
+                    if (highest == null || (int)summary.Severity > (int)highest.Severity) highest = summary;
+                }
+                _tabLabels[pair.Key].text = findingCount > 0 ? pair.Key + " · " + highest.SeverityLabel + " · " + findingCount : pair.Key;
+                _tabIcons[pair.Key].image = ForgeAuthoringPresentation.Icon(highest?.Severity ?? FORGE_AUTHORING_SEVERITY.INFORMATION);
             }
         }
+        /// <summary>Marks the owned section findings for reevaluation after relevant changes.</summary>
         private void InvalidateFindings() { foreach (var cache in _validationCaches) cache.Invalidate(); }
-        private void DisposeSections() { _navigationRefresh?.Pause(); _navigationRefresh = null; foreach (var summary in _tabSummaries.Values) summary.Dispose(); _tabSummaries.Clear(); _tabContents.Clear(); _tabCaches.Clear(); _tabLabels.Clear(); _tabIcons.Clear(); _settingsValidation = null; foreach (var section in _sections) section.Dispose(); _sections.Clear(); foreach (var cache in _validationCaches) cache.Dispose(); _validationCaches.Clear(); }
+        /// <summary>Disposes the sections, their validation caches and any scheduled navigation refresh.</summary>
+        private void DisposeSections()
+        {
+            _navigationRefresh?.Pause();
+            _navigationRefresh = null;
+            _tabContents.Clear();
+            _tabCaches.Clear();
+            _tabLabels.Clear();
+            _tabIcons.Clear();
+            _settingsValidation = null;
+            foreach (var section in _sections) section.Dispose();
+            _sections.Clear();
+            foreach (var cache in _validationCaches) cache.Dispose();
+            _validationCaches.Clear();
+        }
         /// <summary>Only new controlled filenames use Naming; existing assets and chosen custom destinations are preserved.</summary>
         internal static string SuggestedDefinitionName(string displayName)
         {
@@ -286,14 +338,26 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (suffix.Length > 0 && char.IsDigit(suffix[0])) suffix = "Pool" + suffix;
             return "DATA_ObjectPooling_" + (suffix.Length == 0 ? "Pool" : suffix);
         }
+        /// <summary>Creates a wrapping label with an optional theme class.</summary>
+        /// <param name="value">The text shown to the user.</param>
+        /// <param name="style">The optional class provided by the shared theme.</param>
+        /// <returns>An unparented label.</returns>
         private static Label Text(string value, string style = null) { var label = new Label(value); label.style.whiteSpace = WhiteSpace.Normal; if (style != null) label.AddToClassList(style); return label; }
+        /// <summary>Opens the existing project settings location for Object Pooling.</summary>
+        /// <returns>A store scoped to the current project's Forge settings.</returns>
         private static BrickSettingsStore Store() => new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
+        /// <summary>Destroys the window-owned draft and its temporary inspector without saving an asset.</summary>
         private void ClearDraft() { if (_draftEditor) DestroyImmediate(_draftEditor); if (_draft) DestroyImmediate(_draft); _draft = null; _draftEditor = null; }
         /// <summary>Observes project and scene changes for this window's lifetime.</summary>
         private void OnEnable() { _definitionsDirty = true; EditorApplication.projectChanged += DefinitionsChanged; EditorSceneManager.activeSceneChangedInEditMode += SceneContextChanged; EditorApplication.playModeStateChanged += PlayContextChanged; }
         /// <summary>Refreshes the browser after imported, created, renamed or removed definitions change.</summary>
         private void DefinitionsChanged() { _definitionsDirty = true; RefreshList(); }
+        /// <summary>Invalidates findings when the active Edit Mode scene changes.</summary>
+        /// <param name="previous">The previously active scene.</param>
+        /// <param name="next">The newly active scene.</param>
         private void SceneContextChanged(Scene previous, Scene next) => InvalidateFindings();
+        /// <summary>Invalidates findings when Unity changes its Play Mode state.</summary>
+        /// <param name="state">The Play Mode transition reported by Unity.</param>
         private void PlayContextChanged(PlayModeStateChange state) => InvalidateFindings();
         /// <summary>Releases owned callbacks, cached definitions and transient authoring resources.</summary>
         private void OnDisable() { EditorApplication.projectChanged -= DefinitionsChanged; _definitions.Clear(); _definitionsDirty = true; EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }

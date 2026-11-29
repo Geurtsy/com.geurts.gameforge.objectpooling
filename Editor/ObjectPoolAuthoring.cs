@@ -17,16 +17,48 @@ namespace Geurts.GameForge.ObjectPooling.Editor
 {
     /// <summary>Draws pool-definition configuration, local Help and shared validation while preserving Odin serialization and Undo.</summary>
     [CustomEditor(typeof(ObjectPoolObject)), CanEditMultipleObjects]
-    public sealed class ObjectPoolObjectEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Definition((ObjectPoolObject)item); } }
+    public sealed class ObjectPoolObjectEditor : ObjectPoolHelpEditor
+    {
+        /// <summary>Checks all selected pool definitions using the owner's source rules.</summary>
+        /// <returns>One source inspection result for each selected object.</returns>
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Definition((ObjectPoolObject)item);
+        }
+    }
     /// <summary>Draws authored catalogue membership, local Help and shared validation without starting runtime pools.</summary>
     [CustomEditor(typeof(ObjectPoolCatalogue)), CanEditMultipleObjects]
-    public sealed class ObjectPoolCatalogueEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Catalogue((ObjectPoolCatalogue)item); } }
+    public sealed class ObjectPoolCatalogueEditor : ObjectPoolHelpEditor
+    {
+        /// <summary>Checks authored catalogue membership and identifiers across selected catalogues.</summary>
+        /// <returns>One source inspection result for each selected object.</returns>
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) yield return ObjectPoolingAuthoringRules.Catalogue((ObjectPoolCatalogue)item);
+        }
+    }
     /// <summary>Draws selected scene pool stock, local Help and shared validation while leaving scene saving explicit.</summary>
     [CustomEditor(typeof(ObjectPoolSceneConfiguration)), CanEditMultipleObjects]
-    public sealed class ObjectPoolSceneConfigurationEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.SceneConfiguration((ObjectPoolSceneConfiguration)item); } }
+    public sealed class ObjectPoolSceneConfigurationEditor : ObjectPoolHelpEditor
+    {
+        /// <summary>Checks the selected scene stock lists without preparing pools.</summary>
+        /// <returns>One source inspection result for each selected object.</returns>
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) yield return ObjectPoolingAuthoringRules.SceneConfiguration((ObjectPoolSceneConfiguration)item);
+        }
+    }
     /// <summary>Draws optional AudioSource completion compatibility, local Help and shared validation without requiring the Audio peer.</summary>
     [CustomEditor(typeof(ObjectPoolAudioSourceCompatibility)), CanEditMultipleObjects]
-    public sealed class ObjectPoolAudioSourceEditor : ObjectPoolHelpEditor { protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return ObjectPoolingAuthoringRules.AudioCompatibility((ObjectPoolAudioSourceCompatibility)item); } }
+    public sealed class ObjectPoolAudioSourceEditor : ObjectPoolHelpEditor
+    {
+        /// <summary>Checks playback source and clip assignments for all selected participants.</summary>
+        /// <returns>One source inspection result for each selected object.</returns>
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) yield return ObjectPoolingAuthoringRules.AudioCompatibility((ObjectPoolAudioSourceCompatibility)item);
+        }
+    }
 
     /// <summary>Supplies local setup and extension guidance while preserving the shared Odin inspector and validation presentation.</summary>
     public abstract class ObjectPoolHelpEditor : ForgeThemedEditor
@@ -37,6 +69,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     /// <summary>Explicit project authoring operations. Opening the window never invokes these methods.</summary>
     public static class ObjectPoolAuthoring
     {
+        /// <summary>Enforces the shared mutation guard before performing pool authoring work.</summary>
         private static void RequireAuthoring() { string reason = ForgeEditorOperations.MutationReason(ObjectPoolingBrick.PackageId); if (reason != null) throw new InvalidOperationException(reason); }
         /// <summary>Project-owned location for definitions created by the brick's automatic authoring workflow.</summary>
         public const string DefinitionFolder = "Assets/_Project/Data/Definitions/ObjectPooling";
@@ -234,6 +267,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             EditorSceneManager.MarkSceneDirty(scene); return configuration;
         }
 
+        /// <summary>Requires an asset destination under Assets with an existing imported parent.</summary>
+        /// <param name="path">The proposed project-relative asset destination.</param>
         private static void ValidateDestination(string path)
         {
             if (Path.GetExtension(path) != ".asset") throw new InvalidOperationException("Choose an .asset destination below Assets.");
@@ -241,8 +276,13 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (!AssetDatabase.IsValidFolder(Path.GetDirectoryName(path).Replace('\\', '/'))) throw new InvalidOperationException("The asset's parent folder is unavailable.");
         }
 
+        /// <summary>Resolves a project-relative path against the current Unity project root.</summary>
+        /// <param name="path">The project-relative input path.</param>
+        /// <returns>The normalized absolute path.</returns>
         private static string ProjectPath(string path) => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Application.dataPath), path));
 
+        /// <summary>Rejects malformed paths and junction or symbolic-link traversal outside the Assets boundary.</summary>
+        /// <param name="path">The proposed project-relative Unity path.</param>
         private static void ValidateAssetPath(string path)
         {
             if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/", StringComparison.Ordinal) || path.Contains("\\") || path.Split('/').Any(part => part.Length == 0 || part == "." || part == ".."))
@@ -254,13 +294,16 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 if (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Destination contains a junction or symbolic link.");
         }
 
+        /// <summary>Rejects keys with extensions, invalid segments or filesystem-relative traversal.</summary>
+        /// <param name="key">The Resources lookup key proposed for the catalogue.</param>
         private static void ValidateResourceKey(string key)
         {
             if (string.IsNullOrWhiteSpace(key) || key.Contains("\\") || key.Split('/').Any(part => part.Length == 0 || part == "." || part == ".." || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.EndsWith(".") || part.EndsWith(" ")) || Path.HasExtension(key))
                 throw new InvalidOperationException("Use a relative catalogue Resources key without an extension or traversal.");
         }
 
-        // Create only parents needed by this explicit asset action; no general project-folder setup or relocation.
+        /// <summary>Creates only missing parents required by the explicit asset operation and verifies their exact spelling.</summary>
+        /// <param name="folder">The intended project-relative folder under Assets.</param>
         private static void EnsureAssetFolder(string folder)
         {
             ValidateAssetPath(folder);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.9
+
+- Reuse shared section summaries for tab finding counts and severity, including on inactive tabs.
+- Correct the getting-started minimum and complete missing XML summaries in the Editor and test code.
+
 ## 0.8.8
 
 - Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.

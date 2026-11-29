@@ -43,6 +43,14 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             Definitions(value.Definitions, "Scene Pools", findings, new Dictionary<string, ObjectPoolObject>(StringComparer.Ordinal), false, value, "_definitions");
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Source" ? "_source" : finding.Field) : finding).ToArray());
         }
+        /// <summary>Checks authored definition entries and records missing, conflicting or incompatible references.</summary>
+        /// <param name="definitions">The references to inspect.</param>
+        /// <param name="section">The section owning these findings.</param>
+        /// <param name="findings">The destination collection for actionable findings.</param>
+        /// <param name="identities">The definition owners already seen by identifier.</param>
+        /// <param name="persistent">Whether the list requires a persistent lifetime.</param>
+        /// <param name="owner">The Unity object containing the list.</param>
+        /// <param name="property">The serialized property path used in finding targets.</param>
         private static void Definitions(ObjectPoolObject[] definitions, string section, List<ForgeAuthoringFinding> findings, Dictionary<string, ObjectPoolObject> identities, bool persistent, UnityEngine.Object owner, string property)
         {
             if (definitions == null) { findings.Add(ForgeAuthoringFinding.Detailed(section, "Definitions", "Restore an empty list or assign the definitions; a null list cannot be used at startup.", target: ForgeTarget.Capture(owner, property), ruleId: "definitions_collection", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.")); return; }
@@ -97,6 +105,9 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             if (findings.Count == 0 && availability.Length != 0) findings.Add(ForgeAuthoringFinding.Detailed("Preview", "Availability", availability, FORGE_AUTHORING_SEVERITY.WARNING, ruleId: "preview_availability", ownerPackageId: "com.geurts.gameforge.objectpooling", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             return ForgeAuthoringObjectResult.Checked(definition, findings.ToArray());
         }
+        /// <summary>Reports that an authored target is missing for the selected source scope.</summary>
+        /// <param name="name">The label of the unavailable target.</param>
+        /// <returns>An unavailable result with a selection remedy.</returns>
         private static ForgeAuthoringObjectResult Unavailable(string name) => new ForgeAuthoringObjectResult(name, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Select an available authored object to check this scope.");
     }
 }

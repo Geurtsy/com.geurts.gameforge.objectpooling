@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Object Pooling
 
-Release 0.8.8. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.8.9. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -17,7 +17,7 @@ After the current Commandments `AGENTS.md` routes the task here, select the rele
 | Implement reset and withdrawal | [Read this section](LifecycleAndReset.md) |
 | Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
-The [runtime release evidence](AIUsabilityValidation.json) records the 64 passing Unity 6000.6.10f1 checks, zero diagnostics across the resolved 35-assembly fixture and the preview-scene activation comparison. The [summary audit](Validation/RuntimeActivation/SummaryCoverage.json) covers all ten runtime scripts and the changed core test fixture.
+The [current validation record](AIUsabilityValidation.json) covers Editor tab findings, lease and authoring regressions, the executable recipe and source-matched compilation. The [0.8.8 record](History/AIUsabilityValidation-0.8.8.json) retains the original preview-scene activation comparisons.
 
 ## Supported operations
 
@@ -72,7 +72,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.8",
+  "packageVersion": "0.8.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

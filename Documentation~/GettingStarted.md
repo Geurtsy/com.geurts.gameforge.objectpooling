@@ -1,5 +1,5 @@
-# Object Pooling 0.8.8
-Source implementation requiring God **0.35.0**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Historical automatic-authoring validation passed 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringPatchValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
+# Object Pooling 0.8.9
+Source implementation requiring God **0.38.3**, Unity **6000.6.3f1**, licensed Odin Inspector and Quantum Console. Scene Loading, Diagnostics and FMOD are optional. Historical automatic-authoring validation passed 86/86 Editor checks; see [the exact candidate and scope](AutomaticAuthoringPatchValidation.md). Earlier native, embedded and Windows results retain their original revisions in [historical authoring validation](AuthoringValidation.md). The full rendered/physical-input matrix remains unverified. This source does not upgrade any live project.
 
 1. Install God 0.38.3 or later from Git, then install Object Pooling from its published Git release through Game Forge God. Import licensed tools through their supported distributions.
 2. Open **Tools > Geurts Game Forge > Object Pooling**. Opening the window is read-only. You can select **Create or reuse catalogue**, or let definition creation do it for you. The brick creates only the required folders, reuses an existing catalogue at its Resources key, and saves that key through God without changing its enabled flag or other saved settings. Fresh catalogues use `Assets/_Project/Settings/Resources/GeurtsGameForge/DATA_ObjectPooling_Catalogue.asset`; existing configured keys and catalogue locations are retained.
@@ -35,7 +35,7 @@ For current APIs read the public [runtime facade](../Runtime/ObjectPoolingRuntim
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.8",
+  "packageVersion": "0.8.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

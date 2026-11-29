@@ -23,6 +23,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             foreach (var value in ForgeAutomationUtility.Targets<ObjectPoolSceneConfiguration>(targets)) yield return Owned(ObjectPoolingAuthoringRules.SceneConfiguration(value));
             foreach (var value in ForgeAutomationUtility.Targets<ObjectPoolAudioSourceCompatibility>(targets)) yield return Owned(ObjectPoolingAuthoringRules.AudioCompatibility(value));
         }
+        /// <summary>Declares the guarded definition, catalogue, identity repair and scene configuration actions.</summary>
+        /// <returns>The owner operations and their admission and execution delegates.</returns>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("create_definition", "Create one explicit ObjectPoolObject draft at an unused path and add it to an explicit catalogue.",
