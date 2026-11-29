@@ -11,6 +11,9 @@ namespace Geurts.GameForge.Examples
         private ObjectPoolingService _service;
         /// <summary>The captured generation remains authoritative even when the underlying GameObject is reused.</summary>
         public ForgePoolLease Lease { get; }
+        /// <summary>Retains the admitting service and the exact generation-bound lease for cleanup.</summary>
+        /// <param name="service">The bootstrap-owned service that admitted the spawn.</param>
+        /// <param name="lease">The immutable lease returned by the service.</param>
         private GamePooledSpawn(ObjectPoolingService service, ForgePoolLease lease) { this._service = service; Lease = lease; }
         /// <summary>Spawns an authored definition for the explicit gameplay scene and transfers cleanup to the caller.</summary>
         /// <param name="service">Existing bootstrap-owned pooling service.</param>
