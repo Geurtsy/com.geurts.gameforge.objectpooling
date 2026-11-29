@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.8
+
+- Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.
+- Recheck pool activation, lease ownership, authoring and the owned spawn recipe on Unity 6000.6.10f1.
+
 ## 0.8.7 — 2026-11-29
 
 - Maintain active membership at each slot transition so successful activations update the same peak statistic in constant time.
