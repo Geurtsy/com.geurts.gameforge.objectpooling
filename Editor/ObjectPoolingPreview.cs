@@ -63,6 +63,8 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             }
             finally { foreach (var lease in leases) _service.TryReturn(lease); _service.Tick(++_frame, _frame, _frame); }
         }
+        /// <summary>Disposes the isolated preview when Unity transitions between Edit Mode and Play Mode.</summary>
+        /// <param name="state">The transition reported by Unity.</param>
         private void PlayModeChanged(PlayModeStateChange state) { Dispose(); }
         /// <summary>Disposes only resources owned by this preview.</summary>
         public void Dispose() { if (_disposed) return; _disposed = true; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.playModeStateChanged -= PlayModeChanged; _service.Dispose(); EditorSceneManager.ClosePreviewScene(_scene); }

@@ -12,7 +12,9 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         public POOL_COMPLETION_STATE State;
         public bool Initialized;
         public ForgePoolLease Captured => Lease;
+        /// <summary>Invokes the configured first-activation callback so tests can observe initialization order.</summary>
         private void Awake() { Awakening?.Invoke(this); }
+        /// <summary>Invokes the configured activation callback for each enable cycle.</summary>
         private void OnEnable() { Enabling?.Invoke(this); }
         /// <summary>Records explicit initialization before first Awake.</summary>
         public override void PoolInitialize() { Initialized = true; Initializing?.Invoke(this); }

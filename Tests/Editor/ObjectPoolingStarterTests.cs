@@ -97,6 +97,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
         }
 
+        /// <summary>Captures scene identities and dirty state around read-only owner operations.</summary>
+        /// <returns>One comparison record for each current scene.</returns>
         private static string[] SceneState()
         {
             return Enumerable.Range(0, SceneManager.sceneCount).Select(index =>
@@ -106,6 +108,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }).ToArray();
         }
 
+        /// <summary>Captures existing scene object identities while excluding non-scene assets.</summary>
+        /// <returns>Sorted entity IDs for scene-mutation assertions.</returns>
         private static ulong[] SceneObjects()
         {
             return Resources.FindObjectsOfTypeAll<GameObject>()
@@ -113,7 +117,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
                 .Select(item => EntityId.ToULong(item.GetEntityId())).OrderBy(id => id).ToArray();
         }
 
-        // This isolated dependency stub prevents tests from starting God's real project integrations.
+        /// <summary>Supplies the isolated prerequisite used to exercise the brick without starting God integrations.</summary>
         private sealed class TestGod : IBrick
         {
             public string Id => BrickHost.GodId;
