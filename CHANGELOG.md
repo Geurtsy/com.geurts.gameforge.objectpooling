@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+
+- Run the preparation scan only while a shared preparation is pending. Keep the existing creation budget and lease maintenance.
+
 ## 0.9.1
 
 - Stop live pool snapshot polling when the Scenes and runtime tab is hidden or Unity leaves Play Mode.

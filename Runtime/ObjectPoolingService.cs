@@ -45,6 +45,7 @@ namespace Geurts.GameForge.ObjectPooling
         private long _nextPool;
         private int _poolNameWidth = 2;
         private int _cursor, _frame;
+        private int _pendingPreparations;
         private double _scaled, _unscaled, _nextShrink;
         private bool _stopped, _shrinking;
         public bool IsRunning => !_stopped;
@@ -270,6 +271,7 @@ namespace Geurts.GameForge.ObjectPooling
             pool.InitialTriggered = true;
             if (pool.Preparation != null) return pool.Preparation.Task;
             pool.Preparation = new TaskCompletionSource<ForgePoolResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _pendingPreparations++;
             if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
             else if (!pool.Definition.SpreadPreparation)
             {
@@ -320,8 +322,24 @@ namespace Geurts.GameForge.ObjectPooling
                 }
             }
             if (_stopped) return;
+            if (_pendingPreparations > 0) AdvancePreparation();
+            if (_stopped) return;
+            if (_unscaled >= _nextShrink) { _nextShrink = _unscaled + _settings.ShrinkInterval; _shrinking = true; }
+            if (_shrinking) Shrink();
+            for (int i = _pools.Count - 1; i >= 0; i--)
+            {
+                var pool = _pools[i]; if (!pool.Closed || pool.Owned != 0) continue;
+                _byId.Remove(pool.Id); _pools.RemoveAt(i);
+                if (pool.Root) DestroyOwned(pool.Root.gameObject);
+                if (pool.Definition) DestroyOwned(pool.Definition);
+            }
+        }
+
+        /// <summary>Prepares pending scopes within the shared round-robin creation and time budgets.</summary>
+        private void AdvancePreparation()
+        {
             long start = Stopwatch.GetTimestamp(); int created = 0, examined = 0;
-            while (_pools.Count > 0 && created < _settings.CreationsPerFrame && examined < _pools.Count + _settings.CreationsPerFrame)
+            while (_pendingPreparations > 0 && _pools.Count > 0 && created < _settings.CreationsPerFrame && examined < _pools.Count + _settings.CreationsPerFrame)
             {
                 if ((Stopwatch.GetTimestamp() - start) * 1000d / Stopwatch.Frequency >= _settings.PreparationMilliseconds) break;
                 var pool = _pools[_cursor++ % _pools.Count]; if (_cursor == int.MaxValue) _cursor = 0; examined++;
@@ -332,15 +350,6 @@ namespace Geurts.GameForge.ObjectPooling
                 created++; MakeFree(slot);
                 if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
                 if (_stopped) return;
-            }
-            if (_unscaled >= _nextShrink) { _nextShrink = _unscaled + _settings.ShrinkInterval; _shrinking = true; }
-            if (_shrinking) Shrink();
-            for (int i = _pools.Count - 1; i >= 0; i--)
-            {
-                var pool = _pools[i]; if (!pool.Closed || pool.Owned != 0) continue;
-                _byId.Remove(pool.Id); _pools.RemoveAt(i);
-                if (pool.Root) DestroyOwned(pool.Root.gameObject);
-                if (pool.Definition) DestroyOwned(pool.Definition);
             }
         }
 
@@ -698,7 +707,11 @@ namespace Geurts.GameForge.ObjectPooling
         /// <summary>Completes the shared producer once with the final result and its creation count.</summary>
         /// <param name="pool">The scope owning the producer.</param>
         /// <param name="result">The terminal result to publish.</param>
-        private static void FinishPreparation(PoolRecord pool, ForgePoolResult result) { pool.Preparation?.TrySetResult(new ForgePoolResult(result.Code, result.Message, pool.Creations)); }
+        private void FinishPreparation(PoolRecord pool, ForgePoolResult result)
+        {
+            if (pool.Preparation?.TrySetResult(new ForgePoolResult(result.Code, result.Message, pool.Creations)) == true)
+                _pendingPreparations--;
+        }
         /// <summary>Destroys owned Unity objects immediately in previews and at Unity's runtime boundary in play.</summary>
         /// <param name="value">The owned object to destroy.</param>
         private void DestroyOwned(Object value) { if (_preview || !Application.isPlaying) Object.DestroyImmediate(value); else Object.Destroy(value); }
