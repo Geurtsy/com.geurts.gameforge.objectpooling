@@ -2,7 +2,7 @@
 
 ## 0.9.5
 
-- Reuse component lists within prefab-to-clone binding to reduce allocations during cold preparation and growth.
+- Reuse component lists while binding prefab hierarchies during cold preparation and growth.
 
 ## 0.9.4
 

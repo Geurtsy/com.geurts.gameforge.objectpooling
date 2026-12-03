@@ -1,6 +1,6 @@
 # Lifecycle and reset — 0.9.5
 
-On clone creation, the pool reuses temporary component lists while pairing the authored prefab and clone. The pairing still verifies hierarchy, component order and types before invoking lifecycle hooks.
+For prefabs with child objects, the pool reuses temporary component lists while pairing the authored prefab and clone. The pairing still verifies hierarchy, component order and types before invoking lifecycle hooks.
 
 ## Help
 
