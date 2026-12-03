@@ -130,7 +130,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Windows Editor tests for typed bootstrap catalogue references, legacy authoring, lease ownership and the supported spawn recipe with no-warning compiler qualification.",
+    "scope": "Exact Git-resolved Unity 6000.6.10f1 Edit Mode checks and a scoped Play Mode comparison for runtime-tab polling, plus zero-diagnostic compiler qualification.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]
