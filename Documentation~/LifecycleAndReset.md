@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.8
+# Lifecycle and reset — 0.9.9
 
 For prefabs with child objects, the pool reuses temporary component lists while pairing the authored prefab and clone. The pairing still verifies hierarchy, component order and types before invoking lifecycle hooks.
 
@@ -33,7 +33,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

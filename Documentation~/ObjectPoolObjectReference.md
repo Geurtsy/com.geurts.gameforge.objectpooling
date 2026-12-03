@@ -1,4 +1,4 @@
-# Object Pool Object reference — 0.9.8
+# Object Pool Object reference — 0.9.9
 An Object Pool Object is a definition asset, not a spawned instance. Each pool captures an immutable definition snapshot. Editing a definition during Play affects a future pool lifetime; editing scalar settings affects the next service lifetime.
 
 | Fields | Meaning and default |
@@ -35,7 +35,7 @@ Collapsed sections retain their severity text and distinct icon. The inspector a
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.9.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
