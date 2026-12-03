@@ -1,0 +1,685 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.9.5",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T14:23:45.177973+00:00",
+  "unityVersion": "6000.6.10f1",
+  "commandmentsCommit": "6fc910de03c86ca5deb9298ee3ce451563f841c5",
+  "commandmentsVersion": "0.81.125",
+  "testedSourceCommit": "c08ee569f5616c0025145cf84fde7e2a98b078d1",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.0",
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.5",
+      "commit": "c08ee569f5616c0025145cf84fde7e2a98b078d1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#c08ee569f5616c0025145cf84fde7e2a98b078d1",
+      "source": "git"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CleanupFailureRetiresCloneAndContinuesOtherHooks",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstActivationAndReuseHonorExplicitHookOrder",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PoseIsPreparedBeforeInitializer",
+    "Geurts.GameForge.Validation.ColdBindingProbe.MeasurePrefabPreparation(0)",
+    "Geurts.GameForge.Validation.ColdBindingProbe.MeasurePrefabPreparation(8)",
+    "Geurts.GameForge.Validation.ColdBindingProbe.MeasurePrefabPreparation(48)"
+  ],
+  "examplesCompiled": true,
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "c08ee569f5616c0025145cf84fde7e2a98b078d1",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "assemblies": [
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": [
+          "Runtime/ObjectPoolInstance.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summaryAudit": {
+    "files": 25,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "coldPreparation": {
+    "baselineSourceCommit": "fa6cb8b14279b9ccea5be79be84896cb1b02164e",
+    "probeSha256": "a43155909faa9a3fd5d7e8dbec98fe90687a34349e01b6a2e31ab7826ca35e72",
+    "scope": "Matched Unity Editor preview fixtures and calibrated current-thread GC.Alloc marker. Each sample prepares stock in a fresh scene. Timing includes complete PrepareAsync, excludes fixture construction and cleanup, and does not isolate the component lookups.",
+    "warmupPreparationsPerHierarchy": 1,
+    "samplesPerEditorInvocation": 7,
+    "invocationsPerRevision": 2,
+    "workloads": [
+      {
+        "childObjects": 0,
+        "clonesPerSample": 16,
+        "medianAllocationEvents": {
+          "baseline": 485,
+          "candidate": 485
+        },
+        "medianMilliseconds": {
+          "baseline": 1.3353,
+          "candidate": 1.1895
+        },
+        "baselineSamples": [
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.4239
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.3353
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.2491
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.1526
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.3622
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.837
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 0.8984
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 485,
+            "milliseconds": 2.1539
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.7727
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.0967
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.3068
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.1014
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.1895
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.147
+          }
+        ],
+        "reverseOrderBaselineSamples": [
+          {
+            "allocationEvents": 485,
+            "milliseconds": 2.5179
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.1912
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.2082
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.8095
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.539
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.3007
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.2211
+          }
+        ],
+        "reverseOrderCandidateSamples": [
+          {
+            "allocationEvents": 485,
+            "milliseconds": 2.5505
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.0561
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.0033
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.4626
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.4843
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.9747
+          },
+          {
+            "allocationEvents": 485,
+            "milliseconds": 1.1875
+          }
+        ]
+      },
+      {
+        "childObjects": 8,
+        "clonesPerSample": 16,
+        "medianAllocationEvents": {
+          "baseline": 1221,
+          "candidate": 933
+        },
+        "medianMilliseconds": {
+          "baseline": 2.5,
+          "candidate": 2.1583
+        },
+        "baselineSamples": [
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.65
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 1.5455
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.5
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.0807
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 3.3175
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.3917
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.964
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.4924
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.1583
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 1.8327
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 1.7499
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.2749
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.0581
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.8199
+          }
+        ],
+        "reverseOrderBaselineSamples": [
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.7818
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 3.9491
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.1888
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 3.5576
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.1573
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 5.4695
+          },
+          {
+            "allocationEvents": 1221,
+            "milliseconds": 2.555
+          }
+        ],
+        "reverseOrderCandidateSamples": [
+          {
+            "allocationEvents": 933,
+            "milliseconds": 6.2143
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 4.0727
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.2432
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 3.8398
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.2071
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 3.7543
+          },
+          {
+            "allocationEvents": 933,
+            "milliseconds": 2.9852
+          }
+        ]
+      },
+      {
+        "childObjects": 48,
+        "clonesPerSample": 16,
+        "medianAllocationEvents": {
+          "baseline": 4485,
+          "candidate": 2917
+        },
+        "medianMilliseconds": {
+          "baseline": 9.0089,
+          "candidate": 9.6701
+        },
+        "baselineSamples": [
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 9.1187
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 8.6806
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 11.2818
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 7.6191
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 16.3921
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 9.0089
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 8.6879
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 11.1235
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 8.5377
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 10.3037
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 9.585
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 9.6701
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 15.6837
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 7.5832
+          }
+        ],
+        "reverseOrderBaselineSamples": [
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 11.3475
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 16.0475
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 10.5732
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 9.2009
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 10.5211
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 9.5245
+          },
+          {
+            "allocationEvents": 4485,
+            "milliseconds": 10.351
+          }
+        ],
+        "reverseOrderCandidateSamples": [
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 9.7336
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 12.0978
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 16.2304
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 8.429
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 7.8467
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 9.1665
+          },
+          {
+            "allocationEvents": 2917,
+            "milliseconds": 7.736
+          }
+        ]
+      }
+    ]
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.4.json",
+  "limits": [
+    "Native release players, overall game frame rates and consumer adoption were outside this focused fixture."
+  ]
+}
