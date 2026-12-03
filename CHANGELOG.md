@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.5
+
+- Reuse component lists within prefab-to-clone binding to reduce allocations during cold preparation and growth.
+
 ## 0.9.4
 
 - Reuse slot counts for live snapshots and skip the ledger scan when every clone is idle or pending. Keep external deactivation visible as it happens.

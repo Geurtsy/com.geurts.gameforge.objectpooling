@@ -80,13 +80,15 @@ namespace Geurts.GameForge.ObjectPooling
             Transform[] originals = definition.Prefab.GetComponentsInChildren<Transform>(true);
             Transform[] copies = clone.GetComponentsInChildren<Transform>(true);
             if (originals.Length != copies.Length) throw new InvalidOperationException("Prefab hierarchy changed during creation.");
+            var source = new List<Component>();
+            var target = new List<Component>();
             for (int i = 0; i < originals.Length; i++)
             {
                 mapping.Add(originals[i].gameObject, copies[i].gameObject);
-                Component[] source = originals[i].GetComponents<Component>();
-                Component[] target = copies[i].GetComponents<Component>();
-                if (source.Length != target.Length) throw new InvalidOperationException("Prefab component structure changed.");
-                for (int j = 0; j < source.Length; j++)
+                originals[i].GetComponents(source);
+                copies[i].GetComponents(target);
+                if (source.Count != target.Count) throw new InvalidOperationException("Prefab component structure changed.");
+                for (int j = 0; j < source.Count; j++)
                 {
                     if (!source[j] || !target[j] || source[j].GetType() != target[j].GetType()) throw new InvalidOperationException("Missing or mismatched prefab script.");
                     mapping.Add(source[j], target[j]);
