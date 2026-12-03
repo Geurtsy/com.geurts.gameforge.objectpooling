@@ -1,34 +1,42 @@
 {
+  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.1",
+  "packageVersion": "0.9.2",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T05:02:19.951545+00:00",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "7e39997344814a57810d2fc910070c3339310eda",
-  "commandmentsVersion": "0.81.71",
-  "commandmentsCommit": "d69a21a5d7747020924734a7420f5d4c468646a8",
+  "commandmentsCommit": "e7ddbef25a2bd243a650b6a224ee8d69594cabc4",
+  "commandmentsVersion": "0.81.89",
+  "testedSourceCommit": "5c4045137b53e0c933a2c4b17f7dae35bdd551b2",
   "testedPackageSources": [
-    {
-      "packageId": "com.geurts.gameforge.objectpooling",
-      "version": "0.9.1",
-      "source": "git",
-      "commit": "7e39997344814a57810d2fc910070c3339310eda",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#7e39997344814a57810d2fc910070c3339310eda"
-    },
-    {
-      "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.20",
-      "source": "git",
-      "commit": "dfc5ca8ebdb0bb9ee3873546fa5c4664095f10a9",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#dfc5ca8ebdb0bb9ee3873546fa5c4664095f10a9"
-    },
     {
       "packageId": "com.geurts.gameforge.compatibility",
       "version": "0.6.3",
-      "source": "git",
       "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.49.0",
+      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.2",
+      "commit": "5c4045137b53e0c933a2c4b17f7dae35bdd551b2",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#5c4045137b53e0c933a2c4b17f7dae35bdd551b2",
+      "source": "git"
     }
   ],
-  "passed": 77,
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 79,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -108,30 +116,21 @@
     "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
     "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PackageContractMatchesManifestAndPreservation",
     "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.RuntimeTabShowsEditModeStatusWithoutPolling"
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.RuntimeTabShowsEditModeStatusWithoutPolling",
+    "Geurts.GameForge.Validation.IdlePreparationProbe.StableFramesAvoidPreparationPass",
+    "Geurts.GameForge.Validation.NativePreparationProbe.EngineRunnerPreparesAfterIdleAndReturnsWhilePaused"
   ],
   "examplesCompiled": true,
-  "integrationRecipes": [
-    {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "compiled": true,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
-      ],
-      "failed": 0,
-      "skipped": 0
-    }
-  ],
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "7e39997344814a57810d2fc910070c3339310eda",
+    "testedSourceCommit": "5c4045137b53e0c933a2c4b17f7dae35bdd551b2",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1814,
-    "sourceCount": 1440,
+    "verifiedInputCount": 1816,
+    "sourceCount": 1442,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -385,7 +384,7 @@
       },
       {
         "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
-        "sourceCount": 7,
+        "sourceCount": 9,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -402,38 +401,158 @@
       }
     ]
   },
-  "publicationReady": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
   "summaryAudit": {
     "files": 25,
-    "includesSupportedExamplesAndRecipe": true,
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "editorRuntimeTabPolling": {
-    "scope": "The same nonvisual Play Mode probe observes writes of actual running pool status over matched 1.3 second windows. It sets a distinct marker between writes. Samples cover a hidden tab before opening the runtime tab, the visible runtime tab, and a hidden tab after leaving. It also checks the immediate change on navigation and stopping on return to Edit Mode. Domain reload is disabled in both disposable projects.",
-    "baselineCommit": "9bd779a7409678e9e1d1b54844f44ebf8e8b2d57",
-    "probeSha256": "b7ee41b62327894c2f00dab2a8017571ccbaeb1ba8ef2b02e96d4ac60291c2fa",
+  "idlePreparationObservation": {
+    "baselineSourceCommit": "27e79418afb2876949013cd9c73f75aca021aff9",
+    "probeSha256": "bbe86a7d238cbe82424c743e465c9dc029c9786c33fe4e33d2b82a4a85c3e56a",
+    "scope": "Matched Unity Editor preview workloads with fixed clocks and live scope records. Each preparation had already completed with an initial stock of zero. The observed round-robin cursor counts preparation visits only. Timings cover the production Tick in this selected workload, not overall game frame rate.",
+    "framesPerSample": 1024,
     "baseline": {
-      "packageVersion": "0.9.0",
-      "secondsPerSample": 1.3,
-      "hiddenBefore": 5,
-      "visible": 5,
-      "hiddenAfter": 5,
-      "immediate": false,
-      "stoppedOnExit": false
+      "frequency": 10000000,
+      "frames": 1024,
+      "observations": [
+        {
+          "scopes": 32,
+          "ticks": [
+            40350,
+            38943,
+            38703,
+            40990,
+            44958,
+            42572,
+            44705
+          ],
+          "scans": [
+            36864,
+            36864,
+            36864,
+            36864,
+            36864,
+            36864,
+            36864
+          ]
+        },
+        {
+          "scopes": 512,
+          "ticks": [
+            604682,
+            597605,
+            599049,
+            582878,
+            582575,
+            593446,
+            567619
+          ],
+          "scans": [
+            528384,
+            528384,
+            528384,
+            528384,
+            528384,
+            528384,
+            528384
+          ]
+        }
+      ]
     },
     "candidate": {
-      "packageVersion": "0.9.1",
-      "secondsPerSample": 1.3,
-      "hiddenBefore": 0,
-      "visible": 5,
-      "hiddenAfter": 0,
-      "immediate": true,
-      "stoppedOnExit": true
-    }
+      "frequency": 10000000,
+      "frames": 1024,
+      "observations": [
+        {
+          "scopes": 32,
+          "ticks": [
+            15717,
+            16402,
+            16443,
+            15914,
+            15918,
+            16261,
+            15952
+          ],
+          "scans": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scopes": 512,
+          "ticks": [
+            245567,
+            263634,
+            250794,
+            257141,
+            248159,
+            253851,
+            248077
+          ],
+          "scans": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "workloads": [
+      {
+        "scopeCount": 32,
+        "baselineScansPerFrame": 36,
+        "candidateScansPerFrame": 0,
+        "baselineMedianMicrosecondsPerFrame": 4.0029296875,
+        "candidateMedianMicrosecondsPerFrame": 1.5578125,
+        "medianDecreasePercent": 61.083191022200545
+      },
+      {
+        "scopeCount": 512,
+        "baselineScansPerFrame": 516,
+        "candidateScansPerFrame": 0,
+        "baselineMedianMicrosecondsPerFrame": 57.9537109375,
+        "candidateMedianMicrosecondsPerFrame": 24.4916015625,
+        "medianDecreasePercent": 57.73937308533547
+      }
+    ]
   },
-  "scope": "Disposable Windows Unity Editor. Exact Git import covers Edit Mode authoring and pooling mechanics, the owner integration recipe, and a separately executed nonvisual Play Mode comparison of the live runtime tab. Licensed and repaired Unity sources remain local.",
-  "unverified": [
-    "Windows player execution, physical input, device-specific behavior and consumer adoption."
+  "runtimeObservation": {
+    "probeSha256": "0685d5044f5523574603ed2e5b552ffab86858b39a6033c14283686b78c8ee55",
+    "correctedFixtureAttempts": [
+      {
+        "reportSha256": "6659f1425650059c291c6e85ff25a386ee63b861beb3b20c030ed7a06c44f776",
+        "fixtureFailure": "Draft asset had editor-only hide flags."
+      },
+      {
+        "reportSha256": "b64f33879cf79ac154c99eaed6cdaa56c6164ef4dc1d94cdefce236fd0a457c2",
+        "fixtureFailure": "Fixture minimum stock exceeded the selected initial stock and capacity."
+      }
+    ],
+    "scope": "The real God-owned Unity Editor Play runner at zero time scale. A new preparation finished after idle frames, and a returned clone remained unavailable until a later frame. The exact clone was reused and its old lease rejected."
+  },
+  "previousEditorPollingValidation": "Documentation~/History/AIUsabilityValidation-0.9.1.json",
+  "limits": [
+    "Native release players, overall game frame rates and consumer adoption were outside this focused fixture."
   ]
 }
