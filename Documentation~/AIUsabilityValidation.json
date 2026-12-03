@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T16:55:10.610944+00:00",
+  "recordedUtc": "2026-12-03T19:05:00.628530+00:00",
   "unityVersion": "6000.6.10f1",
-  "commandmentsCommit": "9b0ffc1942ecca88b3eaa2c9f1d305727b1b1bfb",
-  "commandmentsVersion": "0.81.135",
-  "testedSourceCommit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+  "commandmentsCommit": "55e9246edbf925a775a60dff1b79135a809b7e04",
+  "commandmentsVersion": "0.81.142",
+  "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -18,16 +18,16 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.1",
-      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "version": "0.50.2",
+      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8",
       "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
-      "version": "0.9.6",
-      "commit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+      "version": "0.9.7",
+      "commit": "ff6276fbb449cda504802b48c0677d685893b639",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#ff6276fbb449cda504802b48c0677d685893b639",
       "source": "git"
     }
   ],
@@ -37,20 +37,23 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 4,
+  "passed": 7,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ContactValidationRejectsUnsupportedFilters",
-    "Geurts.GameForge.Validation.ContactBufferProbe.MeasureContactPreparation(False)",
-    "Geurts.GameForge.Validation.ContactBufferProbe.MeasureContactPreparation(True)"
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
+    "Geurts.GameForge.Validation.PoolMaintenanceProbe.MeasureDrainedScopeTicks(1)",
+    "Geurts.GameForge.Validation.PoolMaintenanceProbe.MeasureDrainedScopeTicks(64)"
   ],
   "examplesCompiled": true,
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+    "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -97,7 +100,8 @@
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
-          "Tools~/Examples/GameIntegrationRecipeTests.cs"
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/ObjectPoolingCoreTests.cs"
         ]
       },
       {
@@ -105,7 +109,7 @@
         "diagnostics": 0,
         "sourceCount": 11,
         "ownerSources": [
-          "Runtime/ObjectPoolContacts.cs"
+          "Runtime/ObjectPoolingService.cs"
         ]
       },
       {
@@ -282,442 +286,190 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "contactPreparation": {
-    "baselineSourceCommit": "3cd2976be539b8c7a9114b5f318dce64cf283080",
-    "probeSha256": "788d3072763a7073fe766585c98f35b05bbe7819989e6567ccc62d077179e8cb",
-    "scope": "Matched separate Unity Editor processes sequentially measured complete PrepareAsync for 16 clones with 2D-only or compound 2D and 3D relay binding, excluding prefab setup, cleanup and relay assertions.",
-    "verified": "Exactly one relay on each collider object including inactive descendants, matched attached-body relay placement, and deferred return after direct invocation of the production trigger callbacks for both physics dimensions.",
-    "matchedRelayTopology": [
-      {
-        "compound": 0,
-        "trigger3d": 0,
-        "relays2d": 1,
-        "relays3d": 0,
-        "bodyRelays2d": 1,
-        "bodyRelays3d": 0
-      },
-      {
-        "compound": 1,
-        "trigger3d": 0,
-        "relays2d": 9,
-        "relays3d": 8,
-        "bodyRelays2d": 1,
-        "bodyRelays3d": 0
-      },
-      {
-        "compound": 1,
-        "trigger3d": 1,
-        "relays2d": 9,
-        "relays3d": 8,
-        "bodyRelays2d": 1,
-        "bodyRelays3d": 0
-      }
-    ],
-    "warmupPreparationsPerFixture": 1,
+  "drainedScopeMaintenance": {
+    "baselineSourceCommit": "fdac441e9bdb77f25a6eeb0a53dd69ad96af5e21",
+    "candidateSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+    "probeSha256": "7b4d823741d6b231f93606012bb858b7b744f805a4545d12a280f2d1d7709eab",
+    "scope": "Matched isolated preview scenes measure only deterministic pool scheduler ticks after external destruction drained all 16 scopes. Preparation, instantiation, destruction, and assertions are outside each timed interval.",
+    "verified": "All historic slot identities remain reusable. A new lease can be returned and reused after the measured interval while the prior generation stays stale.",
     "samplesPerFixture": 7,
-    "separateEditorRunsPerRevision": 3,
-    "timingLimit": "Preparation-time measurements varied between repeated sessions. Release evidence supports fewer managed allocations.",
     "workloads": [
       {
-        "fixture": "single_object_2d",
-        "clonesPerSample": 16,
-        "medianAllocationEvents": {
-          "baseline": 646,
-          "candidate": 582
-        },
-        "medianMillisecondsByRun": {
-          "baseline": 1.418,
-          "candidate": 1.7208,
-          "baseline-warm": 1.401,
-          "candidate-warm": 1.9907,
-          "baseline-warm-repeat": 1.8157,
-          "candidate-warm-repeat": 1.3227
-        },
-        "samplesByRun": {
-          "baseline": [
-            {
-              "allocationEvents": 646,
-              "milliseconds": 2.0165
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 2.1461
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 4.0885
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.1856
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.3971
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.2227
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.418
-            }
-          ],
-          "candidate": [
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.4627
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.7208
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 2.0344
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 5.0861
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3576
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3232
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 5.0541
-            }
-          ],
-          "baseline-warm": [
-            {
-              "allocationEvents": 646,
-              "milliseconds": 2.2753
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.682
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.401
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.272
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.3498
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.2871
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.6758
-            }
-          ],
-          "candidate-warm": [
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.9907
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 2.4354
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 2.6648
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 2.6198
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.8415
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3862
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.7011
-            }
-          ],
-          "baseline-warm-repeat": [
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.9066
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 5.0923
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 2.1223
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.6981
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.804
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.8157
-            },
-            {
-              "allocationEvents": 646,
-              "milliseconds": 1.442
-            }
-          ],
-          "candidate-warm-repeat": [
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3227
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.6241
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3568
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.2837
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3684
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.1458
-            },
-            {
-              "allocationEvents": 582,
-              "milliseconds": 1.3205
-            }
-          ]
-        }
+        "drainedScopes": 16,
+        "retainedSlotsPerScope": 1,
+        "ticksPerSample": 4096,
+        "baselineMedianMilliseconds": 10.2826,
+        "candidateMedianMilliseconds": 3.4542,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 99877,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 9.9877
+          },
+          {
+            "elapsedTicks": 122352,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 12.2352
+          },
+          {
+            "elapsedTicks": 111450,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 11.145
+          },
+          {
+            "elapsedTicks": 80571,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 8.0571
+          },
+          {
+            "elapsedTicks": 102826,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 10.2826
+          },
+          {
+            "elapsedTicks": 124942,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 12.4942
+          },
+          {
+            "elapsedTicks": 99907,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 9.9907
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 30126,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.0126
+          },
+          {
+            "elapsedTicks": 41452,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 4.1452
+          },
+          {
+            "elapsedTicks": 27489,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.7489
+          },
+          {
+            "elapsedTicks": 36996,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.6996
+          },
+          {
+            "elapsedTicks": 34542,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4542
+          },
+          {
+            "elapsedTicks": 32429,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.2429
+          },
+          {
+            "elapsedTicks": 35096,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.5096
+          }
+        ]
       },
       {
-        "fixture": "compound_2d_3d",
-        "clonesPerSample": 16,
-        "medianAllocationEvents": {
-          "baseline": 2231,
-          "candidate": 1975
-        },
-        "medianMillisecondsByRun": {
-          "baseline": 7.3888,
-          "candidate": 9.0815,
-          "baseline-warm": 9.3977,
-          "candidate-warm": 12.1202,
-          "baseline-warm-repeat": 8.0675,
-          "candidate-warm-repeat": 7.9578
-        },
-        "samplesByRun": {
-          "baseline": [
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.3
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.7118
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 9.1726
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.5321
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 6.7128
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 6.8442
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.3888
-            }
-          ],
-          "candidate": [
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 9.0815
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 9.0493
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 10.5673
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 11.6088
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.0857
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 10.801
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.8581
-            }
-          ],
-          "baseline-warm": [
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.3079
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 10.6956
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 9.3977
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 9.5325
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.7664
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 10.6309
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.7697
-            }
-          ],
-          "candidate-warm": [
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 12.1202
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 12.1132
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 13.435
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 13.5037
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 12.2443
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 10.9895
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 11.7493
-            }
-          ],
-          "baseline-warm-repeat": [
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.2987
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.0675
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.5358
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 7.4824
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 6.2428
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 8.3755
-            },
-            {
-              "allocationEvents": 2231,
-              "milliseconds": 9.9482
-            }
-          ],
-          "candidate-warm-repeat": [
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 9.4325
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.2849
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.5558
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.607
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 9.0565
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 7.9578
-            },
-            {
-              "allocationEvents": 1975,
-              "milliseconds": 12.4781
-            }
-          ]
-        }
+        "drainedScopes": 16,
+        "retainedSlotsPerScope": 64,
+        "ticksPerSample": 4096,
+        "baselineMedianMilliseconds": 118.5442,
+        "candidateMedianMilliseconds": 3.7393,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 1265058,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 126.5058
+          },
+          {
+            "elapsedTicks": 1312861,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 131.2861
+          },
+          {
+            "elapsedTicks": 1224962,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 122.4962
+          },
+          {
+            "elapsedTicks": 1140744,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 114.0744
+          },
+          {
+            "elapsedTicks": 1125042,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 112.5042
+          },
+          {
+            "elapsedTicks": 1185442,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 118.5442
+          },
+          {
+            "elapsedTicks": 1017661,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 101.7661
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 24346,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.4346
+          },
+          {
+            "elapsedTicks": 30732,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.0732
+          },
+          {
+            "elapsedTicks": 72717,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 7.2717
+          },
+          {
+            "elapsedTicks": 37393,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.7393
+          },
+          {
+            "elapsedTicks": 38422,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.8422
+          },
+          {
+            "elapsedTicks": 34541,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4541
+          },
+          {
+            "elapsedTicks": 39043,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.9043
+          }
+        ]
       }
     ]
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.5.json",
+  "nativePlayMode": {
+    "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+    "passedTests": [
+      "Geurts.GameForge.Validation.PoolMaintenanceProbe.SceneCloseSettlesNativeDestructionAndAllowsFreshScope"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "probeSha256": "a49d2eaf6a72309c583c0745b0aab6e1d32146b2a58b4e7e357e48ee3fb088d7",
+    "scope": "The God-owned Unity runner deferred reuse, settled native scene-local destruction, retired the closed scope, and admitted a new content scope while the bootstrap remained loaded."
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.6.json",
   "limits": [
-    "Native physics dispatch, standalone players, whole-game frame rates and consumer adoption were outside this fixture."
+    "Timing measures the scheduler in isolated empty scopes. Standalone players, whole-game frame rates and consumer adoption have separate acceptance."
   ]
 }

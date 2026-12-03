@@ -130,7 +130,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git contact preparation, relay placement and direct trigger dispatch, matched allocation comparison, lease integration and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git drained scope scheduler, deferred return, real scene unload, lease integration and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]
