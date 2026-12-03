@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- Stop live pool snapshot polling when the Scenes and runtime tab is hidden or Unity leaves Play Mode.
+- Refresh live pool counts immediately when the runtime tab opens.
+
 ## 0.9.0
 
 - Bind a project Object Pool Catalogue to the retained bootstrap with a typed Unity reference and ordinary scene Undo and save.
