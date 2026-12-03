@@ -110,13 +110,14 @@ namespace Geurts.GameForge.ObjectPooling.Tests
                 window.CreateGUI();
 
                 var status = window.rootVisualElement.Q<Label>("pooling-live-counts");
+                Assert.That(status, Is.Not.Null);
                 Assert.That(status.text, Does.Contain("enter Play Mode"));
                 var timer = typeof(ObjectPoolingWindow).GetField("_refresh", BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(timer.GetValue(window), Is.Null);
             }
             finally
             {
-                window.Close();
+                UnityEngine.Object.DestroyImmediate(window);
                 if (string.IsNullOrEmpty(previousTab)) SessionState.EraseString(navigationKey);
                 else SessionState.SetString(navigationKey, previousTab);
             }
