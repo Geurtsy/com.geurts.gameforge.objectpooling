@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.8
+
+- Skip surplus checks for pools without idle clones and stop scanning once each idle clone has been considered.
+
 ## 0.9.7
 
 - Skip empty slot ledgers during frame maintenance and check for settled scopes only while a scope is closed.

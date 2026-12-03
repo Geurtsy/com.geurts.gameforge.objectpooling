@@ -352,6 +352,31 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             _definition.Initial = 4; _definition.Minimum = 2; _definition.Maximum = 4; _definition.IdleSeconds = 0; _service.Register(_definition);
             _service.PrepareAsync(_definition.Identifier, _scene); Tick(1, 1); var active = Spawn(); Tick(2, 2); Assert.That(Counts().Total, Is.EqualTo(2)); Assert.That(Counts().Active, Is.EqualTo(1)); Assert.That(_service.TryGetInstance(active, out _).Success, Is.True);
         }
+        /// <summary>Retires the oldest idle clone even when a younger clone occupies a lower slot index.</summary>
+        [Test] public void ShrinkSelectsOldestIdleCloneWhenActiveStockIsMixedIn()
+        {
+            _definition.Initial = _definition.Minimum = 3;
+            _definition.Maximum = 4;
+            _definition.IdleSeconds = 10;
+            var newer = Spawn();
+            var older = Spawn();
+            var active = Spawn();
+            Spawn();
+            Assert.That(_service.TryGetInstance(older, out var olderInstance).Success, Is.True);
+            Assert.That(_service.TryGetInstance(newer, out var newerInstance).Success, Is.True);
+
+            Assert.That(_service.TryReturn(older).Success, Is.True);
+            Tick(1, 1);
+            Assert.That(_service.TryReturn(newer).Success, Is.True);
+            Tick(2, 2);
+            Tick(12, 12);
+
+            Assert.That(olderInstance == null, Is.True);
+            Assert.That(newerInstance != null, Is.True);
+            Assert.That(_service.TryGetInstance(active, out _).Success, Is.True);
+            var stock = Counts();
+            Assert.That((stock.Total, stock.Inactive, stock.ShrinkDestructions), Is.EqualTo((3, 1, 1)));
+        }
         /// <summary>T34: completed initial preparation is not restarted after shrink.</summary>
         [Test] public void ShrinkDoesNotOscillateWithPrewarm()
         {

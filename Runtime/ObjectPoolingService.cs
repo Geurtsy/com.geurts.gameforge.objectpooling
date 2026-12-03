@@ -374,9 +374,22 @@ namespace Geurts.GameForge.ObjectPooling
                 PoolSlot oldest = null;
                 foreach (var pool in _pools)
                 {
-                    if (pool.Closed || !pool.Definition.Shrink || (pool.Preparation != null && !pool.Preparation.Task.IsCompleted) || pool.HealthySlots <= pool.Definition.Minimum) continue;
-                    foreach (var slot in pool.Slots)
-                        if (slot.State == POOL_STATE.INACTIVE && _unscaled - slot.IdleSince >= pool.Definition.IdleSeconds && (oldest == null || slot.IdleSince < oldest.IdleSince)) oldest = slot;
+                    int idleRemaining = pool.InactiveSlots;
+                    if (idleRemaining == 0 || pool.Closed || !pool.Definition.Shrink ||
+                        (pool.Preparation != null && !pool.Preparation.Task.IsCompleted) ||
+                        pool.HealthySlots <= pool.Definition.Minimum)
+                        continue;
+
+                    // Retire can run callbacks, so each selection pass reads a fresh count.
+                    for (int index = 0; index < pool.Slots.Count && idleRemaining > 0; index++)
+                    {
+                        var slot = pool.Slots[index];
+                        if (slot.State != POOL_STATE.INACTIVE) continue;
+                        idleRemaining--;
+                        if (_unscaled - slot.IdleSince >= pool.Definition.IdleSeconds &&
+                            (oldest == null || slot.IdleSince < oldest.IdleSince))
+                            oldest = slot;
+                    }
                 }
                 if (oldest == null) { _shrinking = false; break; }
                 oldest.Pool.Shrunk++; Retire(oldest);
