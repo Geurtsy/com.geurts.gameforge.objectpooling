@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.3
+# Lifecycle and reset — 0.9.4
 
 ## Help
 
@@ -6,7 +6,7 @@ The God-owned pool service manages bounded prefab reuse in each logical scene sc
 
 A code adapter can acquire and return a generation-bound lease through the existing God service. Follow the [game integration recipe](GameIntegration.md) for ownership, reset hooks and stale-lease handling. If a spawn reaches capacity, inspect outstanding leases and pending returns. The scheduler releases a returned slot at the next safe frame boundary.
 
-Snapshots report current active slots and the highest active count observed after a successful activation. Nested callbacks can change membership before the peak is recorded. A return controller's temporary deferral removes that lease from the active count until it denies the return.
+Snapshots report current active slots and the highest active count observed after a successful activation. Live inspection uses the slot counts and checks active instances for external deactivation when the snapshot is requested. Nested callbacks can change membership before the peak is recorded. A return controller's temporary deferral removes that lease from the active count until it denies the return.
 
 ## Runtime lifecycle
 God owns startup/stop. Editor registration does not create gameplay objects. One runner owns the runtime scheduler. Stop immediately rejects operations, cancels preparations, disposes subscriptions/registrations and deactivates owned clones before Unity's deferred destruction settles. Re-enable uses a new epoch.
@@ -31,7 +31,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.3",
+  "packageVersion": "0.9.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

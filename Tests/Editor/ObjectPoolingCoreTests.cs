@@ -247,6 +247,33 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         /// <summary>T17: external disable does not silently return the object.</summary>
         [Test] public void ExternalDisableRetainsOwnedLease()
         { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); instance.SetActive(false); Tick(); Assert.That(Counts().Active, Is.EqualTo(1)); Assert.That(Counts().ExternallyDisabled, Is.EqualTo(1)); Assert.That(_service.TryGetInstance(lease, out _).Success, Is.True); }
+        /// <summary>Reports mixed lease state and immediate external deactivation without waiting for the scheduler.</summary>
+        [Test]
+        public void SnapshotCountsIncludeReservationsAndImmediateExternalChanges()
+        {
+            _definition.Initial = 3;
+            _definition.Maximum = 3;
+            _definition.SpreadPreparation = false;
+            Assert.That(_service.Register(_definition).Success, Is.True);
+            Assert.That(_service.PrepareAsync(_definition.Identifier, _scene).GetAwaiter().GetResult().Success, Is.True);
+            var active = Spawn();
+            Assert.That(_service.TryGetInstance(active, out var instance).Success, Is.True);
+            Assert.That(_service.AcquireInactive(_definition.Identifier, Request(), out var pending, out _).Success, Is.True);
+
+            instance.SetActive(false);
+            var mixed = Counts();
+            Assert.That((mixed.Total, mixed.Active, mixed.Inactive, mixed.Pending, mixed.ExternallyDisabled), Is.EqualTo((3, 1, 1, 1, 1)));
+            instance.SetActive(true);
+            Assert.That(Counts().ExternallyDisabled, Is.Zero);
+
+            Assert.That(_service.TryReturn(active).Success, Is.True);
+            var returned = Counts();
+            Assert.That((returned.Total, returned.Active, returned.Inactive, returned.Pending), Is.EqualTo((3, 0, 1, 2)));
+            Assert.That(_service.AbortReservation(pending).Success, Is.True);
+            Tick();
+            var settled = Counts();
+            Assert.That((settled.Total, settled.Active, settled.Inactive, settled.Pending), Is.EqualTo((2, 0, 2, 0)));
+        }
         /// <summary>T18: worker entry returns before accessing Unity state.</summary>
         [Test] public void WrongThreadIsExplicit()
         { var lease = Spawn(); var result = Task.Run(() => _service.TryReturn(lease)).GetAwaiter().GetResult(); Assert.That(result.Code, Is.EqualTo(FORGE_POOL_RESULT.WRONG_THREAD)); }

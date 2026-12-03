@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4
+
+- Reuse slot counts for live snapshots and skip the ledger scan when every clone is idle or pending. Keep external deactivation visible as it happens.
+
 ## 0.9.3
 
 - Track healthy stock at slot-state transitions for preparation and shrinking. Reuse the lowest settled vacant slot without scanning the ledger, and finish destruction callbacks before recycling its record.
