@@ -1,0 +1,492 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.9.4",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T08:01:04.075460+00:00",
+  "unityVersion": "6000.6.10f1",
+  "commandmentsCommit": "10dec5571859529dfd63f97f22ff4bb29fab29fb",
+  "commandmentsVersion": "0.81.101",
+  "testedSourceCommit": "ce30674beb00ac13210f67b25e800609014ecb08",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.0",
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.4",
+      "commit": "ce30674beb00ac13210f67b25e800609014ecb08",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#ce30674beb00ac13210f67b25e800609014ecb08",
+      "source": "git"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 83,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.FinishedLeaseCannotRestartAudio(False)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.FinishedLeaseCannotRestartAudio(True)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolAudioOwnershipTests.StaleReturnDoesNotInvalidateCurrentPreparation",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.BootstrapCatalogueReportsIncompleteAndAmbiguousBindings",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.BootstrapCatalogueSurvivesMovingItsAsset",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.CatalogueStartupRuleRetainsPerEntryContextAndNoMutation",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.IndependentHiddenRulesRunEvenWhenAnotherSectionIsInvalid",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.NativeWindowShowsSelectionReasonAndCollapsedDraftFindingWithoutConsoleSpam",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.PreviewAdmissionReportsMissingSelectionWithoutAllocatingScene",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.PreviewScopeUsesTheSameRulesBeforeItsControlsOpen",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.SuggestedNewFilenameUsesNamingWithoutChangingAuthoredIdentity",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAuthoringTests.UndoClearsOnlyCorrectedScopeAndMultiObjectContextIsPreserved",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingAutomaticAuthoringTests.CreateButtonConnectsRuntimeAndPreservesEnabledAndUnrelatedSettings",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AdapterCanDeferReturnWithoutReleasingCapacity",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AdapterReservationCancellationRejectsLateCommit",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.AuthoringCreatesUniqueAssetsAndKeepsSourcePrefab",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CancelOneWaiterLeavesProducerAlive",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CapAndNextFrameReuseRejectDuplicateAndStaleReturns",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CleanupFailureRetiresCloneAndContinuesOtherHooks",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ContactValidationRejectsUnsupportedFilters",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DeniedReturnRestoresActiveCountAfterNestedActivation",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestroyedSlotsReuseLowestSettledIndex",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestroyInsideInitialiserCannotReturnSuccess",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestructionCallbackCannotRecycleItsOwnSlot",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DifferentEpochRejectsLease",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DuplicateIdentityAndSceneTemplatesAreRejected",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.EmptyCompletionIsInvalid",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExhaustedGenerationCannotAliasAnOldLease",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDestructionCancelsLifetimeOwnerOnce",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDestructionIsAccountedExactlyOnce",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ExternalDisableRetainsOwnedLease",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FailedCompletionReturnsWithDistinctReason",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstActivationAndReuseHonorExplicitHookOrder",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstUseAndExplicitPreparationRemainDistinct(FIRST_USE,5)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FirstUseAndExplicitPreparationRemainDistinct(EXPLICIT,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InactivePoolNamesWidenWithoutChangingLeasesOrPrefabInstances",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(-1,0,10)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(3,2,10)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(0,11,10)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidCapacityIsRejected(0,0,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(float.NaN)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(float.PositiveInfinity)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.InvalidLifetimeIsRejected(-1.0f)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.KeepActiveRejectsSceneOwnedParent",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LiveDefinitionChangesApplyOnlyToFuturePoolLifetimes",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(null)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(\"\")",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.MissingIdentityReturnsStructuredFailure(\" \")",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NestedInitialiserSpawnRespectsReservedCapacity",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(WAITING_TO_START,False)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(RUNNING,False)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(PAUSED,False)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(COMPLETED,True)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(FAILED,True)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.NeutralCompletionHonoursLifecycleAndState(999,True)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PoseIsPreparedBeforeInitializer",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PostSpawnReturnIsNotSpawnSuccess",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PresetAndIdentityRepairCanBeUndone",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PreviewCannotTransferOutsideOwnedScene",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.PreviewFailureAndCloseReleaseOwnedScenes",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ReturnInsideInitialiserDoesNotPublishUsableLease",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.SharedPreparationBudgetAndDeduplication",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkRetainsTotalFloorIncludingActiveStock",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.SnapshotCountsIncludeReservationsAndImmediateExternalChanges",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.StopDuringInitialiserInvalidatesService",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.StopInsideReturnHookDoesNotReenterCleanup",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.TwoDefinitionsUsingOnePrefabHaveIndependentCaps",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.WrongThreadIsExplicit",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ZeroLifetimeQueuesAfterActivation",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PackageContractMatchesManifestAndPreservation",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingStarterTests.RuntimeTabShowsEditModeStatusWithoutPolling",
+    "Geurts.GameForge.Validation.PoolSnapshotProbe.MeasureIdleSnapshots(128)",
+    "Geurts.GameForge.Validation.PoolSnapshotProbe.MeasureIdleSnapshots(2048)",
+    "Geurts.GameForge.Validation.NativePreparationProbe.EngineRunnerPreparesAfterIdleAndReturnsWhilePaused"
+  ],
+  "examplesCompiled": true,
+  "compilerQualification": {
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "ce30674beb00ac13210f67b25e800609014ecb08",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "verifiedInputCount": 1816,
+    "sourceCount": 1442,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 79,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "sourceCount": 11,
+        "ownerSources": [
+          "Runtime/ObjectPoolAudioSourceCompatibility.cs",
+          "Runtime/ObjectPoolBootstrapCatalogue.cs",
+          "Runtime/ObjectPoolCatalogue.cs",
+          "Runtime/ObjectPoolContacts.cs",
+          "Runtime/ObjectPoolInstance.cs",
+          "Runtime/ObjectPoolLifecycle.cs",
+          "Runtime/ObjectPoolObject.cs",
+          "Runtime/ObjectPoolSceneConfiguration.cs",
+          "Runtime/ObjectPoolingBrick.cs",
+          "Runtime/ObjectPoolingRuntime.cs",
+          "Runtime/ObjectPoolingService.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "sourceCount": 5,
+        "ownerSources": [
+          "Editor/ObjectPoolAuthoring.cs",
+          "Editor/ObjectPoolingAuthoringRules.cs",
+          "Editor/ObjectPoolingAutomationProvider.cs",
+          "Editor/ObjectPoolingPreview.cs",
+          "Editor/ObjectPoolingWindow.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "sourceCount": 2,
+        "ownerSources": [
+          "Tests/Shared/NeutralPoolTestHook.cs",
+          "Tests/Shared/ObjectPoolingTestHook.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "sourceCount": 9,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/ObjectPoolAudioOwnershipTests.cs",
+          "Tests/Editor/ObjectPoolingAuthoringTests.cs",
+          "Tests/Editor/ObjectPoolingCoreTests.cs",
+          "Tests/Editor/ObjectPoolingStarterTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
+  },
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summaryAudit": {
+    "files": 25,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "poolSnapshotObservation": {
+    "baselineSourceCommit": "5cfa83965d839a3d5001a81d151e735864ce50cc",
+    "probeSha256": "7052880c803f85f74cb97367d52cd0c3f6fc9874bfd5ad8e92b2046665d857e0",
+    "scope": "Sequential matched Unity Editor preview runs of the public CopySnapshots API while all prepared clones remain idle. The reused one-entry destination is warm, and timing excludes clone creation, assertions and cleanup.",
+    "warmupCallsPerCapacity": 128,
+    "callsPerSample": 2048,
+    "samplesPerCapacity": 7,
+    "workloads": [
+      {
+        "capacity": 128,
+        "baselineMicrosecondsPerSnapshot": [
+          7.391162109375,
+          4.89990234375,
+          6.878955078125,
+          6.774560546875,
+          5.823095703125,
+          5.253466796875,
+          6.83466796875
+        ],
+        "candidateMicrosecondsPerSnapshot": [
+          0.461474609375,
+          0.532470703125,
+          0.46884765625,
+          0.674560546875,
+          0.544921875,
+          0.490673828125,
+          0.646435546875
+        ],
+        "baselineMedianMicrosecondsPerSnapshot": 6.774560546875,
+        "candidateMedianMicrosecondsPerSnapshot": 0.532470703125,
+        "baselineManagedSlotVisitsPerSnapshot": 128,
+        "candidateManagedSlotVisitsPerSnapshot": 0
+      },
+      {
+        "capacity": 2048,
+        "baselineMicrosecondsPerSnapshot": [
+          80.5107421875,
+          72.923291015625,
+          73.184033203125,
+          69.917236328125,
+          65.10146484375,
+          67.01513671875,
+          72.598779296875
+        ],
+        "candidateMicrosecondsPerSnapshot": [
+          0.612451171875,
+          0.733740234375,
+          0.564453125,
+          0.476416015625,
+          0.472119140625,
+          0.471728515625,
+          0.483056640625
+        ],
+        "baselineMedianMicrosecondsPerSnapshot": 72.598779296875,
+        "candidateMedianMicrosecondsPerSnapshot": 0.483056640625,
+        "baselineManagedSlotVisitsPerSnapshot": 2048,
+        "candidateManagedSlotVisitsPerSnapshot": 0
+      }
+    ]
+  },
+  "runtimeObservation": {
+    "probeSha256": "61eb903def93033a1872fb735bca1d8359c36bb7fa7c487973fd0f4feded1757",
+    "scope": "The real God-owned runner in paused Unity Editor Play Mode proves deferred clone reuse, delayed settlement after unexpected destruction, the same vacant slot with a newer lease generation, and stale-lease rejection."
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.3.json",
+  "limits": [
+    "Native release players, overall game frame rates and consumer adoption were outside this focused fixture."
+  ]
+}

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Geurts.GameForge.God;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace Geurts.GameForge.ObjectPooling
 {
@@ -80,16 +81,22 @@ namespace Geurts.GameForge.ObjectPooling
             Transform[] originals = definition.Prefab.GetComponentsInChildren<Transform>(true);
             Transform[] copies = clone.GetComponentsInChildren<Transform>(true);
             if (originals.Length != copies.Length) throw new InvalidOperationException("Prefab hierarchy changed during creation.");
-            for (int i = 0; i < originals.Length; i++)
+            if (originals.Length == 1)
             {
-                mapping.Add(originals[i].gameObject, copies[i].gameObject);
-                Component[] source = originals[i].GetComponents<Component>();
-                Component[] target = copies[i].GetComponents<Component>();
-                if (source.Length != target.Length) throw new InvalidOperationException("Prefab component structure changed.");
-                for (int j = 0; j < source.Length; j++)
+                // A single pair of arrays is cheaper than borrowing and returning two lists.
+                mapping.Add(originals[0].gameObject, copies[0].gameObject);
+                MapComponents(originals[0].GetComponents<Component>(), copies[0].GetComponents<Component>(), mapping);
+            }
+            else
+            {
+                using var sourceLease = ListPool<Component>.Get(out var source);
+                using var targetLease = ListPool<Component>.Get(out var target);
+                for (int i = 0; i < originals.Length; i++)
                 {
-                    if (!source[j] || !target[j] || source[j].GetType() != target[j].GetType()) throw new InvalidOperationException("Missing or mismatched prefab script.");
-                    mapping.Add(source[j], target[j]);
+                    mapping.Add(originals[i].gameObject, copies[i].gameObject);
+                    originals[i].GetComponents(source);
+                    copies[i].GetComponents(target);
+                    MapComponents(source, target, mapping);
                 }
             }
             var hooks = new List<IForgePoolLifecycle>();
@@ -126,6 +133,23 @@ namespace Geurts.GameForge.ObjectPooling
             for (int i = 0; i < _transforms.Length; i++) { _transforms[i] = (Transform)mapping[definition.ResetTransforms[i]]; _positions[i] = _transforms[i].localPosition; _rotations[i] = _transforms[i].localRotation; _scales[i] = _transforms[i].localScale; }
             _activeObjects = new GameObject[definition.ResetActiveStates.Length]; _activeStates = new bool[_activeObjects.Length];
             for (int i = 0; i < _activeObjects.Length; i++) { _activeObjects[i] = (GameObject)mapping[definition.ResetActiveStates[i]]; _activeStates[i] = _activeObjects[i].activeSelf; }
+        }
+
+        /// <summary>Pairs components in their native order after verifying compatible bindings.</summary>
+        /// <param name="source">Authored prefab components on one object.</param>
+        /// <param name="target">Corresponding components on the clone.</param>
+        /// <param name="mapping">Binding map populated with each verified component pair.</param>
+        private static void MapComponents(IReadOnlyList<Component> source, IReadOnlyList<Component> target,
+            Dictionary<UnityEngine.Object, UnityEngine.Object> mapping)
+        {
+            if (source.Count != target.Count) throw new InvalidOperationException("Prefab component structure changed.");
+            for (int index = 0; index < source.Count; index++)
+            {
+                var authored = source[index];
+                var clone = target[index];
+                if (!authored || !clone || authored.GetType() != clone.GetType()) throw new InvalidOperationException("Missing or mismatched prefab script.");
+                mapping.Add(authored, clone);
+            }
         }
 
         /// <summary>Clears selected effects and physics and restores authored transforms and child states before reuse.</summary>
