@@ -250,7 +250,18 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         {
             _definition.Initial = 10; _definition.Maximum = 10; _service.Register(_definition); var task = _service.PrepareAsync(_definition.Identifier, _scene);
             _service.PrepareForSceneUnload(_scene); Assert.That(task.Result.Code, Is.EqualTo(FORGE_POOL_RESULT.CANCELLED)); Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.SCENE_UNLOADING));
-            _service.ReopenSceneScope(_scene); Spawn();
+            Tick();
+            _service.ReopenSceneScope(_scene);
+            Spawn();
+            var reopened = _service.PrepareAsync(_definition.Identifier, _scene);
+            Assert.That(reopened, Is.Not.SameAs(task));
+            Tick();
+            Assert.That(Counts().Total, Is.EqualTo(5));
+            Assert.That(reopened.IsCompleted, Is.False);
+            Tick();
+            Tick();
+            Assert.That(reopened.IsCompletedSuccessfully, Is.True);
+            Assert.That(reopened.Result.Created, Is.EqualTo(10));
         }
         /// <summary>T29/T30/T32: shrinking honors healthy total floor and does not reclaim active objects.</summary>
         [Test] public void ShrinkRetainsTotalFloorIncludingActiveStock()

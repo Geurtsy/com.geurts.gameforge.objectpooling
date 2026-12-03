@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.1
+# Lifecycle and reset — 0.9.2
 
 ## Help
 
@@ -15,6 +15,8 @@ Creation reserves capacity before Instantiate or extension callbacks. Clones are
 
 `IPoolLifecycle` order: `PoolInitialize()` once while inactive; `PoolPrepare(lease)` for each use; caller initializer; root activation; `PoolSpawned(lease)` if still usable. `PoolReturning(lease, reason)` runs in reverse order, including partial preparations. `PoolDispose()` runs once on final retirement. Individual teardown exceptions do not skip remaining hooks. Unsafe stock is never put back on the free list.
 
+The runner checks shared preparation work only while a scope has a pending request. Pending scopes share the existing frame creation budget. Every frame still advances lease, lifetime, destruction and return handling.
+
 Prewarming does not promise to run Awake or OnEnable. Pool-aware code must explicitly initialize idempotently and may call the same helper from Awake. First activation and subsequent reuse are separate test cases.
 
 Return first changes state to RETURN_PENDING and disarms that generation's rules. Physical cleanup/reuse occurs no earlier than the next scheduler frame. Coordinated scene unload cleans up before native destruction but still withholds stock until the safe reuse boundary. Destruction remains counted until the native observation has crossed a scheduler boundary. The system cannot intercept arbitrary external calls to Unity Destroy; it invalidates/accountably retires the clone when destruction becomes observable.
@@ -29,7 +31,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.1",
+  "packageVersion": "0.9.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
