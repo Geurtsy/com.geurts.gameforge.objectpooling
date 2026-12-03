@@ -61,7 +61,15 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             cancellation.Add(Action("Cancel creation draft", () => { ClearDraft(); BuildDraftPanel(); Message("Draft cancelled; no asset created."); }));
             cancellation.Add(Action("Close preview", () => { _preview?.Dispose(); _preview = null; Message("Preview closed."); })); root.Add(cancellation);
             _settings = _settings ?? Store().Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
-            _catalogue = _catalogue ? _catalogue : Resources.Load<ObjectPoolCatalogue>(_settings.CatalogueResource);
+            if (!_catalogue)
+            {
+                try
+                {
+                    var binding = ObjectPoolBootstrapCatalogue.Find(ObjectPoolAuthoring.FindOpenBootstrap());
+                    _catalogue = binding ? binding.RequireCatalogue() : Resources.Load<ObjectPoolCatalogue>(_settings.CatalogueResource);
+                }
+                catch (InvalidOperationException error) { Message("Failed: " + error.Message); }
+            }
             var navigation = new VisualElement { name = "pooling-tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Add(navigation);
             var scroll = new ScrollView { name = "pooling-content" }; scroll.style.flexGrow = 1; root.Add(scroll);
             _activeTab = SessionState.GetString(NavigationKey, "Authoring");
@@ -77,10 +85,14 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var overview = Card(_tabContents["Authoring"], "Object Pooling · " + ObjectPoolingBrick.PackageVersion);
             overview.Add(Text("Create prefab policies, configure scene ownership, and inspect safe reuse."));
 
-            _catalogueField = new ObjectField("Active catalogue") { objectType = typeof(ObjectPoolCatalogue), allowSceneObjects = false, value = _catalogue };
+            _catalogueField = new ObjectField("Selected catalogue") { objectType = typeof(ObjectPoolCatalogue), allowSceneObjects = false, value = _catalogue };
             _catalogueField.RegisterValueChangedCallback(change => { _catalogue = change.newValue as ObjectPoolCatalogue; InvalidateFindings(); }); overview.Add(_catalogueField);
-            overview.Add(Text("Create a catalogue here, or let Create Object Pool Object create it for you. The brick chooses its folder and connects the runtime lookup automatically."));
-            overview.Add(Action("Create or reuse catalogue", () => { EnsureCatalogue(); SaveCatalogueResource(); Message("Complete: catalogue ready. " + AssetDatabase.GetAssetPath(_catalogue)); }, () => Application.isPlaying ? "Create catalogues outside Play Mode." : null));
+            overview.Add(Text("Create a catalogue here, or let Create Object Pool Object create it for you. Open SCN_BigBang to connect its typed startup reference. Save that scene after binding."));
+            overview.Add(Action("Create or reuse catalogue", () => { EnsureCatalogue(); ConnectNewCatalogue(); Message("Complete: catalogue ready. " + AssetDatabase.GetAssetPath(_catalogue)); }, () => Application.isPlaying ? "Create catalogues outside Play Mode." : null));
+            overview.Add(Action("Use selected catalogue in bootstrap", () => {
+                ObjectPoolAuthoring.BindBootstrapCatalogue(_catalogue);
+                Message("Complete: catalogue assigned. Save SCN_BigBang to retain the reference.");
+            }, () => Application.isPlaying ? "Bind catalogues outside Play Mode." : !_catalogue ? "Select a saved catalogue first." : !ObjectPoolAuthoring.FindOpenBootstrap().isLoaded ? "Open the saved SCN_BigBang." : null));
             var objects = Card(_tabContents["Authoring"], "Object Pool Objects");
             var search = new ToolbarSearchField { value = _search }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshList(); }); objects.Add(search);
             objects.Add(Action("Create New", () => BeginDraft(null)));
@@ -127,10 +139,10 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             _draftPanel.Add(new IMGUIContainer(() => { if (_draftEditor) { EditorGUI.BeginChangeCheck(); _draftEditor.OnInspectorGUI(); if (EditorGUI.EndChangeCheck()) InvalidateFindings(); } }));
             _analysis = Text(ObjectPoolAuthoring.Analyze(_draft)); _draftPanel.Add(_analysis);
             _draftPanel.Add(Action("Analyze prefab", () => _analysis.text = ObjectPoolAuthoring.Analyze(_draft)));
-            _draftPanel.Add(Text("Create saves this definition in the standard project data folder. A missing catalogue is created and connected automatically. Existing assets receive unique filenames."));
+            _draftPanel.Add(Text("Create saves this definition in the standard project data folder. A missing catalogue is created automatically. Open SCN_BigBang to connect it. Existing definitions receive unique filenames."));
             _draftPanel.Add(Action("Create Object Pool Object", () => {
                 EnsureCatalogue();
-                _selected = ObjectPoolAuthoring.CreateInStandardFolder(_draft, _catalogue); SaveCatalogueResource();
+                _selected = ObjectPoolAuthoring.CreateInStandardFolder(_draft, _catalogue); ConnectNewCatalogue();
                 Selection.activeObject = _selected; EditorGUIUtility.PingObject(_selected); ClearDraft(); BuildDraftPanel(); DefinitionsChanged(); Message("Complete: definition saved and registered. Add Scene Pool Configuration next.");
             }, () => Application.isPlaying ? "Create assets outside Play Mode." : ObjectPoolAuthoring.Validate(_draft)));
 
@@ -138,28 +150,44 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <summary>Resolves or creates the selected catalogue during an explicit authoring action.</summary>
         private void EnsureCatalogue()
         {
+            var scene = ObjectPoolAuthoring.FindOpenBootstrap();
+            var binding = ObjectPoolBootstrapCatalogue.Find(scene);
+            if (!_catalogue && binding) _catalogue = binding.Catalogue;
             if (!_catalogue)
             {
+                // Existing offline authoring on an explicitly selected legacy key remains compatible.
                 string key = _settings.CatalogueResource;
-                // Preserve the legacy runtime default; only an explicit creation action selects the new authored name.
-                if (key == new ObjectPoolingSettings().CatalogueResource) key = ObjectPoolAuthoring.AuthoringCatalogueResource;
-                _catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(key);
+                _catalogue = !scene.isLoaded && key != ObjectPoolingSettings.LegacyDefaultCatalogueResource
+                    ? ObjectPoolAuthoring.GetOrCreateCatalogue(key)
+                    : ObjectPoolAuthoring.GetOrCreateBootstrapCatalogue();
             }
-            else
+            if (!scene.isLoaded && _settings.CatalogueResource != ObjectPoolingSettings.LegacyDefaultCatalogueResource)
             {
                 string key = ObjectPoolAuthoring.ResourceKey(AssetDatabase.GetAssetPath(_catalogue));
                 if (!string.IsNullOrEmpty(key)) _catalogue = ObjectPoolAuthoring.GetOrCreateCatalogue(key);
             }
             _catalogueField?.SetValueWithoutNotify(_catalogue);
         }
-        /// <summary>Updates the settings lookup for a Resources catalogue while retaining direct-reference catalogues.</summary>
-        private void SaveCatalogueResource()
+
+        /// <summary>Connects a new catalogue without replacing an existing typed assignment implicitly.</summary>
+        private void ConnectNewCatalogue()
         {
+            var scene = ObjectPoolAuthoring.FindOpenBootstrap();
+            if (scene.isLoaded)
+            {
+                var binding = ObjectPoolBootstrapCatalogue.Find(scene);
+                if (!binding || !binding.Catalogue) ObjectPoolAuthoring.BindBootstrapCatalogue(_catalogue);
+                return;
+            }
             string key = ObjectPoolAuthoring.ResourceKey(AssetDatabase.GetAssetPath(_catalogue));
-            if (string.IsNullOrEmpty(key)) return; // Existing direct-reference catalogues outside Resources remain supported.
-            var store = Store(); var saved = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
-            saved.CatalogueResource = key; store.Save(ObjectPoolingBrick.PackageId, saved); _settings.CatalogueResource = key;
+            if (string.IsNullOrEmpty(key) || _settings.CatalogueResource == ObjectPoolingSettings.LegacyDefaultCatalogueResource) return;
+            var store = Store();
+            var saved = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
+            saved.CatalogueResource = key;
+            store.Save(ObjectPoolingBrick.PackageId, saved);
+            _settings.CatalogueResource = key;
         }
+
         /// <summary>Adds local instructions for authoring, leasing and optional integrations.</summary>
         /// <param name="help">The control group that receives the instructional content.</param>
         private static void BuildHelp(VisualElement help)
@@ -168,7 +196,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             HelpBlock(help, "Get started",
                 "1. In Authoring, choose Create New and assign a prefab asset.",
                 "2. Choose a preset, apply it to the draft, and review its settings. Projectile presets still need contact layers.",
-                "3. Choose Create Object Pool Object. The brick saves the definition, creates or reuses a catalogue, and connects its runtime lookup for you.",
+                "3. Choose Create Object Pool Object. The brick saves the definition, creates or reuses a catalogue, and can connect it directly to an open bootstrap.",
                 "4. Select the intended loaded scene and choose Add Scene Pool Configuration. Save the scene when ready.");
             HelpBlock(help, "Saving is automatic",
                 "You do not need to choose a save location or create folders. Definitions are saved in the standard project data folder; catalogues are saved with project settings.",

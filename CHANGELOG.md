@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Bind a project Object Pool Catalogue to the retained bootstrap with a typed Unity reference and ordinary scene Undo and save.
+- Keep existing Resources configurations functional until a project adds its typed binding.
+- Read the ownership health snapshot once per diagnostic evaluation.
+
 ## 0.8.9
 
 - Reuse shared section summaries for tab finding counts and severity, including on inactive tabs.

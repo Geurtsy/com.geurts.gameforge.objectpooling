@@ -8,7 +8,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.8.9 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
+**Version:** 0.9.0 preview · **Package:** com.geurts.gameforge.objectpooling · **Unity:** 6000.6.3f1
 
 Reusable prefab pools with hard capacity limits, generation-bound leases, inactive preparation, controlled growth/shrinking, scene ownership, automatic returns and explicit gameplay reset hooks. The existing Forge window now authors Object Pool Objects, catalogues and scene declarations, shows live counters and offers an isolated preview.
 
@@ -20,7 +20,7 @@ Install God first from its immutable Git release, then install this package thro
 
 ## First use
 
-Open **Tools > Geurts Game Forge > Object Pooling**. Choose **Create New**, assign a prefab, review the preset and select **Create Object Pool Object**. The brick saves it in `Assets/_Project/Data/Definitions/ObjectPooling`, creates or reuses its catalogue under project settings, and saves the runtime Resources key automatically. No save dialog or manual folder setup is needed. Existing catalogues and authored assets retain their paths and GUIDs. Add the definition to its intended scene with **Add Scene Pool Configuration**. Opening the window or cancelling a draft writes nothing. The menu remains available while the runtime brick is disabled.
+Open **Tools > Geurts Game Forge > Object Pooling**. Choose **Create New**, assign a prefab, review the preset and select **Create Object Pool Object**. The brick saves it in `Assets/_Project/Data/Definitions/ObjectPooling` and creates or reuses its catalogue under project settings. Open the saved `SCN_BigBang`, select the catalogue and choose **Use selected catalogue in bootstrap** to assign the typed startup reference. Save the bootstrap scene. Existing Resources setups remain supported when the scene has no typed binding. Add the definition to its intended scene with **Add Scene Pool Configuration**. Opening the window or cancelling a draft writes nothing. The menu remains available while the runtime brick is disabled.
 
 Enable Object Pooling in God and enter Play from the retained bootstrap scene. The runtime pool root and scheduler belong to that ordinary scene; active content does not own persistent stock. Existing authored IDs and prefab references remain unchanged, and isolated Editor previews retain their explicit preview-scene ownership. Isolated native Editor and Windows Mono/IL2CPP integration checks passed; see [the scoped validation report](Documentation~/BootstrapOwnershipValidation.md) for exact evidence and remaining acceptance. Call `ObjectPoolingRuntime.TrySpawn(definition, request, out lease)` with an explicit owner scene; handle its structured result. Return the captured lease with `ObjectPoolingRuntime.Service.TryReturn(lease)`. Accepted returns stop gameplay access immediately; physical reuse begins at the next scheduler boundary. Never use SetActive(false) as a return operation.
 
@@ -53,7 +53,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.9",
+  "packageVersion": "0.9.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
