@@ -181,6 +181,52 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         /// <summary>T16: external active destruction frees exactly one reservation.</summary>
         [Test] public void ExternalDestructionIsAccountedExactlyOnce()
         { var lease = Spawn(); _service.TryGetInstance(lease, out var instance); Object.DestroyImmediate(instance); Tick(); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().UnexpectedDestructions, Is.EqualTo(1)); Spawn(); }
+        /// <summary>Reuses settled indices in ascending order and advances each retired lease generation.</summary>
+        [Test]
+        public void DestroyedSlotsReuseLowestSettledIndex()
+        {
+            _definition.Maximum = 2;
+            var first = Spawn();
+            var second = Spawn();
+            Assert.That(_service.TryGetInstance(second, out var higher).Success, Is.True);
+            Object.DestroyImmediate(higher);
+            Assert.That(_service.TryGetInstance(first, out var lower).Success, Is.True);
+            Object.DestroyImmediate(lower);
+
+            var replacement = Spawn();
+            Assert.That(replacement.Slot, Is.EqualTo(first.Slot));
+            Assert.That(replacement.Generation, Is.GreaterThan(first.Generation));
+            Assert.That(_service.TryReturn(first).Code, Is.EqualTo(FORGE_POOL_RESULT.STALE_LEASE));
+            var next = Spawn();
+            Assert.That(next.Slot, Is.EqualTo(second.Slot));
+            Assert.That(next.Generation, Is.GreaterThan(second.Generation));
+            Assert.That(_service.TryReturn(second).Code, Is.EqualTo(FORGE_POOL_RESULT.STALE_LEASE));
+            Assert.That(Counts().Total, Is.EqualTo(2));
+        }
+
+        /// <summary>Disposal reentry can spawn without reusing the slot whose callbacks are still running.</summary>
+        [Test]
+        public void DestructionCallbackCannotRecycleItsOwnSlot()
+        {
+            AddHooks();
+            _definition.Maximum = 2;
+            var original = Spawn();
+            Assert.That(_service.TryGetInstance(original, out var instance).Success, Is.True);
+            ForgePoolLease nested = default;
+            ForgePoolResult spawnResult = default;
+            ObjectPoolingTestHook.Disposing = hook => spawnResult = _service.TrySpawn(_definition, Request(), out nested);
+            Object.DestroyImmediate(instance);
+            ObjectPoolingTestHook.Disposing = null;
+
+            Assert.That(spawnResult.Success, Is.True);
+            Assert.That(nested.Slot, Is.Not.EqualTo(original.Slot));
+            Assert.That(_service.TryGetInstance(nested, out _).Success, Is.True);
+            var replacement = Spawn();
+            Assert.That(replacement.Slot, Is.EqualTo(original.Slot));
+            Assert.That(replacement.Generation, Is.GreaterThan(original.Generation));
+            Assert.That(Counts().Total, Is.EqualTo(2));
+        }
+
         /// <summary>Native destruction cancels the exact external lifetime owner when normal return is bypassed.</summary>
         [Test] public void ExternalDestructionCancelsLifetimeOwnerOnce()
         {

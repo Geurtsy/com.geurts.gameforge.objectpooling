@@ -20,9 +20,10 @@ namespace Geurts.GameForge.ObjectPooling
         internal Transform Root;
         internal readonly List<PoolSlot> Slots = new List<PoolSlot>();
         internal readonly Stack<int> Free = new Stack<int>();
+        internal readonly SortedSet<int> VacantSlots = new SortedSet<int>();
         internal TaskCompletionSource<ForgePoolResult> Preparation;
         internal bool Closed, InitialTriggered;
-        internal int Owned, ActiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
+        internal int Owned, HealthySlots, ActiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
         internal string LastFailure = "";
         internal FORGE_POOL_RETURN_REASON LastReason;
     }
@@ -272,10 +273,10 @@ namespace Geurts.GameForge.ObjectPooling
             if (pool.Preparation != null) return pool.Preparation.Task;
             pool.Preparation = new TaskCompletionSource<ForgePoolResult>(TaskCreationOptions.RunContinuationsAsynchronously);
             _pendingPreparations++;
-            if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
+            if (pool.HealthySlots >= pool.Definition.Initial) FinishPreparation(pool, default);
             else if (!pool.Definition.SpreadPreparation)
             {
-                while (!_stopped && !pool.Closed && !pool.Preparation.Task.IsCompleted && Healthy(pool) < pool.Definition.Initial)
+                while (!_stopped && !pool.Closed && !pool.Preparation.Task.IsCompleted && pool.HealthySlots < pool.Definition.Initial)
                 { var result = Create(pool, out var slot); if (!result.Success) { FinishPreparation(pool, result); break; } MakeFree(slot); }
                 if (!_stopped && !pool.Closed) FinishPreparation(pool, default);
             }
@@ -300,7 +301,16 @@ namespace Geurts.GameForge.ObjectPooling
                 {
                     var slot = pool.Slots[i];
                     if (slot.State == POOL_STATE.DESTROYED) continue;
-                    if (!slot.Instance) { NotifyDestroyed(slot); if (slot.DestructionReported && frame >= slot.Boundary && slot.State != POOL_STATE.DESTROYED) { slot.State = POOL_STATE.DESTROYED; slot.Pool.Owned--; } continue; }
+                    if (!slot.Instance)
+                    {
+                        NotifyDestroyed(slot);
+                        if (ReferenceEquals(slot.Instance, null) && frame >= slot.Boundary && slot.State == POOL_STATE.DESTROY_PENDING)
+                        {
+                            MarkDestroyed(slot);
+                            RecordVacancy(slot);
+                        }
+                        continue;
+                    }
                     if (slot.State == POOL_STATE.DESTROY_PENDING) continue;
                     if (pool.Closed) { Retire(slot); continue; }
                     if (slot.State == POOL_STATE.PREPARING && slot.Request.ReservationCancellation.IsCancellationRequested) { Retire(slot); continue; }
@@ -344,11 +354,11 @@ namespace Geurts.GameForge.ObjectPooling
                 if ((Stopwatch.GetTimestamp() - start) * 1000d / Stopwatch.Frequency >= _settings.PreparationMilliseconds) break;
                 var pool = _pools[_cursor++ % _pools.Count]; if (_cursor == int.MaxValue) _cursor = 0; examined++;
                 if (pool.Closed || pool.Preparation == null || pool.Preparation.Task.IsCompleted) continue;
-                if (Healthy(pool) >= pool.Definition.Initial) { FinishPreparation(pool, default); continue; }
+                if (pool.HealthySlots >= pool.Definition.Initial) { FinishPreparation(pool, default); continue; }
                 var result = Create(pool, out var slot);
                 if (!result.Success) { if (result.Code != FORGE_POOL_RESULT.CAPACITY_REACHED) FinishPreparation(pool, result); continue; }
                 created++; MakeFree(slot);
-                if (Healthy(pool) >= pool.Definition.Initial) FinishPreparation(pool, default);
+                if (pool.HealthySlots >= pool.Definition.Initial) FinishPreparation(pool, default);
                 if (_stopped) return;
             }
         }
@@ -361,7 +371,7 @@ namespace Geurts.GameForge.ObjectPooling
                 PoolSlot oldest = null;
                 foreach (var pool in _pools)
                 {
-                    if (pool.Closed || !pool.Definition.Shrink || (pool.Preparation != null && !pool.Preparation.Task.IsCompleted) || Healthy(pool) <= pool.Definition.Minimum) continue;
+                    if (pool.Closed || !pool.Definition.Shrink || (pool.Preparation != null && !pool.Preparation.Task.IsCompleted) || pool.HealthySlots <= pool.Definition.Minimum) continue;
                     foreach (var slot in pool.Slots)
                         if (slot.State == POOL_STATE.INACTIVE && _unscaled - slot.IdleSince >= pool.Definition.IdleSeconds && (oldest == null || slot.IdleSince < oldest.IdleSince)) oldest = slot;
                 }
@@ -484,7 +494,12 @@ namespace Geurts.GameForge.ObjectPooling
             if (_stopped || pool.Closed) return Result(FORGE_POOL_RESULT.SERVICE_UNAVAILABLE);
             if (pool.Owned >= pool.Definition.Maximum) { pool.CapacityFailures++; pool.LastFailure = "Maximum total capacity reached; pending returns are not reusable yet."; return Result(FORGE_POOL_RESULT.CAPACITY_REACHED, pool.LastFailure); }
             // Reserve before Instantiate or user callbacks. Destroy-pending slots remain counted until native destruction.
-            for (int i = 0; i < pool.Slots.Count; i++) if (pool.Slots[i].State == POOL_STATE.DESTROYED && pool.Slots[i].Generation != ulong.MaxValue) { slot = pool.Slots[i]; break; }
+            if (pool.VacantSlots.Count != 0)
+            {
+                int index = pool.VacantSlots.Min;
+                pool.VacantSlots.Remove(index);
+                slot = pool.Slots[index];
+            }
             if (slot == null) { slot = new PoolSlot { Pool = pool, Index = pool.Slots.Count }; pool.Slots.Add(slot); }
             slot.State = POOL_STATE.CREATING; slot.Disposed = false; slot.Cleaning = false; slot.DestructionReported = false; slot.WasReuse = false; slot.Bindings = null; pool.Owned++;
             try
@@ -610,7 +625,8 @@ namespace Geurts.GameForge.ObjectPooling
             bool unexpected = slot.State != POOL_STATE.DESTROY_PENDING;
             slot.DestructionReported = true;
             slot.State = POOL_STATE.DESTROY_PENDING; slot.Boundary = _frame + 1;
-            if (_preview || !Application.isPlaying) { slot.State = POOL_STATE.DESTROYED; slot.Pool.Owned--; }
+            bool settleImmediately = _preview || !Application.isPlaying;
+            if (settleImmediately) MarkDestroyed(slot);
             if (unexpected)
             {
                 slot.Pool.Unexpected++; slot.Pool.LastFailure = "An owned clone was destroyed outside pooling.";
@@ -618,6 +634,22 @@ namespace Geurts.GameForge.ObjectPooling
                 try { slot.Request.LifetimeController?.Cancel(slot.Lease); } catch (Exception error) { Fail(slot.Pool, error); }
             }
             DisposeHooks(slot); slot.Instance = null; slot.Request = default;
+            if (settleImmediately) RecordVacancy(slot);
+        }
+
+        /// <summary>Releases owned capacity once the clone reaches its destruction boundary.</summary>
+        /// <param name="slot">The clone that has finished destruction.</param>
+        private static void MarkDestroyed(PoolSlot slot)
+        {
+            slot.State = POOL_STATE.DESTROYED;
+            slot.Pool.Owned--;
+        }
+
+        /// <summary>Makes a settled identity available again without exposing it during callbacks.</summary>
+        /// <param name="slot">The destroyed slot whose clone references have been released.</param>
+        private static void RecordVacancy(PoolSlot slot)
+        {
+            if (slot.Generation != ulong.MaxValue) slot.Pool.VacantSlots.Add(slot.Index);
         }
 
         /// <summary>Notifies owner-aware participants while the slot remains active and retires on callback failure.</summary>
@@ -700,10 +732,6 @@ namespace Geurts.GameForge.ObjectPooling
         /// <param name="slot">The interrupted slot.</param>
         /// <returns>The destruction or return reason for the failed spawn.</returns>
         private ForgePoolResult SpawnInterrupted(PoolSlot slot) { bool missing = !slot.Instance; if (slot.State == POOL_STATE.PREPARING || slot.State == POOL_STATE.ACTIVE) Retire(slot); return Result(missing ? FORGE_POOL_RESULT.INSTANCE_DESTROYED : FORGE_POOL_RESULT.RETURNED_DURING_SPAWN); }
-        /// <summary>Counts stock that has not entered destruction.</summary>
-        /// <param name="pool">The scope to examine.</param>
-        /// <returns>The healthy-stock count used for preparation and shrinking.</returns>
-        private static int Healthy(PoolRecord pool) { int count = 0; foreach (var slot in pool.Slots) if (slot.State < POOL_STATE.DESTROY_PENDING) count++; return count; }
         /// <summary>Completes the shared producer once with the final result and its creation count.</summary>
         /// <param name="pool">The scope owning the producer.</param>
         /// <param name="result">The terminal result to publish.</param>

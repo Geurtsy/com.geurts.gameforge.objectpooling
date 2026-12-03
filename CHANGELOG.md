@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+
+- Track healthy stock at slot-state transitions for preparation and shrinking. Reuse the lowest settled vacant slot without scanning the ledger, and finish destruction callbacks before recycling its record.
+
 ## 0.9.2
 
 - Run the preparation scan only while a shared preparation is pending. Keep the existing creation budget and lease maintenance.
