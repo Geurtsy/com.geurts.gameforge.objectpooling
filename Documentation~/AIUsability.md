@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Object Pooling
 
-Release 0.8.9. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.9.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -72,7 +72,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.8.9",
+  "packageVersion": "0.9.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
@@ -89,7 +89,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 
 This release supports God's legacy `{id, enabled, json}` envelope and optional integer `formatVersion: 1` markers in the envelope or object payload. Malformed JSON, wrong identities, unsupported versions and incompatible known field types/values block configuration-dependent use or writes with the exact file and reason. No automatic migration/reset occurs. Supported unknown members are retained; edits to collections containing unknown element fields are blocked when safe identity retention cannot be established. Older packages may discard newer fields, so use the owning newer package for those files.
 
-Supported payload: ObjectPoolingSettings: CatalogueResource (ordinary relative Resources key), positive finite scheduler budgets, nonnegative defaults and ordered minimum/initial/maximum quantities. Validate defines the supported scalar relations.
+Supported payload: ObjectPoolingSettings: CatalogueResource (legacy relative Resources key used when no typed bootstrap binding exists), positive finite scheduler budgets, nonnegative defaults and ordered minimum/initial/maximum quantities. Validate defines the supported scalar relations. For new startup configuration, use the Object Pooling window to bind an Object Pool Catalogue asset directly on the open saved bootstrap and save the scene.
 
 The Editor file is `ProjectSettings/GeurtsGameForge/com.geurts.gameforge.objectpooling.json`; distributed-player overrides stay in their separate persistent-data directory. For manual repair, stop the affected module and close Unity, inspect only this owner's file and the fields above, optionally preserve your own copy outside the managed directory, then repair supported values or deliberately remove that exact file to request defaults. Removing it loses only this module's configuration. Reopen Unity and verify the module before enabling/saving. Other module files and gameplay saves are unaffected.
 

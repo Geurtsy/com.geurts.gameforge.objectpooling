@@ -9,7 +9,9 @@ using Geurts.GameForge.God.Editor;
 using Geurts.GameForge.ObjectPooling.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -19,6 +21,66 @@ namespace Geurts.GameForge.ObjectPooling.Tests
     /// <summary>Exercises Object Pooling Authoring behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ObjectPoolingAuthoringTests
     {
+        /// <summary>Checks that the saved typed reference survives an asset move outside Resources.</summary>
+        [Test]
+        public void BootstrapCatalogueSurvivesMovingItsAsset()
+        {
+            string name = "GeurtsPoolingTest_" + Guid.NewGuid().ToString("N");
+            string folder = "Assets/" + name;
+            string originalPath = folder + "/Original.asset";
+            string movedPath = folder + "/Moved.asset";
+            string prefabPath = folder + "/Bootstrap.prefab";
+            Scene scene = default;
+            AssetDatabase.CreateFolder("Assets", name);
+            try
+            {
+                var catalogue = ScriptableObject.CreateInstance<ObjectPoolCatalogue>();
+                AssetDatabase.CreateAsset(catalogue, originalPath);
+                scene = EditorSceneManager.NewPreviewScene();
+                var host = new GameObject("CTRL_ObjectPooling_BootstrapCatalogue");
+                SceneManager.MoveGameObjectToScene(host, scene);
+                host.AddComponent<ObjectPoolBootstrapCatalogue>().Configure(catalogue);
+
+                Assert.That(PrefabUtility.SaveAsPrefabAsset(host, prefabPath), Is.Not.Null);
+                Assert.That(EditorSceneManager.ClosePreviewScene(scene), Is.True);
+                Assert.That(AssetDatabase.MoveAsset(originalPath, movedPath), Is.Empty);
+
+                scene = EditorSceneManager.NewPreviewScene();
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                PrefabUtility.InstantiatePrefab(prefab, scene);
+                var binding = ObjectPoolBootstrapCatalogue.Find(scene);
+                Assert.That(binding, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(binding.RequireCatalogue()), Is.EqualTo(movedPath));
+            }
+            finally
+            {
+                if (scene.IsValid()) EditorSceneManager.ClosePreviewScene(scene);
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
+
+        /// <summary>Checks that absent configuration is distinguished from incomplete and ambiguous bindings.</summary>
+        [Test]
+        public void BootstrapCatalogueReportsIncompleteAndAmbiguousBindings()
+        {
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                Assert.That(ObjectPoolBootstrapCatalogue.Find(scene), Is.Null);
+                var first = new GameObject("First Binding");
+                SceneManager.MoveGameObjectToScene(first, scene);
+                var incomplete = first.AddComponent<ObjectPoolBootstrapCatalogue>();
+                Assert.That(ObjectPoolBootstrapCatalogue.Find(scene), Is.EqualTo(incomplete));
+                Assert.That(() => incomplete.RequireCatalogue(), Throws.InvalidOperationException.With.Message.Contains("Assign"));
+
+                var second = new GameObject("Second Binding");
+                SceneManager.MoveGameObjectToScene(second, scene);
+                second.AddComponent<ObjectPoolBootstrapCatalogue>();
+                Assert.That(() => ObjectPoolBootstrapCatalogue.Find(scene), Throws.InvalidOperationException.With.Message.Contains("exactly one"));
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
         /// <summary>Verifies independent hidden rules run even when another section is invalid.</summary>
         [Test]
         public void IndependentHiddenRulesRunEvenWhenAnotherSectionIsInvalid()

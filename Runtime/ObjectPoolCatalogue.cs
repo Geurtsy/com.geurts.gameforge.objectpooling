@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.ObjectPooling
 {
-    /// <summary>Resources-backed project content; direct references include definitions and their prefabs in players.</summary>
+    /// <summary>Authoring catalogue whose typed references include definitions and their prefabs in players.</summary>
     public sealed class ObjectPoolCatalogue : ScriptableObject
     {
         [ForgeSection("Definitions"), BoxGroup("Definitions/Values", false), Tooltip("Available definitions. Duplicate identifiers are rejected; identical references are deduplicated.")]
@@ -20,8 +20,11 @@ namespace Geurts.GameForge.ObjectPooling
     [Serializable]
     public sealed class ObjectPoolingSettings : IValidatedBrickSettings
     {
-        [ForgeSection("Settings"), BoxGroup("Settings/Values", false), Tooltip("Resources key of the authored catalogue, without extension.")]
-        public string CatalogueResource = "GeurtsGameForge/ObjectPoolCatalogue";
+        /// <summary>The original Resources key used by existing configuration envelopes.</summary>
+        public const string LegacyDefaultCatalogueResource = "GeurtsGameForge/ObjectPoolCatalogue";
+
+        [ForgeSection("Settings"), BoxGroup("Settings/Values", false), Tooltip("Legacy Resources key used only without a typed Bootstrap Catalogue. New scene bindings use a direct reference.")]
+        public string CatalogueResource = LegacyDefaultCatalogueResource;
         [ForgeSection("Settings"), BoxGroup("Settings/Values", false), LabelWidth(210), MinValue(1), Tooltip("Shared maximum creations across all spread preparation producers each frame.")]
         public int CreationsPerFrame = 4;
         [ForgeSection("Settings"), BoxGroup("Settings/Values", false), LabelWidth(210), MinValue(0.01), Tooltip("Shared unscaled millisecond budget, checked between creations.")]

@@ -63,7 +63,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     /// <summary>Supplies local setup and extension guidance while preserving the shared Odin inspector and validation presentation.</summary>
     public abstract class ObjectPoolHelpEditor : ForgeThemedEditor
     {
-        protected override string Help => "Purpose: reuse configured prefab instances with explicit capacity, reset and scene lifetime rules.\n\nPrerequisites and no-code setup: enable God and Object Pooling and complete Build Forge setup. In Object Pooling choose/create a catalogue, select a prefab, review the creation draft and create its definition. Add it to the selected scene configuration.\n\nSettings and example: definitions choose stable identity, initial/minimum/maximum capacity, preparation and local or retained-bootstrap lifetime. The catalogue supplies definitions; the scene configuration selects its stock. Author a pool spawner and completion component for a no-code spawn/return example. Audio compatibility is optional and explicitly selected.\n\nProblems: the shared findings above expose missing prefabs, duplicate IDs, contradictory capacities and unavailable completion rules. Do not repair an identity merely to edit other settings. Save scene changes explicitly.\n\nExtensions: ObjectPoolAuthoring uses the same guarded creation and Undo workflow as the window. Custom code uses the registered pool service and generation-bound leases; return each owned lease once and reset custom state through the supported callbacks.";
+        protected override string Help => "Purpose: reuse configured prefab instances with explicit capacity, reset and scene lifetime rules.\n\nPrerequisites and no-code setup: enable God and Object Pooling and complete Build Forge setup. Open the saved SCN_BigBang and use Object Pooling to select or create a catalogue, then bind and save the bootstrap. Select a prefab, review the creation draft and create its definition. Add it to the selected scene configuration.\n\nSettings and example: definitions choose stable identity, initial/minimum/maximum capacity, preparation and local or retained-bootstrap lifetime. The catalogue supplies definitions; the scene configuration selects its stock. Author a pool spawner and completion component for a no-code spawn/return example. Audio compatibility is optional and explicitly selected.\n\nProblems: the shared findings above expose missing prefabs, duplicate IDs, contradictory capacities and unavailable completion rules. Do not repair an identity merely to edit other settings. Save scene changes explicitly.\n\nExtensions: ObjectPoolAuthoring uses the same guarded creation and Undo workflow as the window. Custom code uses the registered pool service and generation-bound leases; return each owned lease once and reset custom state through the supported callbacks.";
     }
 
     /// <summary>Explicit project authoring operations. Opening the window never invokes these methods.</summary>
@@ -73,7 +73,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private static void RequireAuthoring() { string reason = ForgeEditorOperations.MutationReason(ObjectPoolingBrick.PackageId); if (reason != null) throw new InvalidOperationException(reason); }
         /// <summary>Project-owned location for definitions created by the brick's automatic authoring workflow.</summary>
         public const string DefinitionFolder = "Assets/_Project/Data/Definitions/ObjectPooling";
-        /// <summary>Resources key used for a newly authored catalogue; existing configured keys remain supported.</summary>
+        /// <summary>Default key of the legacy Resources catalogue creation API.</summary>
         public const string AuthoringCatalogueResource = "GeurtsGameForge/DATA_ObjectPooling_Catalogue";
 
         /// <summary>Creates a uniquely named definition in the standard data folder and registers it with Undo.</summary>
@@ -117,6 +117,69 @@ namespace Geurts.GameForge.ObjectPooling.Editor
                 throw new InvalidOperationException("The catalogue destination is occupied: " + destination + ". Existing content was preserved.");
             EnsureAssetFolder(Path.GetDirectoryName(destination).Replace('\\', '/'));
             return CreateCatalogue(destination);
+        }
+
+        /// <summary>The standard project asset created for typed startup catalogue authoring.</summary>
+        public const string BootstrapCataloguePath = "Assets/_Project/Settings/DATA_ObjectPooling_Catalogue.asset";
+
+        /// <summary>Reuses or creates the project-owned catalogue at its standard typed authoring destination.</summary>
+        /// <returns>The catalogue referenced directly by the retained bootstrap.</returns>
+        public static ObjectPoolCatalogue GetOrCreateBootstrapCatalogue()
+        {
+            RequireAuthoring();
+            ValidateAssetPath(BootstrapCataloguePath);
+            var existing = AssetDatabase.LoadAssetAtPath<ObjectPoolCatalogue>(BootstrapCataloguePath);
+            if (existing)
+            {
+                if (AssetDatabase.GetAssetPath(existing) != BootstrapCataloguePath)
+                    throw new InvalidOperationException("The catalogue path conflicts with an existing asset spelling.");
+                return existing;
+            }
+            EnsureAssetFolder("Assets/_Project/Settings");
+            string fullPath = ProjectPath(BootstrapCataloguePath);
+            if (File.Exists(fullPath) || File.Exists(fullPath + ".meta") || Directory.Exists(fullPath))
+                throw new InvalidOperationException("The standard catalogue destination is occupied. Select a different project catalogue.");
+            EnsureAssetFolder(Path.GetDirectoryName(BootstrapCataloguePath).Replace('\\', '/'));
+            return CreateCatalogue(BootstrapCataloguePath);
+        }
+
+        /// <summary>Returns the saved Build Forge bootstrap only when it is already open for authoring.</summary>
+        /// <returns>A loaded bootstrap or an invalid scene when it has not been opened.</returns>
+        public static Scene FindOpenBootstrap() => SceneManager.GetSceneByPath(BuildForgeSetup.BootScenePath);
+
+        /// <summary>Connects the selected project asset to the loaded bootstrap with Undo and ordinary scene saving.</summary>
+        /// <param name="catalogue">The project-owned catalogue selected in the Object Pooling window.</param>
+        /// <returns>The single authored binding in the bootstrap scene.</returns>
+        public static ObjectPoolBootstrapCatalogue BindBootstrapCatalogue(ObjectPoolCatalogue catalogue)
+        {
+            RequireAuthoring();
+            if (!catalogue || !AssetDatabase.Contains(catalogue)) throw new InvalidOperationException("Select a saved project Object Pool Catalogue.");
+            ValidateDestination(AssetDatabase.GetAssetPath(catalogue));
+
+            Scene scene = FindOpenBootstrap();
+            if (!scene.IsValid() || !scene.isLoaded) throw new InvalidOperationException("Open the saved SCN_BigBang bootstrap before binding its catalogue.");
+            var binding = ObjectPoolBootstrapCatalogue.Find(scene);
+            if (binding && binding.Catalogue == catalogue) return binding;
+            const string label = "Assign Object Pooling Bootstrap Catalogue";
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName(label);
+            try
+            {
+                if (!binding)
+                {
+                    var owner = new GameObject("CTRL_ObjectPooling_BootstrapCatalogue");
+                    SceneManager.MoveGameObjectToScene(owner, scene);
+                    Undo.RegisterCreatedObjectUndo(owner, label);
+                    binding = Undo.AddComponent<ObjectPoolBootstrapCatalogue>(owner);
+                }
+                Undo.RecordObject(binding, label);
+                binding.Configure(catalogue);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(binding);
+                EditorSceneManager.MarkSceneDirty(scene);
+                return binding;
+            }
+            finally { Undo.CollapseUndoOperations(group); }
         }
 
         /// <summary>Returns an asset's exact Resources key, or an empty string when it is outside Resources.</summary>
@@ -334,26 +397,68 @@ namespace Geurts.GameForge.ObjectPooling.Editor
     /// <summary>Rejects missing/ambiguous runtime catalogues and broken prefab references before a build.</summary>
     public sealed class ObjectPoolingBuildValidator : IPreprocessBuildWithReport
     {
+        /// <summary>Runs the pooling checks after the shared build setup.</summary>
         public int callbackOrder => 50;
-        /// <summary>Checks the active Resources key and each referenced definition without authoring content.</summary>
-        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
+        /// <summary>Checks saved settings and catalogue content on every build, including incremental builds.</summary>
+        /// <param name="report">The active Unity build report.</param>
         public void OnPreprocessBuild(BuildReport report)
         {
             var store = new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
             if (!store.Read(ObjectPoolingBrick.PackageId).enabled) return;
             var settings = store.Load<ObjectPoolingSettings>(ObjectPoolingBrick.PackageId);
-            if (settings.Validate().Length != 0) throw new BuildFailedException(settings.Validate());
+            string error = settings.Validate();
+            if (error.Length != 0) throw new BuildFailedException(error);
+
+            Scene preview = default;
+            try
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath))
+                    preview = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
+                var binding = ObjectPoolBootstrapCatalogue.Find(preview);
+                ValidateCatalogue(binding ? binding.RequireCatalogue() : ReadLegacyCatalogue(settings.CatalogueResource));
+            }
+            catch (InvalidOperationException failure) { throw new BuildFailedException(failure.Message); }
+            finally { if (preview.IsValid()) EditorSceneManager.ClosePreviewScene(preview); }
+        }
+
+        /// <summary>Checks the selected catalogue and the lifetime of each authored startup definition.</summary>
+        /// <param name="selected">The optional catalogue selected by the project's startup configuration.</param>
+        private static void ValidateCatalogue(ObjectPoolCatalogue selected)
+        {
+            if (!selected) return;
+            if (selected.Definitions == null || selected.PersistentStartup == null) throw new BuildFailedException("Catalogue lists must not be null.");
+            foreach (var definition in selected.Definitions) ValidateDefinition(definition);
+            foreach (var definition in selected.PersistentStartup)
+            {
+                ValidateDefinition(definition);
+                if (definition.Lifetime != POOL_LIFETIME.PERSISTENT) throw new BuildFailedException("Startup preparation requires a persistent definition.");
+            }
+        }
+
+        /// <summary>Reads the unique Resources catalogue for a pre-existing saved configuration without a typed binding.</summary>
+        /// <param name="resourceKey">The legacy lookup from God's settings envelope.</param>
+        /// <returns>The compatible asset or null for a project that supplies definitions directly.</returns>
+        private static ObjectPoolCatalogue ReadLegacyCatalogue(string resourceKey)
+        {
             int matches = 0; ObjectPoolCatalogue selected = null;
             foreach (string guid in AssetDatabase.FindAssets("t:ObjectPoolCatalogue"))
             {
-                string path = AssetDatabase.GUIDToAssetPath(guid); int marker = path.LastIndexOf("/Resources/", StringComparison.Ordinal);
-                if (marker < 0) continue;
-                string key = path.Substring(marker + 11); key = key.Substring(0, key.Length - Path.GetExtension(key).Length);
-                if (key != settings.CatalogueResource) continue; matches++; selected = AssetDatabase.LoadAssetAtPath<ObjectPoolCatalogue>(path);
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (ObjectPoolAuthoring.ResourceKey(path) != resourceKey) continue;
+                matches++;
+                selected = AssetDatabase.LoadAssetAtPath<ObjectPoolCatalogue>(path);
             }
             // Direct-asset-only projects deliberately need no catalogue. Ambiguous keys always fail.
             if (matches > 1) throw new BuildFailedException("Object Pooling Resources key is ambiguous.");
-            if (selected) { if (selected.Definitions == null || selected.PersistentStartup == null) throw new BuildFailedException("Catalogue lists must not be null."); foreach (var definition in selected.Definitions) { string error = ObjectPoolAuthoring.Validate(definition); if (error.Length > 0) throw new BuildFailedException(error); } foreach (var definition in selected.PersistentStartup) { string error = ObjectPoolAuthoring.Validate(definition); if (error.Length > 0) throw new BuildFailedException(error); if (definition.Lifetime != POOL_LIFETIME.PERSISTENT) throw new BuildFailedException("Startup preparation requires a persistent definition."); } }
+            return selected;
+        }
+
+        /// <summary>Rejects an invalid authored definition before it can enter the player.</summary>
+        /// <param name="definition">The catalogue definition being checked.</param>
+        private static void ValidateDefinition(ObjectPoolObject definition)
+        {
+            string error = ObjectPoolAuthoring.Validate(definition);
+            if (error.Length != 0) throw new BuildFailedException(error);
         }
     }
 }

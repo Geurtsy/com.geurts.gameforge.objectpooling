@@ -16,7 +16,7 @@ namespace Geurts.GameForge.ObjectPooling
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.objectpooling";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.8.9";
+        public const string PackageVersion = "0.9.0";
         private ObjectPoolingService _service;
         private ObjectPoolingRunner _runner;
         private GameObject _owner;
@@ -44,7 +44,9 @@ namespace Geurts.GameForge.ObjectPooling
                 _service = new ObjectPoolingService(settings);
                 _owner = ForgeBootstrap.CreateRuntimeHost("CTRL_ObjectPooling_Scheduler");
                 _runner = _owner.AddComponent<ObjectPoolingRunner>(); _runner.Service = _service;
-                var catalogue = Resources.Load<ObjectPoolCatalogue>(settings.CatalogueResource);
+                var binding = ObjectPoolBootstrapCatalogue.Find(_owner.scene);
+                // Unmigrated projects retain their existing persisted Resources contract.
+                var catalogue = binding ? binding.RequireCatalogue() : Resources.Load<ObjectPoolCatalogue>(settings.CatalogueResource);
                 if (catalogue)
                 {
                     foreach (var definition in catalogue.Definitions) Require(_service.Register(definition));
@@ -57,10 +59,21 @@ namespace Geurts.GameForge.ObjectPooling
                 }
                 context.Provide<IForgeObjectPooling>(_service);
                 context.Own(ForgeDiagnostics.Register(new ForgeInspection { Owner = PackageId, Id = "ObjectPooling.State", Label = "Object Pooling", Audience = FORGE_AUDIENCE.DEVELOPER, Read = ObjectPoolingRuntime.Describe }));
-                context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = PackageId, Id = "ObjectPooling.Ownership", Description = "Checks local ownership counts without spawning.", Run = () => new ForgeCheckResult("ObjectPooling.Ownership", ObjectPoolingRuntime.Validate().StartsWith("Pass:") ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.WARNING, ObjectPoolingRuntime.Validate()) }));
+                context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = PackageId, Id = "ObjectPooling.Ownership", Description = "Checks local ownership counts without spawning.", Run = ReadOwnershipHealth }));
                 ObjectPoolSceneConfiguration.RebindExisting();
             }
             catch { Stop(); throw; }
+        }
+
+        /// <summary>Reads the ownership snapshot once so the severity and message describe the same state.</summary>
+        /// <returns>The diagnostic result for the current runtime snapshot.</returns>
+        private static ForgeCheckResult ReadOwnershipHealth()
+        {
+            string message = ObjectPoolingRuntime.Validate();
+            var status = message.StartsWith("Pass:", System.StringComparison.Ordinal)
+                ? FORGE_CHECK_STATUS.PASS
+                : FORGE_CHECK_STATUS.WARNING;
+            return new ForgeCheckResult("ObjectPooling.Ownership", status, message);
         }
 
         /// <summary>Stops brick setup when an owned pool operation reports failure.</summary>
