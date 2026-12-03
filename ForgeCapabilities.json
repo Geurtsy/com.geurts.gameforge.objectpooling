@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -130,7 +130,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git scheduler, matched idle preparation workload, paused Play Mode deferred reuse and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git healthy-stock and vacancy reuse, matched new-scope preparation, paused Play Mode settlement and stale leases and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]

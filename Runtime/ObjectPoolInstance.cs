@@ -13,9 +13,9 @@ namespace Geurts.GameForge.ObjectPooling
     {
         internal int Index, Boundary, ActivationFrame;
         internal ulong Generation;
-        private POOL_STATE _state;
+        private POOL_STATE _state = POOL_STATE.DESTROYED;
 
-        /// <summary>Tracks active membership before a transition can invoke lifecycle callbacks.</summary>
+        /// <summary>Tracks active and healthy stock before a transition can invoke lifecycle callbacks.</summary>
         internal POOL_STATE State
         {
             get => _state;
@@ -23,6 +23,9 @@ namespace Geurts.GameForge.ObjectPooling
             {
                 if (_state == POOL_STATE.ACTIVE) Pool.ActiveSlots--;
                 if (value == POOL_STATE.ACTIVE) Pool.ActiveSlots++;
+                bool wasHealthy = _state < POOL_STATE.DESTROY_PENDING;
+                bool isHealthy = value < POOL_STATE.DESTROY_PENDING;
+                if (isHealthy != wasHealthy) Pool.HealthySlots += isHealthy ? 1 : -1;
                 _state = value;
             }
         }
