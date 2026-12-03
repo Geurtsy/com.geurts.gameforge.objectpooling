@@ -1,0 +1,553 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.9.8",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T21:41:41.358741+00:00",
+  "unityVersion": "6000.6.10f1",
+  "commandmentsCommit": "868bd0f5427939d320aee65037c67e5780f39fbc",
+  "commandmentsVersion": "0.81.151",
+  "testedSourceCommit": "0cf2298dcedcfa163ddacc2ba6fd056385e2defc",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.5",
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.4",
+      "commit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.8",
+      "commit": "0cf2298dcedcfa163ddacc2ba6fd056385e2defc",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#0cf2298dcedcfa163ddacc2ba6fd056385e2defc",
+      "source": "git"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkRetainsTotalFloorIncludingActiveStock",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkSelectsOldestIdleCloneWhenActiveStockIsMixedIn",
+    "Geurts.GameForge.Validation.PoolShrinkProbe.MeasurePopulatedPoolShrink(0)",
+    "Geurts.GameForge.Validation.PoolShrinkProbe.MeasurePopulatedPoolShrink(1)",
+    "Geurts.GameForge.Validation.PoolShrinkProbe.MeasurePopulatedPoolShrink(64)"
+  ],
+  "examplesCompiled": true,
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "0cf2298dcedcfa163ddacc2ba6fd056385e2defc",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "assemblies": [
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "diagnostics": 0,
+        "sourceCount": 108,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/ObjectPoolingCoreTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": [
+          "Runtime/ObjectPoolingService.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summaryAudit": {
+    "files": 25,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "shrinkSelection": {
+    "baselineSourceCommit": "90c097001424f9e40f88e0c497e1251b29df7ff1",
+    "candidateSourceCommit": "0cf2298dcedcfa163ddacc2ba6fd056385e2defc",
+    "probeSource": "Documentation~/Validation/PoolShrinkProbe.cs.txt",
+    "probeSha256": "ac13993a3b8bb875d3fe07c2caf21f17246308a3d7bd011505ca85d809b314e8",
+    "scope": "Isolated Unity Editor preview work measures warmed shrink selection at known active and idle stock levels before any clone becomes old enough to retire.",
+    "verified": "The fixture retained every clone and the expected inactive counts. The scheduler regression confirms oldest-first retirement and the healthy-stock floor.",
+    "samplesPerFixture": 7,
+    "workloads": [
+      {
+        "scopes": 16,
+        "slotsPerScope": 64,
+        "inactiveSlotsPerScope": 0,
+        "passesPerSample": 4096,
+        "baselineMedianMilliseconds": 117.7518,
+        "candidateMedianMilliseconds": 1.8954,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 1212440,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 121.244
+          },
+          {
+            "elapsedTicks": 1209164,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 120.9164
+          },
+          {
+            "elapsedTicks": 1223301,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 122.3301
+          },
+          {
+            "elapsedTicks": 1102736,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 110.2736
+          },
+          {
+            "elapsedTicks": 1100021,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 110.0021
+          },
+          {
+            "elapsedTicks": 1177518,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 117.7518
+          },
+          {
+            "elapsedTicks": 1163845,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 116.3845
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 18954,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 1.8954
+          },
+          {
+            "elapsedTicks": 18174,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 1.8174
+          },
+          {
+            "elapsedTicks": 18348,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 1.8348
+          },
+          {
+            "elapsedTicks": 20006,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.0006
+          },
+          {
+            "elapsedTicks": 21594,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.1594
+          },
+          {
+            "elapsedTicks": 34900,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.49
+          },
+          {
+            "elapsedTicks": 18697,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 1.8697
+          }
+        ]
+      },
+      {
+        "scopes": 16,
+        "slotsPerScope": 64,
+        "inactiveSlotsPerScope": 1,
+        "passesPerSample": 4096,
+        "baselineMedianMilliseconds": 121.5652,
+        "candidateMedianMilliseconds": 3.6552,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 1190640,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 119.064
+          },
+          {
+            "elapsedTicks": 1132579,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 113.2579
+          },
+          {
+            "elapsedTicks": 1188089,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 118.8089
+          },
+          {
+            "elapsedTicks": 1292611,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 129.2611
+          },
+          {
+            "elapsedTicks": 1320995,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 132.0995
+          },
+          {
+            "elapsedTicks": 1279971,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 127.9971
+          },
+          {
+            "elapsedTicks": 1215652,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 121.5652
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 36230,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.623
+          },
+          {
+            "elapsedTicks": 37461,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.7461
+          },
+          {
+            "elapsedTicks": 36901,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.6901
+          },
+          {
+            "elapsedTicks": 38549,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.8549
+          },
+          {
+            "elapsedTicks": 34006,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4006
+          },
+          {
+            "elapsedTicks": 34257,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4257
+          },
+          {
+            "elapsedTicks": 36552,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.6552
+          }
+        ]
+      },
+      {
+        "scopes": 16,
+        "slotsPerScope": 64,
+        "inactiveSlotsPerScope": 64,
+        "passesPerSample": 4096,
+        "baselineMedianMilliseconds": 135.3836,
+        "candidateMedianMilliseconds": 77.5625,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 1271715,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 127.1715
+          },
+          {
+            "elapsedTicks": 1353836,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 135.3836
+          },
+          {
+            "elapsedTicks": 1218225,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 121.8225
+          },
+          {
+            "elapsedTicks": 1381566,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 138.1566
+          },
+          {
+            "elapsedTicks": 1381473,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 138.1473
+          },
+          {
+            "elapsedTicks": 1383574,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 138.3574
+          },
+          {
+            "elapsedTicks": 1277306,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 127.7306
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 931865,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 93.1865
+          },
+          {
+            "elapsedTicks": 757089,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 75.7089
+          },
+          {
+            "elapsedTicks": 775625,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 77.5625
+          },
+          {
+            "elapsedTicks": 727032,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 72.7032
+          },
+          {
+            "elapsedTicks": 761257,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 76.1257
+          },
+          {
+            "elapsedTicks": 788015,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 78.8015
+          },
+          {
+            "elapsedTicks": 857356,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 85.7356
+          }
+        ]
+      }
+    ]
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.7.json",
+  "limits": [
+    "This benchmark isolates candidate selection in Unity Editor preview scenes. Frame rate, native player behavior and consumer adoption require separate evidence."
+  ]
+}

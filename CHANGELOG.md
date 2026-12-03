@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.9
+
+- Check committed Unity metadata in the existing release job using the shared Commandments action.
+- Requalify the exact Git package in the shared Unity 6000.6.10f1 Editor fixture.
+
 ## 0.9.8
 
 - Skip surplus checks for pools without idle clones and stop scanning once each idle clone has been considered.
