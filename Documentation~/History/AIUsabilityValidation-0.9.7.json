@@ -1,0 +1,475 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.9.7",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T19:05:00.628530+00:00",
+  "unityVersion": "6000.6.10f1",
+  "commandmentsCommit": "55e9246edbf925a775a60dff1b79135a809b7e04",
+  "commandmentsVersion": "0.81.142",
+  "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.5",
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.2",
+      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.7",
+      "commit": "ff6276fbb449cda504802b48c0677d685893b639",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#ff6276fbb449cda504802b48c0677d685893b639",
+      "source": "git"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
+    "Geurts.GameForge.Validation.PoolMaintenanceProbe.MeasureDrainedScopeTicks(1)",
+    "Geurts.GameForge.Validation.PoolMaintenanceProbe.MeasureDrainedScopeTicks(64)"
+  ],
+  "examplesCompiled": true,
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "assemblies": [
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "diagnostics": 0,
+        "sourceCount": 108,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/ObjectPoolingCoreTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": [
+          "Runtime/ObjectPoolingService.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summaryAudit": {
+    "files": 25,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "drainedScopeMaintenance": {
+    "baselineSourceCommit": "fdac441e9bdb77f25a6eeb0a53dd69ad96af5e21",
+    "candidateSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+    "probeSha256": "7b4d823741d6b231f93606012bb858b7b744f805a4545d12a280f2d1d7709eab",
+    "scope": "Matched isolated preview scenes measure only deterministic pool scheduler ticks after external destruction drained all 16 scopes. Preparation, instantiation, destruction, and assertions are outside each timed interval.",
+    "verified": "All historic slot identities remain reusable. A new lease can be returned and reused after the measured interval while the prior generation stays stale.",
+    "samplesPerFixture": 7,
+    "workloads": [
+      {
+        "drainedScopes": 16,
+        "retainedSlotsPerScope": 1,
+        "ticksPerSample": 4096,
+        "baselineMedianMilliseconds": 10.2826,
+        "candidateMedianMilliseconds": 3.4542,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 99877,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 9.9877
+          },
+          {
+            "elapsedTicks": 122352,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 12.2352
+          },
+          {
+            "elapsedTicks": 111450,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 11.145
+          },
+          {
+            "elapsedTicks": 80571,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 8.0571
+          },
+          {
+            "elapsedTicks": 102826,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 10.2826
+          },
+          {
+            "elapsedTicks": 124942,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 12.4942
+          },
+          {
+            "elapsedTicks": 99907,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 9.9907
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 30126,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.0126
+          },
+          {
+            "elapsedTicks": 41452,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 4.1452
+          },
+          {
+            "elapsedTicks": 27489,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.7489
+          },
+          {
+            "elapsedTicks": 36996,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.6996
+          },
+          {
+            "elapsedTicks": 34542,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4542
+          },
+          {
+            "elapsedTicks": 32429,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.2429
+          },
+          {
+            "elapsedTicks": 35096,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.5096
+          }
+        ]
+      },
+      {
+        "drainedScopes": 16,
+        "retainedSlotsPerScope": 64,
+        "ticksPerSample": 4096,
+        "baselineMedianMilliseconds": 118.5442,
+        "candidateMedianMilliseconds": 3.7393,
+        "baselineSamples": [
+          {
+            "elapsedTicks": 1265058,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 126.5058
+          },
+          {
+            "elapsedTicks": 1312861,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 131.2861
+          },
+          {
+            "elapsedTicks": 1224962,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 122.4962
+          },
+          {
+            "elapsedTicks": 1140744,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 114.0744
+          },
+          {
+            "elapsedTicks": 1125042,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 112.5042
+          },
+          {
+            "elapsedTicks": 1185442,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 118.5442
+          },
+          {
+            "elapsedTicks": 1017661,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 101.7661
+          }
+        ],
+        "candidateSamples": [
+          {
+            "elapsedTicks": 24346,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 2.4346
+          },
+          {
+            "elapsedTicks": 30732,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.0732
+          },
+          {
+            "elapsedTicks": 72717,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 7.2717
+          },
+          {
+            "elapsedTicks": 37393,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.7393
+          },
+          {
+            "elapsedTicks": 38422,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.8422
+          },
+          {
+            "elapsedTicks": 34541,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.4541
+          },
+          {
+            "elapsedTicks": 39043,
+            "ticksPerSecond": 10000000,
+            "milliseconds": 3.9043
+          }
+        ]
+      }
+    ]
+  },
+  "nativePlayMode": {
+    "testedSourceCommit": "ff6276fbb449cda504802b48c0677d685893b639",
+    "passedTests": [
+      "Geurts.GameForge.Validation.PoolMaintenanceProbe.SceneCloseSettlesNativeDestructionAndAllowsFreshScope"
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "probeSha256": "a49d2eaf6a72309c583c0745b0aab6e1d32146b2a58b4e7e357e48ee3fb088d7",
+    "scope": "The God-owned Unity runner deferred reuse, settled native scene-local destruction, retired the closed scope, and admitted a new content scope while the bootstrap remained loaded."
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.6.json",
+  "limits": [
+    "Timing measures the scheduler in isolated empty scopes. Standalone players, whole-game frame rates and consumer adoption have separate acceptance."
+  ]
+}

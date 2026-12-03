@@ -1,0 +1,105 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.God;
+using Geurts.GameForge.ObjectPooling;
+using Geurts.GameForge.ObjectPooling.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Measures the production shrink selection pass with a known active and inactive stock distribution.</summary>
+    public sealed class PoolShrinkProbe
+    {
+        private const string PrefabPath = "Assets/_Project/Prefabs/PF_Validation_PoolShrink.prefab";
+        private const int ScopeCount = 16;
+        private const int SlotsPerScope = 64;
+        private const int PassesPerSample = 4096;
+
+        /// <summary>Measures warmed shrink selection before any idle slot is old enough to retire.</summary>
+        /// <param name="idleCount">Number of low-index inactive slots in each populated pool.</param>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(SlotsPerScope)]
+        public void MeasurePopulatedPoolShrink(int idleCount)
+        {
+            Assert.That(Application.isBatchMode && File.Exists(".geurts-pool-maintenance-fixture"), Is.True);
+            Assert.That(AssetDatabase.LoadMainAssetAtPath(PrefabPath), Is.Null);
+            var scene = EditorSceneManager.NewPreviewScene();
+            var definitions = new List<ObjectPoolObject>();
+            try
+            {
+                var source = new GameObject("PF_Validation_PoolShrink");
+                GameObject prefab;
+                try
+                {
+                    source.SetActive(false);
+                    prefab = PrefabUtility.SaveAsPrefabAsset(source, PrefabPath);
+                    Assert.That(prefab, Is.Not.Null);
+                }
+                finally { Object.DestroyImmediate(source); }
+
+                using var service = new ObjectPoolingService(new ObjectPoolingSettings(), scene);
+                var request = new ForgePoolSpawnRequest(scene, Vector3.zero, Quaternion.identity);
+                var leases = new ForgePoolLease[SlotsPerScope];
+                for (int scope = 0; scope < ScopeCount; scope++)
+                {
+                    var definition = ObjectPoolAuthoring.Draft();
+                    definitions.Add(definition);
+                    definition.Prefab = prefab;
+                    definition.Initial = definition.Minimum = 0;
+                    definition.Maximum = SlotsPerScope;
+                    definition.Shrink = true;
+                    definition.IdleSeconds = 100;
+                    for (int index = 0; index < SlotsPerScope; index++)
+                        Assert.That(service.TrySpawn(definition, request, out leases[index]).Success, Is.True);
+                    for (int index = 0; index < idleCount; index++)
+                        Assert.That(service.TryReturn(leases[index]).Success, Is.True);
+                }
+
+                service.Tick(1, 1, 1);
+                VerifyStock(service, idleCount);
+                var method = typeof(ObjectPoolingService).GetMethod("Shrink", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(method, Is.Not.Null);
+                var shrink = (Action)method.CreateDelegate(typeof(Action), service);
+                for (int index = 0; index < 512; index++) shrink();
+
+                for (int sample = 0; sample < 7; sample++)
+                {
+                    long start = Stopwatch.GetTimestamp();
+                    for (int index = 0; index < PassesPerSample; index++) shrink();
+                    long elapsed = Stopwatch.GetTimestamp() - start;
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"forge-pool-shrink,{ScopeCount},{SlotsPerScope},{idleCount},{PassesPerSample},{sample},{elapsed},{Stopwatch.Frequency}"));
+                }
+                VerifyStock(service, idleCount);
+            }
+            finally
+            {
+                foreach (var definition in definitions) Object.DestroyImmediate(definition);
+                EditorSceneManager.ClosePreviewScene(scene);
+                if (AssetDatabase.LoadMainAssetAtPath(PrefabPath)) AssetDatabase.DeleteAsset(PrefabPath);
+            }
+        }
+
+        /// <summary>Confirms the benchmark retained every clone and the intended distribution.</summary>
+        /// <param name="service">The populated pool service.</param>
+        /// <param name="idleCount">Expected inactive slots in each pool.</param>
+        private static void VerifyStock(ObjectPoolingService service, int idleCount)
+        {
+            var snapshots = new List<ForgePoolSnapshot>();
+            Assert.That(service.CopySnapshots(snapshots).Success, Is.True);
+            Assert.That(snapshots.Count, Is.EqualTo(ScopeCount));
+            foreach (var pool in snapshots)
+                Assert.That((pool.Total, pool.Active, pool.Inactive, pool.ShrinkDestructions),
+                    Is.EqualTo((SlotsPerScope, SlotsPerScope - idleCount, idleCount, 0)));
+        }
+    }
+}
