@@ -23,7 +23,7 @@ namespace Geurts.GameForge.ObjectPooling
         internal readonly SortedSet<int> VacantSlots = new SortedSet<int>();
         internal TaskCompletionSource<ForgePoolResult> Preparation;
         internal bool Closed, InitialTriggered;
-        internal int Owned, HealthySlots, ActiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
+        internal int Owned, HealthySlots, ActiveSlots, InactiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
         internal string LastFailure = "";
         internal FORGE_POOL_RETURN_REASON LastReason;
     }
@@ -438,10 +438,17 @@ namespace Geurts.GameForge.ObjectPooling
             foreach (var pool in _pools)
             {
                 var value = new ForgePoolSnapshot { DefinitionId = pool.Definition.Identifier, Name = pool.Definition.DisplayName, Pool = pool.Id, SceneHandle = pool.Scene.handle, Total = pool.Owned, Initial = pool.Definition.Initial, Minimum = pool.Definition.Minimum, Maximum = pool.Definition.Maximum, PeakActive = pool.Peak, Creations = pool.Creations, Reuses = pool.Reuses, ShrinkDestructions = pool.Shrunk, UnexpectedDestructions = pool.Unexpected, CapacityFailures = pool.CapacityFailures, LastFailure = pool.LastFailure, LastReturnReason = pool.LastReason, Preparing = pool.Preparation != null && !pool.Preparation.Task.IsCompleted };
-                foreach (var slot in pool.Slots)
-                    if (slot.State == POOL_STATE.ACTIVE) { value.Active++; if (slot.Instance && !slot.Instance.activeInHierarchy) value.ExternallyDisabled++; }
-                    else if (slot.State == POOL_STATE.INACTIVE) value.Inactive++;
-                    else if (slot.State != POOL_STATE.DESTROYED) value.Pending++;
+                value.Active = pool.ActiveSlots;
+                value.Inactive = pool.InactiveSlots;
+                value.Pending = pool.Owned - value.Active - value.Inactive;
+                // Unity hierarchy state can change independently of the lease ledger.
+                for (int index = 0, remaining = value.Active; remaining > 0 && index < pool.Slots.Count; index++)
+                {
+                    var slot = pool.Slots[index];
+                    if (slot.State != POOL_STATE.ACTIVE) continue;
+                    remaining--;
+                    if (slot.Instance && !slot.Instance.activeInHierarchy) value.ExternallyDisabled++;
+                }
                 destination.Add(value);
             }
             return default;

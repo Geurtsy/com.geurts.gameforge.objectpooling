@@ -15,14 +15,16 @@ namespace Geurts.GameForge.ObjectPooling
         internal ulong Generation;
         private POOL_STATE _state = POOL_STATE.DESTROYED;
 
-        /// <summary>Tracks active and healthy stock before a transition can invoke lifecycle callbacks.</summary>
+        /// <summary>Tracks active, inactive and healthy stock before a transition can invoke lifecycle callbacks.</summary>
         internal POOL_STATE State
         {
             get => _state;
             set
             {
                 if (_state == POOL_STATE.ACTIVE) Pool.ActiveSlots--;
+                else if (_state == POOL_STATE.INACTIVE) Pool.InactiveSlots--;
                 if (value == POOL_STATE.ACTIVE) Pool.ActiveSlots++;
+                else if (value == POOL_STATE.INACTIVE) Pool.InactiveSlots++;
                 bool wasHealthy = _state < POOL_STATE.DESTROY_PENDING;
                 bool isHealthy = value < POOL_STATE.DESTROY_PENDING;
                 if (isHealthy != wasHealthy) Pool.HealthySlots += isHealthy ? 1 : -1;
