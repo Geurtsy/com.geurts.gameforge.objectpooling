@@ -192,6 +192,7 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Object.DestroyImmediate(higher);
             Assert.That(_service.TryGetInstance(first, out var lower).Success, Is.True);
             Object.DestroyImmediate(lower);
+            Tick();
 
             var replacement = Spawn();
             Assert.That(replacement.Slot, Is.EqualTo(first.Slot));
@@ -214,11 +215,18 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Assert.That(_service.TryGetInstance(original, out var instance).Success, Is.True);
             ForgePoolLease nested = default;
             ForgePoolResult spawnResult = default;
-            ObjectPoolingTestHook.Disposing = hook => spawnResult = _service.TrySpawn(_definition, Request(), out nested);
+            int callbacks = 0;
+            ObjectPoolingTestHook.Disposing = hook =>
+            {
+                callbacks++;
+                spawnResult = _service.TrySpawn(_definition, Request(), out nested);
+            };
             Object.DestroyImmediate(instance);
+            Tick();
             ObjectPoolingTestHook.Disposing = null;
 
-            Assert.That(spawnResult.Success, Is.True);
+            Assert.That(callbacks, Is.EqualTo(1));
+            Assert.That(spawnResult.Success, Is.True, spawnResult.Message);
             Assert.That(nested.Slot, Is.Not.EqualTo(original.Slot));
             Assert.That(_service.TryGetInstance(nested, out _).Success, Is.True);
             var replacement = Spawn();
