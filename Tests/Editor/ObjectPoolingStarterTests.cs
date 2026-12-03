@@ -97,6 +97,32 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             }
         }
 
+        /// <summary>Checks that opening the runtime tab in Edit Mode shows its status without scheduling polling.</summary>
+        [Test]
+        public void RuntimeTabShowsEditModeStatusWithoutPolling()
+        {
+            const string navigationKey = "Geurts.ObjectPooling.ActiveTab";
+            string previousTab = SessionState.GetString(navigationKey, "");
+            var window = ScriptableObject.CreateInstance<ObjectPoolingWindow>();
+            try
+            {
+                SessionState.SetString(navigationKey, "Scenes and runtime");
+                window.CreateGUI();
+
+                var status = window.rootVisualElement.Q<Label>("pooling-live-counts");
+                Assert.That(status, Is.Not.Null);
+                Assert.That(status.text, Does.Contain("enter Play Mode"));
+                var timer = typeof(ObjectPoolingWindow).GetField("_refresh", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(timer.GetValue(window), Is.Null);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+                if (string.IsNullOrEmpty(previousTab)) SessionState.EraseString(navigationKey);
+                else SessionState.SetString(navigationKey, previousTab);
+            }
+        }
+
         /// <summary>Captures scene identities and dirty state around read-only owner operations.</summary>
         /// <returns>One comparison record for each current scene.</returns>
         private static string[] SceneState()

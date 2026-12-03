@@ -41,6 +41,9 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         private IVisualElementScheduledItem _navigationRefresh;
         private string _activeTab = "Authoring";
         private const string NavigationKey = "Geurts.ObjectPooling.ActiveTab";
+        private const string RuntimeTab = "Scenes and runtime";
+        private const int LiveRefreshMilliseconds = 250;
+        private const string EditModePoolStatus = "Unavailable. Enable Object Pooling and enter Play Mode.";
         private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
         private readonly List<ForgeAuthoringValidation> _validationCaches = new List<ForgeAuthoringValidation>();
 
@@ -52,11 +55,11 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <summary>Builds the scrollable UI Toolkit workflow while retaining Odin draft authoring.</summary>
         public void CreateGUI()
         {
-            _refresh?.Pause(); DisposeSections(); _settingsTree?.Dispose(); _settingsTree = null;
+            ResetLiveRefresh(); DisposeSections(); _settingsTree?.Dispose(); _settingsTree = null;
             var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             var statusRow = new VisualElement(); statusRow.style.flexDirection = FlexDirection.Row;
             _statusIcon = new Image { image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION) }; _statusIcon.style.width = _statusIcon.style.height = 20; _statusIcon.style.marginRight = 6;
-            statusRow.Add(_statusIcon); _status = Text(Application.isPlaying ? ObjectPoolingRuntime.Describe() : "Information · Authoring ready. Runtime pools are available in Play Mode."); _status.name = "pooling-status"; _status.style.flexShrink = 1; statusRow.Add(_status); root.Add(statusRow);
+            statusRow.Add(_statusIcon); _status = Text(Application.isPlaying ? "Information · See Scenes and runtime for live pool counts." : "Information · Authoring ready. Runtime pools are available in Play Mode."); _status.name = "pooling-status"; _status.style.flexShrink = 1; statusRow.Add(_status); root.Add(statusRow);
             var cancellation = new VisualElement(); cancellation.style.flexDirection = FlexDirection.Row; cancellation.style.flexWrap = Wrap.Wrap;
             cancellation.Add(Action("Cancel creation draft", () => { ClearDraft(); BuildDraftPanel(); Message("Draft cancelled; no asset created."); }));
             cancellation.Add(Action("Close preview", () => { _preview?.Dispose(); _preview = null; Message("Preview closed."); })); root.Add(cancellation);
@@ -73,7 +76,7 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var navigation = new VisualElement { name = "pooling-tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Add(navigation);
             var scroll = new ScrollView { name = "pooling-content" }; scroll.style.flexGrow = 1; root.Add(scroll);
             _activeTab = SessionState.GetString(NavigationKey, "Authoring");
-            foreach (string tab in new[] { "Authoring", "Scenes and runtime", "Preview", "Settings and help" })
+            foreach (string tab in new[] { "Authoring", RuntimeTab, "Preview", "Settings and help" })
             {
                 var panel = new VisualElement { name = "pooling-tab-" + tab }; scroll.Add(panel); _tabContents.Add(tab, panel); _tabCaches.Add(tab, new List<ForgeAuthoringValidation>());
                 string selectedTab = tab;
@@ -102,10 +105,13 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             objects.Add(Action("Repair selected identifier", () => { RequireSelection(); ObjectPoolAuthoring.RepairIdentifier(_selected); Message("Complete: identifier repaired. Update identifier-based callers explicitly."); }, SelectionReason));
             _list = new VisualElement(); objects.Add(_list); RefreshList();
             _draftPanel = Card(_tabContents["Authoring"], "Creation draft"); BuildDraftPanel();
-            var scene = Card(_tabContents["Scenes and runtime"], "Scene Pools");
+            var scene = Card(_tabContents[RuntimeTab], "Scene Pools");
             scene.Add(Text("Select a definition first. This explicitly edits the active scene, reuses its configuration, and supports Undo."));
             scene.Add(Action("Add Scene Pool Configuration", () => { RequireSelection(); Selection.activeObject = ObjectPoolAuthoring.ConfigureScene(SceneManager.GetActiveScene(), _selected); Message("Complete: active scene configuration updated. Save the scene when ready."); }, () => SelectionReason() ?? (Application.isPlaying ? "Configure scenes outside Play Mode." : !SceneManager.GetActiveScene().isLoaded ? "Select a loaded editable scene." : null)));
-            var live = Card(_tabContents["Scenes and runtime"], "Live Pools"); _live = Text(ObjectPoolingRuntime.Describe()); live.Add(_live);
+            var live = Card(_tabContents[RuntimeTab], "Live Pools");
+            _live = Text(EditModePoolStatus);
+            _live.name = "pooling-live-counts";
+            live.Add(_live);
             live.Add(Text("Pending returns remain owned until the next frame. Changes apply next service/pool lifetime."));
             var preview = Card(_tabContents["Preview"], "Isolated preview");
             preview.Add(Text("Preview uses a separate scene. Audio and custom hooks require isolated Play Mode tests. Opening this window creates no preview objects."));
@@ -121,7 +127,6 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             var help = Card(_tabContents["Settings and help"], "Help and Examples");
             BuildHelp(help);
             SelectTab(_tabContents.ContainsKey(_activeTab) ? _activeTab : "Authoring"); UpdateNavigation();
-            _refresh = root.schedule.Execute(() => { if (_live != null) _live.text = ObjectPoolingRuntime.Describe(); }).Every(250);
         }
         /// <summary>Rejects an action that requires a selected definition when the selection is missing.</summary>
         private void RequireSelection() { if (!_selected) throw new InvalidOperationException("Select a definition first."); }
@@ -317,6 +322,41 @@ namespace Geurts.GameForge.ObjectPooling.Editor
             _activeTab = tab; SessionState.SetString(NavigationKey, tab);
             foreach (var pair in _tabContents) pair.Value.style.display = pair.Key == tab ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var pair in _tabLabels) pair.Value.style.unityFontStyleAndWeight = pair.Key == tab ? FontStyle.Bold : FontStyle.Normal;
+            UpdateLiveRefresh();
+        }
+        /// <summary>Refreshes live counts immediately on the active runtime tab and schedules updates during Play Mode.</summary>
+        private void UpdateLiveRefresh()
+        {
+            if (_live == null || _activeTab != RuntimeTab)
+            {
+                _refresh?.Pause();
+                return;
+            }
+
+            RefreshLivePools();
+            if (Application.isPlaying)
+            {
+                _refresh ??= _live.schedule.Execute(RefreshLivePools).Every(LiveRefreshMilliseconds);
+                _refresh.ExecuteLater(LiveRefreshMilliseconds);
+            }
+            else _refresh?.Pause();
+        }
+
+        /// <summary>Reads the current runtime snapshot and updates the live label when its contents change.</summary>
+        private void RefreshLivePools()
+        {
+            if (_live == null || _activeTab != RuntimeTab) return;
+
+            string status = Application.isPlaying ? ObjectPoolingRuntime.Describe() : EditModePoolStatus;
+            if (_live.text != status) _live.text = status;
+        }
+
+        /// <summary>Releases the scheduler and label owned by the previous visual tree.</summary>
+        private void ResetLiveRefresh()
+        {
+            _refresh?.Pause();
+            _refresh = null;
+            _live = null;
         }
         /// <summary>Queues one navigation refresh for a batch of section invalidations.</summary>
         private void ScheduleNavigation()
@@ -384,10 +424,16 @@ namespace Geurts.GameForge.ObjectPooling.Editor
         /// <param name="previous">The previously active scene.</param>
         /// <param name="next">The newly active scene.</param>
         private void SceneContextChanged(Scene previous, Scene next) => InvalidateFindings();
-        /// <summary>Invalidates findings when Unity changes its Play Mode state.</summary>
+        /// <summary>Invalidates findings and reconciles live refresh when Unity changes its Play Mode state.</summary>
         /// <param name="state">The Play Mode transition reported by Unity.</param>
-        private void PlayContextChanged(PlayModeStateChange state) => InvalidateFindings();
+        private void PlayContextChanged(PlayModeStateChange state)
+        {
+            InvalidateFindings();
+            if (state == PlayModeStateChange.ExitingPlayMode) _refresh?.Pause();
+            else if (state == PlayModeStateChange.EnteredPlayMode || state == PlayModeStateChange.EnteredEditMode)
+                UpdateLiveRefresh();
+        }
         /// <summary>Releases owned callbacks, cached definitions and transient authoring resources.</summary>
-        private void OnDisable() { EditorApplication.projectChanged -= DefinitionsChanged; _definitions.Clear(); _definitionsDirty = true; EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; _refresh?.Pause(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
+        private void OnDisable() { EditorApplication.projectChanged -= DefinitionsChanged; _definitions.Clear(); _definitionsDirty = true; EditorSceneManager.activeSceneChangedInEditMode -= SceneContextChanged; EditorApplication.playModeStateChanged -= PlayContextChanged; ResetLiveRefresh(); DisposeSections(); _preview?.Dispose(); _preview = null; ClearDraft(); _settingsTree?.Dispose(); _settingsTree = null; _theme?.Dispose(); _theme = null; }
     }
 }

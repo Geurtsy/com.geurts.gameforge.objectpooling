@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.0
+# Lifecycle and reset — 0.9.1
 
 ## Help
 
@@ -29,7 +29,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.0",
+  "packageVersion": "0.9.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
