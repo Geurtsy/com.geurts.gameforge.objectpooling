@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.7
+
+- Skip empty slot ledgers during frame maintenance and check for settled scopes only while a scope is closed.
+
 ## 0.9.6
 
 - Reuse temporary collider and relay location collections when creating clones with automatic 2D or 3D contact returns.
