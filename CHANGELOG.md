@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.6
+
+- Reuse temporary collider and relay location collections when creating clones with automatic 2D or 3D contact returns.
+
 ## 0.9.5
 
 - Reuse component lists while binding prefab hierarchies during cold preparation and growth.

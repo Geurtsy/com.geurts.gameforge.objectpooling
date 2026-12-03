@@ -1,7 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
-using System.Collections.Generic;
 using Geurts.GameForge.God;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace Geurts.GameForge.ObjectPooling
 {
@@ -16,15 +16,46 @@ namespace Geurts.GameForge.ObjectPooling
             var definition = slot.Pool.Definition;
             if (definition.Collision2D || definition.Trigger2D)
             {
-                var locations = new HashSet<GameObject>();
-                foreach (var collider in slot.Instance.GetComponentsInChildren<Collider2D>(true)) { locations.Add(collider.gameObject); if (collider.attachedRigidbody) locations.Add(collider.attachedRigidbody.gameObject); }
-                foreach (var location in locations) { var relay = location.AddComponent<ObjectPoolCollisionRelay2D>(); relay.Service = service; relay.Slot = slot; }
+                using var locationLease = HashSetPool<GameObject>.Get(out var locations);
+                using (ListPool<Collider2D>.Get(out var colliders))
+                {
+                    slot.Instance.GetComponentsInChildren(true, colliders);
+                    foreach (var collider in colliders)
+                    {
+                        locations.Add(collider.gameObject);
+                        var body = collider.attachedRigidbody;
+                        if (body) locations.Add(body.gameObject);
+                    }
+                }
+
+                foreach (var location in locations)
+                {
+                    var relay = location.AddComponent<ObjectPoolCollisionRelay2D>();
+                    relay.Service = service;
+                    relay.Slot = slot;
+                }
             }
+
             if (definition.Collision3D || definition.Trigger3D)
             {
-                var locations = new HashSet<GameObject>();
-                foreach (var collider in slot.Instance.GetComponentsInChildren<Collider>(true)) { locations.Add(collider.gameObject); if (collider.attachedRigidbody) locations.Add(collider.attachedRigidbody.gameObject); }
-                foreach (var location in locations) { var relay = location.AddComponent<ObjectPoolCollisionRelay3D>(); relay.Service = service; relay.Slot = slot; }
+                using var locationLease = HashSetPool<GameObject>.Get(out var locations);
+                using (ListPool<Collider>.Get(out var colliders))
+                {
+                    slot.Instance.GetComponentsInChildren(true, colliders);
+                    foreach (var collider in colliders)
+                    {
+                        locations.Add(collider.gameObject);
+                        var body = collider.attachedRigidbody;
+                        if (body) locations.Add(body.gameObject);
+                    }
+                }
+
+                foreach (var location in locations)
+                {
+                    var relay = location.AddComponent<ObjectPoolCollisionRelay3D>();
+                    relay.Service = service;
+                    relay.Slot = slot;
+                }
             }
         }
         /// <summary>Requests return of an active lease when its layer, impact, hierarchy and tag filters allow the contact.</summary>
