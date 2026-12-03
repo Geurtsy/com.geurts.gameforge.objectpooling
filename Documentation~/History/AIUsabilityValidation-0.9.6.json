@@ -1,0 +1,723 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.objectpooling",
+  "packageVersion": "0.9.6",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T16:55:10.610944+00:00",
+  "unityVersion": "6000.6.10f1",
+  "commandmentsCommit": "9b0ffc1942ecca88b3eaa2c9f1d305727b1b1bfb",
+  "commandmentsVersion": "0.81.135",
+  "testedSourceCommit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.5",
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.1",
+      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "source": "git"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.6",
+      "commit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+      "source": "git"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ContactValidationRejectsUnsupportedFilters",
+    "Geurts.GameForge.Validation.ContactBufferProbe.MeasureContactPreparation(False)",
+    "Geurts.GameForge.Validation.ContactBufferProbe.MeasureContactPreparation(True)"
+  ],
+  "examplesCompiled": true,
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "6f3dc63d51b877f0a95eb5d98ae8d8db3211ec46",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "assemblies": [
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "diagnostics": 0,
+        "sourceCount": 108,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": [
+          "Runtime/ObjectPoolContacts.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "summaryAudit": {
+    "files": 25,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
+  "contactPreparation": {
+    "baselineSourceCommit": "3cd2976be539b8c7a9114b5f318dce64cf283080",
+    "probeSha256": "788d3072763a7073fe766585c98f35b05bbe7819989e6567ccc62d077179e8cb",
+    "scope": "Matched separate Unity Editor processes sequentially measured complete PrepareAsync for 16 clones with 2D-only or compound 2D and 3D relay binding, excluding prefab setup, cleanup and relay assertions.",
+    "verified": "Exactly one relay on each collider object including inactive descendants, matched attached-body relay placement, and deferred return after direct invocation of the production trigger callbacks for both physics dimensions.",
+    "matchedRelayTopology": [
+      {
+        "compound": 0,
+        "trigger3d": 0,
+        "relays2d": 1,
+        "relays3d": 0,
+        "bodyRelays2d": 1,
+        "bodyRelays3d": 0
+      },
+      {
+        "compound": 1,
+        "trigger3d": 0,
+        "relays2d": 9,
+        "relays3d": 8,
+        "bodyRelays2d": 1,
+        "bodyRelays3d": 0
+      },
+      {
+        "compound": 1,
+        "trigger3d": 1,
+        "relays2d": 9,
+        "relays3d": 8,
+        "bodyRelays2d": 1,
+        "bodyRelays3d": 0
+      }
+    ],
+    "warmupPreparationsPerFixture": 1,
+    "samplesPerFixture": 7,
+    "separateEditorRunsPerRevision": 3,
+    "timingLimit": "Preparation-time measurements varied between repeated sessions. Release evidence supports fewer managed allocations.",
+    "workloads": [
+      {
+        "fixture": "single_object_2d",
+        "clonesPerSample": 16,
+        "medianAllocationEvents": {
+          "baseline": 646,
+          "candidate": 582
+        },
+        "medianMillisecondsByRun": {
+          "baseline": 1.418,
+          "candidate": 1.7208,
+          "baseline-warm": 1.401,
+          "candidate-warm": 1.9907,
+          "baseline-warm-repeat": 1.8157,
+          "candidate-warm-repeat": 1.3227
+        },
+        "samplesByRun": {
+          "baseline": [
+            {
+              "allocationEvents": 646,
+              "milliseconds": 2.0165
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 2.1461
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 4.0885
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.1856
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.3971
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.2227
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.418
+            }
+          ],
+          "candidate": [
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.4627
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.7208
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 2.0344
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 5.0861
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3576
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3232
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 5.0541
+            }
+          ],
+          "baseline-warm": [
+            {
+              "allocationEvents": 646,
+              "milliseconds": 2.2753
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.682
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.401
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.272
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.3498
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.2871
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.6758
+            }
+          ],
+          "candidate-warm": [
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.9907
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 2.4354
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 2.6648
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 2.6198
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.8415
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3862
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.7011
+            }
+          ],
+          "baseline-warm-repeat": [
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.9066
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 5.0923
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 2.1223
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.6981
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.804
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.8157
+            },
+            {
+              "allocationEvents": 646,
+              "milliseconds": 1.442
+            }
+          ],
+          "candidate-warm-repeat": [
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3227
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.6241
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3568
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.2837
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3684
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.1458
+            },
+            {
+              "allocationEvents": 582,
+              "milliseconds": 1.3205
+            }
+          ]
+        }
+      },
+      {
+        "fixture": "compound_2d_3d",
+        "clonesPerSample": 16,
+        "medianAllocationEvents": {
+          "baseline": 2231,
+          "candidate": 1975
+        },
+        "medianMillisecondsByRun": {
+          "baseline": 7.3888,
+          "candidate": 9.0815,
+          "baseline-warm": 9.3977,
+          "candidate-warm": 12.1202,
+          "baseline-warm-repeat": 8.0675,
+          "candidate-warm-repeat": 7.9578
+        },
+        "samplesByRun": {
+          "baseline": [
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.3
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.7118
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 9.1726
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.5321
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 6.7128
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 6.8442
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.3888
+            }
+          ],
+          "candidate": [
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 9.0815
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 9.0493
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 10.5673
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 11.6088
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.0857
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 10.801
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.8581
+            }
+          ],
+          "baseline-warm": [
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.3079
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 10.6956
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 9.3977
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 9.5325
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.7664
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 10.6309
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.7697
+            }
+          ],
+          "candidate-warm": [
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 12.1202
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 12.1132
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 13.435
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 13.5037
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 12.2443
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 10.9895
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 11.7493
+            }
+          ],
+          "baseline-warm-repeat": [
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.2987
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.0675
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.5358
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 7.4824
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 6.2428
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 8.3755
+            },
+            {
+              "allocationEvents": 2231,
+              "milliseconds": 9.9482
+            }
+          ],
+          "candidate-warm-repeat": [
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 9.4325
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.2849
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.5558
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.607
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 9.0565
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 7.9578
+            },
+            {
+              "allocationEvents": 1975,
+              "milliseconds": 12.4781
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.5.json",
+  "limits": [
+    "Native physics dispatch, standalone players, whole-game frame rates and consumer adoption were outside this fixture."
+  ]
+}

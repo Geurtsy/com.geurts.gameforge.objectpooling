@@ -332,6 +332,8 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             _definition.Initial = 10; _definition.Maximum = 10; _service.Register(_definition); var task = _service.PrepareAsync(_definition.Identifier, _scene);
             _service.PrepareForSceneUnload(_scene); Assert.That(task.Result.Code, Is.EqualTo(FORGE_POOL_RESULT.CANCELLED)); Assert.That(_service.TrySpawn(_definition, Request(), out _).Code, Is.EqualTo(FORGE_POOL_RESULT.SCENE_UNLOADING));
             Tick();
+            _service.CopySnapshots(_counts);
+            Assert.That(_counts, Is.Empty, "A closed scope without stock is removed at the scheduler boundary.");
             _service.ReopenSceneScope(_scene);
             Spawn();
             var reopened = _service.PrepareAsync(_definition.Identifier, _scene);
@@ -352,7 +354,20 @@ namespace Geurts.GameForge.ObjectPooling.Tests
         }
         /// <summary>T34: completed initial preparation is not restarted after shrink.</summary>
         [Test] public void ShrinkDoesNotOscillateWithPrewarm()
-        { _definition.Initial = 4; _definition.Maximum = 4; _definition.IdleSeconds = 0; _service.Register(_definition); _service.PrepareAsync(_definition.Identifier, _scene); for (int i = 1; i < 8; i++) Tick(i, i); Assert.That(Counts().Total, Is.Zero); Assert.That(Counts().Creations, Is.EqualTo(4)); }
+        {
+            _definition.Initial = 4; _definition.Maximum = 4; _definition.IdleSeconds = 0; _service.Register(_definition);
+            _service.PrepareAsync(_definition.Identifier, _scene);
+            for (int frame = 1; frame < 8; frame++) Tick(frame, frame);
+            Assert.That(Counts().Total, Is.Zero);
+            Assert.That(Counts().Creations, Is.EqualTo(4));
+
+            var lease = Spawn();
+            Assert.That(_service.TryReturn(lease).Success, Is.True);
+            Tick(8, 8);
+            Assert.That(Counts().Active, Is.Zero);
+            Assert.That(Counts().Pending, Is.Zero);
+            Assert.That(Counts().Creations, Is.EqualTo(5));
+        }
         /// <summary>T35: current pool behavior uses immutable snapshots.</summary>
         [Test] public void LiveDefinitionChangesApplyOnlyToFuturePoolLifetimes()
         { Spawn(); _definition.Maximum = 50; _definition.ReturnAfterLifetime = true; _definition.LifetimeSeconds = 0; Tick(); Assert.That(Counts().Maximum, Is.EqualTo(1)); Assert.That(Counts().Active, Is.EqualTo(1)); }

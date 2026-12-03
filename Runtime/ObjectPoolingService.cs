@@ -46,7 +46,7 @@ namespace Geurts.GameForge.ObjectPooling
         private long _nextPool;
         private int _poolNameWidth = 2;
         private int _cursor, _frame;
-        private int _pendingPreparations;
+        private int _pendingPreparations, _closedPoolCount;
         private double _scaled, _unscaled, _nextShrink;
         private bool _stopped, _shrinking;
         public bool IsRunning => !_stopped;
@@ -295,7 +295,9 @@ namespace Geurts.GameForge.ObjectPooling
             for (int p = 0; p < poolCount && !_stopped; p++)
             {
                 var pool = _pools[p];
-                if (!pool.Closed && !pool.Root) { pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED, "Pool root was destroyed.")); }
+                if (!pool.Closed && !pool.Root) ClosePool(pool, "Pool root was destroyed.");
+                // Destroy-pending slots still count as owned until their native destruction settles.
+                if (pool.Owned == 0) continue;
                 int slotCount = pool.Slots.Count;
                 for (int i = 0; i < slotCount && !_stopped; i++)
                 {
@@ -336,10 +338,11 @@ namespace Geurts.GameForge.ObjectPooling
             if (_stopped) return;
             if (_unscaled >= _nextShrink) { _nextShrink = _unscaled + _settings.ShrinkInterval; _shrinking = true; }
             if (_shrinking) Shrink();
+            if (_closedPoolCount == 0) return;
             for (int i = _pools.Count - 1; i >= 0; i--)
             {
                 var pool = _pools[i]; if (!pool.Closed || pool.Owned != 0) continue;
-                _byId.Remove(pool.Id); _pools.RemoveAt(i);
+                _byId.Remove(pool.Id); _pools.RemoveAt(i); _closedPoolCount--;
                 if (pool.Root) DestroyOwned(pool.Root.gameObject);
                 if (pool.Definition) DestroyOwned(pool.Definition);
             }
@@ -393,7 +396,7 @@ namespace Geurts.GameForge.ObjectPooling
             {
                 var pool = _pools[p];
                 bool local = pool.Definition.Lifetime == POOL_LIFETIME.SCENE_LOCAL && pool.Scene == scene;
-                if (local) { pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED)); _byScope.Remove((pool.Definition.Identifier, scene.handle)); }
+                if (local) { ClosePool(pool); _byScope.Remove((pool.Definition.Identifier, scene.handle)); }
                 int slotCount = pool.Slots.Count;
                 for (int i = 0; i < slotCount; i++)
                 {
@@ -677,7 +680,7 @@ namespace Geurts.GameForge.ObjectPooling
             {
                 var pool = _pools[p];
                 bool local = pool.Definition.Lifetime == POOL_LIFETIME.SCENE_LOCAL && pool.Scene == scene;
-                if (local) { affected = true; pool.Closed = true; _byScope.Remove((pool.Definition.Identifier, scene.handle)); FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED)); }
+                if (local) { affected = true; _byScope.Remove((pool.Definition.Identifier, scene.handle)); ClosePool(pool); }
                 int slotCount = pool.Slots.Count;
                 for (int i = 0; i < slotCount; i++)
                 {
@@ -699,7 +702,7 @@ namespace Geurts.GameForge.ObjectPooling
             if (_stopped) return; _stopped = true; SceneManager.sceneUnloaded -= SceneUnloaded;
             foreach (var pool in _pools)
             {
-                pool.Closed = true; FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED));
+                ClosePool(pool);
                 foreach (var slot in pool.Slots) { slot.Reason = FORGE_POOL_RETURN_REASON.SERVICE_STOP; Retire(slot); }
                 if (pool.Root) DestroyOwned(pool.Root.gameObject);
                 DestroyOwned(pool.Definition);
@@ -739,6 +742,19 @@ namespace Geurts.GameForge.ObjectPooling
         /// <param name="slot">The interrupted slot.</param>
         /// <returns>The destruction or return reason for the failed spawn.</returns>
         private ForgePoolResult SpawnInterrupted(PoolSlot slot) { bool missing = !slot.Instance; if (slot.State == POOL_STATE.PREPARING || slot.State == POOL_STATE.ACTIVE) Retire(slot); return Result(missing ? FORGE_POOL_RESULT.INSTANCE_DESTROYED : FORGE_POOL_RESULT.RETURNED_DURING_SPAWN); }
+        /// <summary>Records a closed scope once so the scheduler can release it after its final owned clone settles.</summary>
+        /// <param name="pool">The pool closed to new leases.</param>
+        /// <param name="reason">Optional explanation for the cancelled preparation.</param>
+        private void ClosePool(PoolRecord pool, string reason = "")
+        {
+            if (!pool.Closed)
+            {
+                pool.Closed = true;
+                _closedPoolCount++;
+            }
+            FinishPreparation(pool, Result(FORGE_POOL_RESULT.CANCELLED, reason));
+        }
+
         /// <summary>Completes the shared producer once with the final result and its creation count.</summary>
         /// <param name="pool">The scope owning the producer.</param>
         /// <param name="result">The terminal result to publish.</param>
