@@ -130,7 +130,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git frame maintenance after shrink, generation-safe slot reuse, native destruction, scene lifecycle and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git native particle completion polling, generation-safe lease reuse, and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]

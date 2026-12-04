@@ -1,33 +1,33 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.10",
+  "packageVersion": "0.9.11",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T01:59:05.908961+00:00",
+  "recordedUtc": "2026-12-04T06:48:41.834749+00:00",
   "unityVersion": "6000.6.10f1",
-  "commandmentsCommit": "8f9b0cae2015087fe109b6a6f2b384d0b7ccfd10",
-  "commandmentsVersion": "0.81.168",
-  "testedSourceCommit": "d81f6ce5c322505c9c74f3a266091c49f27104a8",
+  "commandmentsCommit": "87cb9b972fadb4a133979f726e79559f3d8631fb",
+  "commandmentsVersion": "0.81.185",
+  "testedSourceCommit": "b59404f820696c1a4117a80d3f164e0272b22b70",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.5",
-      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "version": "0.6.7",
+      "commit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#74bd89d3558e3c0097e391abbddeba9ef27074d8",
       "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.4",
-      "commit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
+      "version": "0.50.7",
+      "commit": "27efff6c822d5fce8ac2b02b5ef26cca14473fc0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#27efff6c822d5fce8ac2b02b5ef26cca14473fc0",
       "source": "git"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
-      "version": "0.9.10",
-      "commit": "d81f6ce5c322505c9c74f3a266091c49f27104a8",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#d81f6ce5c322505c9c74f3a266091c49f27104a8",
+      "version": "0.9.11",
+      "commit": "b59404f820696c1a4117a80d3f164e0272b22b70",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#b59404f820696c1a4117a80d3f164e0272b22b70",
       "source": "git"
     }
   ],
@@ -37,29 +37,24 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 13,
+  "passed": 8,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.PoolingIntegrationRecipeTests.SpawnReturnAndReuseRetainExactLeaseOwnership",
     "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CapAndNextFrameReuseRejectDuplicateAndStaleReturns",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CloseCancelsPreparationAndRejectsAdmission",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestroyedSlotsReuseLowestSettledIndex",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.DestructionCallbackCannotRecycleItsOwnSlot",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(False,1)",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.LifetimeClockRespectsPausedGameplay(True,0)",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkDoesNotOscillateWithPrewarm",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkRetainsTotalFloorIncludingActiveStock",
-    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ShrinkSelectsOldestIdleCloneWhenActiveStockIsMixedIn",
-    "Geurts.GameForge.Validation.PoolRetainedStockProbe.MeasureFrameAfterStockShrinks(1)",
-    "Geurts.GameForge.Validation.PoolRetainedStockProbe.MeasureFrameAfterStockShrinks(64)",
-    "Geurts.GameForge.Validation.PoolMaintenanceProbe.SceneCloseSettlesNativeDestructionAndAllowsFreshScope"
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(False,1)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.CompletionAggregationHonorsAllOrFirst(True,0)",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.FailedCompletionReturnsWithDistinctReason",
+    "Geurts.GameForge.ObjectPooling.Tests.ObjectPoolingCoreTests.ParticleCompletionRequiresAStartForEachLease",
+    "Geurts.GameForge.Validation.PoolParticleCompletionProbe.MeasureStartedParticlePolling(False)",
+    "Geurts.GameForge.Validation.PoolParticleCompletionProbe.MeasureStartedParticlePolling(True)"
   ],
   "examplesCompiled": true,
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "d81f6ce5c322505c9c74f3a266091c49f27104a8",
+    "testedSourceCommit": "b59404f820696c1a4117a80d3f164e0272b22b70",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -115,7 +110,7 @@
         "diagnostics": 0,
         "sourceCount": 11,
         "ownerSources": [
-          "Runtime/ObjectPoolingService.cs"
+          "Runtime/ObjectPoolInstance.cs"
         ]
       },
       {
@@ -292,189 +287,492 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "retainedStockFrameMaintenance": {
-    "baselineSourceCommit": "63306392db1d282307ee90db9f5e6d75a3ee470e",
-    "candidateSourceCommit": "d81f6ce5c322505c9c74f3a266091c49f27104a8",
-    "probeSource": "Documentation~/Validation/PoolRetainedStockProbe.cs.txt",
-    "probeSha256": "5042dfc15f224e71efb54f7bbdb64e136e65604668f5ec58839a08a1db1561bb",
-    "scope": "Unity Editor preview measures warmed production frame maintenance after normal shrink settled trailing entries. Each composition uses 16 scopes at 64-slot high water.",
-    "verified": "The fixture verifies exact retained stock and live/stale lease identity before and after timing. Owning tests verify generation-safe reuse, disposal re-entry and the frame boundary.",
-    "samplesPerFixture": 7,
+  "startedParticlePolling": {
+    "baselineSourceCommit": "320579f5497e38a1e2f295e90e66091fb3106746",
+    "candidateSourceCommit": "b59404f820696c1a4117a80d3f164e0272b22b70",
+    "probeSource": "Documentation~/Validation/PoolParticleCompletionProbe.cs.txt",
+    "probeSha256": "f56444e6b149be1dbe153b70ebf3a7ffc33714864dc62069768e7ce4a8714679",
+    "scope": "Unity Editor preview measures warmed production service ticks across 128 native particle systems that have started. Playing and paused systems are measured separately.",
+    "verified": "The fixture verifies active leases and native particle state. The owning lifecycle test covers awaiting start, running, paused, completed, and generation-safe reuse.",
+    "comparisonOrder": [
+      "baseline-comparison1",
+      "candidate-comparison1",
+      "candidate-comparison2",
+      "baseline-comparison2"
+    ],
+    "samplesPerRun": 7,
+    "initialComparison": "First imports ran different test filters. The candidate was slower in this initial comparison. The reported medians use two runs per release with identical timing-only filters in baseline, candidate, candidate, baseline order.",
     "workloads": [
       {
-        "scopes": 16,
-        "slotsPerScope": 64,
-        "activeSlotsPerScope": 1,
-        "passesPerSample": 4096,
-        "baselineMedianMilliseconds": 118.6768,
-        "candidateMedianMilliseconds": 36.6252,
-        "baselineSamples": [
-          {
-            "elapsedTicks": 1131011,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 113.1011
-          },
-          {
-            "elapsedTicks": 1186768,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 118.6768
-          },
-          {
-            "elapsedTicks": 1307594,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 130.7594
-          },
-          {
-            "elapsedTicks": 1094865,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 109.4865
-          },
-          {
-            "elapsedTicks": 1204374,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 120.4374
-          },
-          {
-            "elapsedTicks": 1242893,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 124.2893
-          },
-          {
-            "elapsedTicks": 1151957,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 115.1957
-          }
-        ],
-        "candidateSamples": [
-          {
-            "elapsedTicks": 366252,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 36.6252
-          },
-          {
-            "elapsedTicks": 355405,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 35.5405
-          },
-          {
-            "elapsedTicks": 377037,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 37.7037
-          },
-          {
-            "elapsedTicks": 347789,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 34.7789
-          },
-          {
-            "elapsedTicks": 341360,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 34.136
-          },
-          {
-            "elapsedTicks": 385041,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 38.5041
-          },
-          {
-            "elapsedTicks": 393259,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 39.3259
-          }
-        ]
+        "state": "playing",
+        "systems": 128,
+        "passesPerSample": 2048,
+        "baselineMedianMilliseconds": 307.2181,
+        "candidateMedianMilliseconds": 271.40560000000005,
+        "comparisonSamples": {
+          "baseline-comparison1": [
+            {
+              "elapsedTicks": 3180395,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 318.0395
+            },
+            {
+              "elapsedTicks": 3103502,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 310.3502
+            },
+            {
+              "elapsedTicks": 2953979,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 295.3979
+            },
+            {
+              "elapsedTicks": 2986836,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 298.6836
+            },
+            {
+              "elapsedTicks": 3099382,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 309.9382
+            },
+            {
+              "elapsedTicks": 3051860,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 305.186
+            },
+            {
+              "elapsedTicks": 3092502,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 309.2502
+            }
+          ],
+          "candidate-comparison1": [
+            {
+              "elapsedTicks": 2815615,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 281.5615
+            },
+            {
+              "elapsedTicks": 2895435,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 289.5435
+            },
+            {
+              "elapsedTicks": 2571013,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 257.1013
+            },
+            {
+              "elapsedTicks": 2465930,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 246.593
+            },
+            {
+              "elapsedTicks": 2430993,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 243.0993
+            },
+            {
+              "elapsedTicks": 2537153,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 253.7153
+            },
+            {
+              "elapsedTicks": 2410996,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 241.0996
+            }
+          ],
+          "candidate-comparison2": [
+            {
+              "elapsedTicks": 2825052,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 282.5052
+            },
+            {
+              "elapsedTicks": 2728251,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 272.8251
+            },
+            {
+              "elapsedTicks": 2864156,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 286.4156
+            },
+            {
+              "elapsedTicks": 2699861,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 269.9861
+            },
+            {
+              "elapsedTicks": 2675066,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 267.5066
+            },
+            {
+              "elapsedTicks": 3141756,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 314.1756
+            },
+            {
+              "elapsedTicks": 3205993,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 320.5993
+            }
+          ],
+          "baseline-comparison2": [
+            {
+              "elapsedTicks": 3306709,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 330.6709
+            },
+            {
+              "elapsedTicks": 3174088,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 317.4088
+            },
+            {
+              "elapsedTicks": 3157843,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 315.7843
+            },
+            {
+              "elapsedTicks": 2825184,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 282.5184
+            },
+            {
+              "elapsedTicks": 2945951,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 294.5951
+            },
+            {
+              "elapsedTicks": 2740541,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 274.0541
+            },
+            {
+              "elapsedTicks": 2703201,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 270.3201
+            }
+          ]
+        },
+        "initialSamples": {
+          "baseline": [
+            {
+              "elapsedTicks": 2294001,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 229.4001
+            },
+            {
+              "elapsedTicks": 2387144,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 238.7144
+            },
+            {
+              "elapsedTicks": 2525496,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 252.5496
+            },
+            {
+              "elapsedTicks": 2384312,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 238.4312
+            },
+            {
+              "elapsedTicks": 2386367,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 238.6367
+            },
+            {
+              "elapsedTicks": 2287776,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 228.7776
+            },
+            {
+              "elapsedTicks": 2360708,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 236.0708
+            }
+          ],
+          "candidate": [
+            {
+              "elapsedTicks": 4042364,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 404.2364
+            },
+            {
+              "elapsedTicks": 3995717,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 399.5717
+            },
+            {
+              "elapsedTicks": 3987138,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 398.7138
+            },
+            {
+              "elapsedTicks": 3810870,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 381.087
+            },
+            {
+              "elapsedTicks": 3752457,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 375.2457
+            },
+            {
+              "elapsedTicks": 3959150,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 395.915
+            },
+            {
+              "elapsedTicks": 3687225,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 368.7225
+            }
+          ]
+        }
       },
       {
-        "scopes": 16,
-        "slotsPerScope": 64,
-        "activeSlotsPerScope": 64,
-        "passesPerSample": 4096,
-        "baselineMedianMilliseconds": 1839.2332,
-        "candidateMedianMilliseconds": 1860.2139,
-        "baselineSamples": [
-          {
-            "elapsedTicks": 18346368,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1834.6368
-          },
-          {
-            "elapsedTicks": 18193783,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1819.3783
-          },
-          {
-            "elapsedTicks": 18392332,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1839.2332
-          },
-          {
-            "elapsedTicks": 19021741,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1902.1741
-          },
-          {
-            "elapsedTicks": 19107636,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1910.7636
-          },
-          {
-            "elapsedTicks": 18857418,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1885.7418
-          },
-          {
-            "elapsedTicks": 17782531,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1778.2531
-          }
-        ],
-        "candidateSamples": [
-          {
-            "elapsedTicks": 20685624,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 2068.5624
-          },
-          {
-            "elapsedTicks": 18834954,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1883.4954
-          },
-          {
-            "elapsedTicks": 18524586,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1852.4586
-          },
-          {
-            "elapsedTicks": 18462816,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1846.2816
-          },
-          {
-            "elapsedTicks": 18602139,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1860.2139
-          },
-          {
-            "elapsedTicks": 18370801,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1837.0801
-          },
-          {
-            "elapsedTicks": 18606912,
-            "ticksPerSecond": 10000000,
-            "milliseconds": 1860.6912
-          }
-        ]
+        "state": "paused",
+        "systems": 128,
+        "passesPerSample": 2048,
+        "baselineMedianMilliseconds": 274.1886,
+        "candidateMedianMilliseconds": 193.7343,
+        "comparisonSamples": {
+          "baseline-comparison1": [
+            {
+              "elapsedTicks": 2844503,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 284.4503
+            },
+            {
+              "elapsedTicks": 3137113,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 313.7113
+            },
+            {
+              "elapsedTicks": 2916054,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 291.6054
+            },
+            {
+              "elapsedTicks": 2802989,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 280.2989
+            },
+            {
+              "elapsedTicks": 2533069,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 253.3069
+            },
+            {
+              "elapsedTicks": 2674836,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 267.4836
+            },
+            {
+              "elapsedTicks": 2634459,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 263.4459
+            }
+          ],
+          "candidate-comparison1": [
+            {
+              "elapsedTicks": 1919577,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 191.9577
+            },
+            {
+              "elapsedTicks": 1938242,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 193.8242
+            },
+            {
+              "elapsedTicks": 1915039,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 191.5039
+            },
+            {
+              "elapsedTicks": 1836996,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 183.6996
+            },
+            {
+              "elapsedTicks": 1936444,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 193.6444
+            },
+            {
+              "elapsedTicks": 2053377,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 205.3377
+            },
+            {
+              "elapsedTicks": 1930282,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 193.0282
+            }
+          ],
+          "candidate-comparison2": [
+            {
+              "elapsedTicks": 2040923,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 204.0923
+            },
+            {
+              "elapsedTicks": 2520968,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 252.0968
+            },
+            {
+              "elapsedTicks": 2267289,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 226.7289
+            },
+            {
+              "elapsedTicks": 1884469,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 188.4469
+            },
+            {
+              "elapsedTicks": 1926023,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 192.6023
+            },
+            {
+              "elapsedTicks": 2058323,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 205.8323
+            },
+            {
+              "elapsedTicks": 2593701,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 259.3701
+            }
+          ],
+          "baseline-comparison2": [
+            {
+              "elapsedTicks": 3168915,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 316.8915
+            },
+            {
+              "elapsedTicks": 2798739,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 279.8739
+            },
+            {
+              "elapsedTicks": 2685033,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 268.5033
+            },
+            {
+              "elapsedTicks": 2818854,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 281.8854
+            },
+            {
+              "elapsedTicks": 2417610,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 241.761
+            },
+            {
+              "elapsedTicks": 2181814,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 218.1814
+            },
+            {
+              "elapsedTicks": 1992798,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 199.2798
+            }
+          ]
+        },
+        "initialSamples": {
+          "baseline": [
+            {
+              "elapsedTicks": 2264358,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 226.4358
+            },
+            {
+              "elapsedTicks": 1950919,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 195.0919
+            },
+            {
+              "elapsedTicks": 1930844,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 193.0844
+            },
+            {
+              "elapsedTicks": 2203508,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 220.3508
+            },
+            {
+              "elapsedTicks": 2499575,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 249.9575
+            },
+            {
+              "elapsedTicks": 2173349,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 217.3349
+            },
+            {
+              "elapsedTicks": 2133388,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 213.3388
+            }
+          ],
+          "candidate": [
+            {
+              "elapsedTicks": 3069432,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 306.9432
+            },
+            {
+              "elapsedTicks": 3114506,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 311.4506
+            },
+            {
+              "elapsedTicks": 3023964,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 302.3964
+            },
+            {
+              "elapsedTicks": 3134096,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 313.4096
+            },
+            {
+              "elapsedTicks": 2836786,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 283.6786
+            },
+            {
+              "elapsedTicks": 2834730,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 283.473
+            },
+            {
+              "elapsedTicks": 2983860,
+              "ticksPerSecond": 10000000,
+              "milliseconds": 298.386
+            }
+          ]
+        }
       }
     ]
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.9.json",
-  "nativeLifecycle": {
-    "passedTests": [
-      "Geurts.GameForge.Validation.PoolMaintenanceProbe.SceneCloseSettlesNativeDestructionAndAllowsFreshScope"
-    ],
-    "scope": "Live Unity Play Mode bootstrap and native destruction in the disposable Editor."
-  },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.9.10.json",
   "limits": [
-    "The frame-maintenance benchmark uses Unity Editor preview scenes. Standalone player frame rate and consumer adoption require separate verification."
+    "The particle polling benchmark uses Unity Editor preview scenes. Standalone player frame rate and consumer adoption require separate verification."
   ]
 }
