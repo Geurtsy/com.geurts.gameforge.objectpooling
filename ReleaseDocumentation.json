@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.9",
-  "previousVersion": "0.9.8",
+  "packageVersion": "0.9.10",
+  "previousVersion": "0.9.9",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/GettingStarted.md",
@@ -38,7 +38,8 @@
     "Documentation~/History/AIUsabilityValidation-0.9.5.json",
     "Documentation~/History/AIUsabilityValidation-0.9.6.json",
     "Documentation~/History/AIUsabilityValidation-0.9.7.json",
-    "Documentation~/History/AIUsabilityValidation-0.9.8.json"
+    "Documentation~/History/AIUsabilityValidation-0.9.8.json",
+    "Documentation~/History/AIUsabilityValidation-0.9.9.json"
   ],
   "examples": [
     {

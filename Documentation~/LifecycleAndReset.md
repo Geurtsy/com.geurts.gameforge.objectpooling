@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.9
+# Lifecycle and reset — 0.9.10
 
 For prefabs with child objects, the pool reuses temporary component lists while pairing the authored prefab and clone. The pairing still verifies hierarchy, component order and types before invoking lifecycle hooks.
 
@@ -17,7 +17,7 @@ Creation reserves capacity before Instantiate or extension callbacks. Clones are
 
 `IPoolLifecycle` order: `PoolInitialize()` once while inactive; `PoolPrepare(lease)` for each use; caller initializer; root activation; `PoolSpawned(lease)` if still usable. `PoolReturning(lease, reason)` runs in reverse order, including partial preparations. `PoolDispose()` runs once on final retirement. Individual teardown exceptions do not skip remaining hooks. Unsafe stock is never put back on the free list.
 
-The runner checks shared preparation work only while a scope has a pending request. Pending scopes share the existing frame creation budget. Healthy stock is counted at slot transitions. Creation selects the lowest settled vacant index before extending a ledger, preserving lease generations. A vacancy becomes reusable after the retiring clone's callbacks settle. Every frame advances lease, lifetime, destruction and return handling. Shrink selection uses the current inactive count to skip ineligible slot scans. It still evaluates idle age and retires the oldest eligible clone within the healthy-stock floor and frame budget.
+The runner checks shared preparation work only while a scope has a pending request. Pending scopes share the existing frame creation budget. Healthy stock is counted at slot transitions. Creation selects the lowest settled vacant index before extending a ledger, preserving lease generations. A vacancy becomes reusable after the retiring clone's callbacks settle. Every frame advances lease, lifetime, destruction and return handling. Frame maintenance skips trailing slots after their destruction settles, while retaining their indices and generations for later reuse. Shrink selection uses the current inactive count to skip ineligible slot scans. It still evaluates idle age and retires the oldest eligible clone within the healthy-stock floor and frame budget.
 
 Prewarming does not promise to run Awake or OnEnable. Pool-aware code must explicitly initialize idempotently and may call the same helper from Awake. First activation and subsequent reuse are separate test cases.
 
@@ -33,7 +33,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.9",
+  "packageVersion": "0.9.10",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
