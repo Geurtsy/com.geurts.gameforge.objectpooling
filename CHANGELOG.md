@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.11
+
+- Skip particle start queries after the current lease observes a start.
+
 ## 0.9.10
 
 - Stop frame maintenance at the last owned pool slot after native destruction settles. Retain stable slot indices and lease generations for reuse.

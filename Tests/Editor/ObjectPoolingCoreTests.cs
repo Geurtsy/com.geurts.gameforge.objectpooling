@@ -119,6 +119,55 @@ namespace Geurts.GameForge.ObjectPooling.Tests
             Tick(); Assert.That(Counts().LastReturnReason, Is.EqualTo(FORGE_POOL_RETURN_REASON.COMPLETION_FAILED)); Assert.That(Counts().LastFailure, Does.Contain("required completion participant failed"));
         }
 
+        /// <summary>Uses native particle states to verify completion and a fresh start requirement on reuse.</summary>
+        [Test]
+        public void ParticleCompletionRequiresAStartForEachLease()
+        {
+            string path = AssetDatabase.GetAssetPath(_definition.Prefab);
+            var source = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var authored = source.AddComponent<ParticleSystem>();
+                var main = authored.main;
+                main.playOnAwake = false;
+                main.loop = true;
+                PrefabUtility.SaveAsPrefabAsset(source, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(source); }
+
+            _definition.Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            _definition.Particles = new[] { _definition.Prefab.GetComponent<ParticleSystem>() };
+            _definition.ReturnOnCompletion = true;
+            var first = Spawn();
+            Assert.That(_service.TryGetInstance(first, out var instance).Success, Is.True);
+            var particle = instance.GetComponent<ParticleSystem>();
+            Assert.That(particle.isPlaying || particle.isPaused || particle.particleCount > 0, Is.False);
+            Tick();
+            Assert.That(Counts().Active, Is.EqualTo(1), "The unstarted particle keeps its lease.");
+
+            particle.Play(false);
+            Assert.That(particle.isPlaying, Is.True);
+            Tick();
+            Assert.That(Counts().Active, Is.EqualTo(1), "The running particle keeps its lease.");
+
+            particle.Pause(false);
+            Assert.That(particle.isPaused, Is.True);
+            Tick();
+            Assert.That(Counts().Active, Is.EqualTo(1), "The paused particle keeps its lease.");
+
+            particle.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            Tick();
+            Assert.That(Counts().LastReturnReason, Is.EqualTo(FORGE_POOL_RETURN_REASON.COMPLETION));
+            Tick();
+
+            var second = Spawn();
+            Assert.That(_service.TryGetInstance(second, out var reused).Success, Is.True);
+            Assert.That(reused, Is.SameAs(instance));
+            Assert.That(second.Generation, Is.GreaterThan(first.Generation));
+            Tick();
+            Assert.That(Counts().Active, Is.EqualTo(1), "The reused clone waits for the new lease to start.");
+        }
+
         /// <summary>T06/T09/T10: admission, pending counts and generation-bound reuse.</summary>
         [Test] public void CapAndNextFrameReuseRejectDuplicateAndStaleReturns()
         {
