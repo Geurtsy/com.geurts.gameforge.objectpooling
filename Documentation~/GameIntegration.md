@@ -74,7 +74,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.9",
+  "packageVersion": "0.9.10",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",

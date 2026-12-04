@@ -24,6 +24,7 @@ namespace Geurts.GameForge.ObjectPooling
         internal TaskCompletionSource<ForgePoolResult> Preparation;
         internal bool Closed, InitialTriggered;
         internal int Owned, HealthySlots, ActiveSlots, InactiveSlots, Peak, Creations, Reuses, Shrunk, Unexpected, CapacityFailures;
+        internal int OwnedSlotLimit;
         internal string LastFailure = "";
         internal FORGE_POOL_RETURN_REASON LastReason;
     }
@@ -302,7 +303,12 @@ namespace Geurts.GameForge.ObjectPooling
                 for (int i = 0; i < slotCount && !_stopped; i++)
                 {
                     var slot = pool.Slots[i];
-                    if (slot.State == POOL_STATE.DESTROYED) continue;
+                    if (slot.State == POOL_STATE.DESTROYED)
+                    {
+                        // Callbacks may reclaim an index while this tick runs. Read the live limit within the original scan boundary.
+                        if (i >= pool.OwnedSlotLimit) break;
+                        continue;
+                    }
                     if (!slot.Instance)
                     {
                         NotifyDestroyed(slot);
@@ -525,6 +531,7 @@ namespace Geurts.GameForge.ObjectPooling
             }
             if (slot == null) { slot = new PoolSlot { Pool = pool, Index = pool.Slots.Count }; pool.Slots.Add(slot); }
             slot.State = POOL_STATE.CREATING; slot.Disposed = false; slot.Cleaning = false; slot.DestructionReported = false; slot.WasReuse = false; slot.Bindings = null; pool.Owned++;
+            pool.OwnedSlotLimit = Math.Max(pool.OwnedSlotLimit, slot.Index + 1);
             try
             {
                 slot.Instance = Object.Instantiate(pool.Definition.Prefab, _staging, false);
@@ -665,7 +672,15 @@ namespace Geurts.GameForge.ObjectPooling
         private static void MarkDestroyed(PoolSlot slot)
         {
             slot.State = POOL_STATE.DESTROYED;
-            slot.Pool.Owned--;
+            var pool = slot.Pool;
+            pool.Owned--;
+            if (pool.Owned == 0) pool.OwnedSlotLimit = 0;
+            else if (slot.Index + 1 == pool.OwnedSlotLimit)
+            {
+                int limit = slot.Index;
+                while (pool.Slots[limit - 1].State == POOL_STATE.DESTROYED) limit--;
+                pool.OwnedSlotLimit = limit;
+            }
         }
 
         /// <summary>Makes a settled identity available again without exposing it during callbacks.</summary>

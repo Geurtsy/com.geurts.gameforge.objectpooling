@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.10
+
+- Stop frame maintenance at the last owned pool slot after native destruction settles. Retain stable slot indices and lease generations for reuse.
+
 ## 0.9.9
 
 - Check committed Unity metadata in the existing release job using the shared Commandments action.
