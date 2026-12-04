@@ -188,7 +188,8 @@ namespace Geurts.GameForge.ObjectPooling
             {
                 var particle = Particles[i];
                 Require(particle);
-                if (particle.isPlaying || particle.isPaused || particle.particleCount > 0) _particleStarted[i] = true;
+                if (!_particleStarted[i] && (particle.isPlaying || particle.isPaused || particle.particleCount > 0))
+                    _particleStarted[i] = true;
                 if (!_particleStarted[i]) waiting = true;
                 else if (!particle.isPaused && !particle.IsAlive(true)) completed++;
             }

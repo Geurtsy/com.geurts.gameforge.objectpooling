@@ -1,0 +1,91 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using Geurts.GameForge.God;
+using Geurts.GameForge.ObjectPooling;
+using Geurts.GameForge.ObjectPooling.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Measures completion polling on live native particles in the isolated pool service fixture.</summary>
+    public sealed class PoolParticleCompletionProbe
+    {
+        private const string PrefabPath = "Assets/_Project/Prefabs/PF_Validation_PoolParticle.prefab";
+        private const int CloneCount = 128;
+        private const int TicksPerSample = 2048;
+
+        /// <summary>Measures a warmed, fixed set of playing or paused native particles.</summary>
+        /// <param name="paused">Whether the native particle systems pause before the completed-start polling sequence.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MeasureStartedParticlePolling(bool paused)
+        {
+            Assert.That(Application.isBatchMode && File.Exists(".geurts-pool-particle-fixture"), Is.True);
+            Assert.That(AssetDatabase.LoadMainAssetAtPath(PrefabPath), Is.Null);
+            var scene = EditorSceneManager.NewPreviewScene();
+            var definition = ObjectPoolAuthoring.Draft();
+            try
+            {
+                var authored = new GameObject("PF_Validation_PoolParticle");
+                try
+                {
+                    authored.SetActive(false);
+                    var system = authored.AddComponent<ParticleSystem>();
+                    var main = system.main;
+                    main.playOnAwake = false;
+                    main.loop = true;
+                    definition.Prefab = PrefabUtility.SaveAsPrefabAsset(authored, PrefabPath);
+                    Assert.That(definition.Prefab, Is.Not.Null);
+                }
+                finally { Object.DestroyImmediate(authored); }
+
+                definition.Particles = new[] { definition.Prefab.GetComponent<ParticleSystem>() };
+                definition.Initial = definition.Minimum = 0;
+                definition.Maximum = CloneCount;
+                definition.ReturnOnCompletion = true;
+                using var service = new ObjectPoolingService(new ObjectPoolingSettings(), scene);
+                var request = new ForgePoolSpawnRequest(scene, Vector3.zero, Quaternion.identity);
+                var leases = new ForgePoolLease[CloneCount];
+                for (int index = 0; index < leases.Length; index++)
+                {
+                    Assert.That(service.TrySpawn(definition, request, out leases[index]).Success, Is.True);
+                    Assert.That(service.TryGetInstance(leases[index], out var instance).Success, Is.True);
+                    var system = instance.GetComponent<ParticleSystem>();
+                    system.Play(false);
+                    if (paused) system.Pause(false);
+                    Assert.That(paused ? system.isPaused : system.isPlaying, Is.True);
+                }
+                int frame = 0;
+                for (int index = 0; index < 512; index++) service.Tick(++frame, 1, 1);
+                var snapshots = new List<ForgePoolSnapshot>();
+                Assert.That(service.CopySnapshots(snapshots).Success, Is.True);
+                Assert.That(snapshots[0].Active, Is.EqualTo(CloneCount));
+
+                string workload = paused ? "paused" : "playing";
+                for (int sample = 0; sample < 7; sample++)
+                {
+                    long start = Stopwatch.GetTimestamp();
+                    for (int index = 0; index < TicksPerSample; index++) service.Tick(++frame, 1, 1);
+                    long elapsed = Stopwatch.GetTimestamp() - start;
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"forge-pool-particles,{workload},{CloneCount},{TicksPerSample},{sample},{elapsed},{Stopwatch.Frequency}"));
+                }
+                foreach (var lease in leases)
+                    Assert.That(service.TryGetInstance(lease, out _).Success, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(definition);
+                EditorSceneManager.ClosePreviewScene(scene);
+                if (AssetDatabase.LoadMainAssetAtPath(PrefabPath)) AssetDatabase.DeleteAsset(PrefabPath);
+            }
+        }
+    }
+}

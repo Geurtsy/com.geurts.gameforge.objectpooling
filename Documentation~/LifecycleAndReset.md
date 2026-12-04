@@ -1,4 +1,4 @@
-# Lifecycle and reset — 0.9.10
+# Lifecycle and reset — 0.9.11
 
 For prefabs with child objects, the pool reuses temporary component lists while pairing the authored prefab and clone. The pairing still verifies hierarchy, component order and types before invoking lifecycle hooks.
 
@@ -23,6 +23,8 @@ Prewarming does not promise to run Awake or OnEnable. Pool-aware code must expli
 
 Return first changes state to RETURN_PENDING and disarms that generation's rules. Physical cleanup/reuse occurs no earlier than the next scheduler frame. Coordinated scene unload cleans up before native destruction but still withholds stock until the safe reuse boundary. Destruction remains counted until the native observation has crossed a scheduler boundary. The system cannot intercept arbitrary external calls to Unity Destroy; it invalidates/accountably retires the clone when destruction becomes observable.
 
+Particle completion remembers the start for the current lease. Each reuse starts with a fresh observation, and paused particles keep their lease.
+
 Reset clears supported body motion, selected particles, trails and explicit child transform/active-state bindings. Root spawn values win over captured defaults. It does not guess health, inventory, targets, navigation, animator-controller state or third-party fields. Hooks must release the game-owned attachments, subscriptions, references and async work they create.
 
 External SetActive(false), or an inactive parent, does not return a lease. Inspection labels externally disabled active objects. Unsupported reparenting/scene movement retires the instance. Stored GameObject references remain the caller's responsibility: only a captured immutable lease protects a delayed lifecycle operation.
@@ -33,7 +35,7 @@ Completion is polled only for active leases with selected rules, after at least 
 ```json
 {
   "packageId": "com.geurts.gameforge.objectpooling",
-  "packageVersion": "0.9.10",
+  "packageVersion": "0.9.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.uielements": "1.0.0",
